@@ -41,6 +41,11 @@ GA4 是官网营销页浏览量的唯一统计源。原有首页、欢迎页、�
 
 ## 页面运行内容发布回执
 
+### [1bb4435] — 2026-11-29 09:10:39 UTC+8 · Desktop 1.0.15 四语更新说明
+
+- [Desktop 1.0.15 稳定版](https://github.com/eze-is/chatmemo-desktop-releases/releases/tag/v1.0.15) 于 08:58:05（UTC+8）公开。官网内容提交 `1bb4435fcb267090aa25feca7046bacbb78e94b2` 已由 Cloudflare Pages 部署到 production，部署 ID 为 `38ee76db-d8af-4dfd-9e18-1f92665afe13`。
+- 72 项官网测试和四语静态页一致性检查通过。Ego Lite 从正式域名逐项核对中、英、日、西四篇日志的四组标题及正文、导入来源配图及原图链接、各语言下载页入口，并验证中文桌面端与插件更新页签可切换。[中文更新日志](https://chatmemo.ai/zh-CN/updates#updates-app)
+
 ### [e721604] — 2026-11-27 12:44:17 UTC+8 · 插件商店名称与推荐说明
 
 - Cloudflare Pages production 部署 `e4076fb0-34d8-4c53-a531-b845064758f6` 对应官网 `main@e721604b6d9ae2d3402c624e22e669a8bd3682cb`。deploy 阶段于 `2026-11-27T04:44:17.778731Z` 成功。上一生产部署为 `200ef2be-49d2-4d86-9b6d-ef5e87b336d7`。
