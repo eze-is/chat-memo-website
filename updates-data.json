@@ -1494,6 +1494,90 @@
   ],
   "desktopUpdates": [
     {
+      "version": "v1.0.15",
+      "date": {
+        "zh-CN": "2026年11月29日",
+        "en": "November 29, 2026",
+        "ja": "2026年11月29日",
+        "es": "29 de noviembre de 2026"
+      },
+      "features": [
+        {
+          "type": "new",
+          "title": {
+            "zh-CN": "导入 ChatGPT 和 Gemini 的历史对话",
+            "en": "Import your ChatGPT and Gemini history",
+            "ja": "ChatGPT と Gemini の過去の会話を取り込む",
+            "es": "Importa tu historial de ChatGPT y Gemini"
+          },
+          "description": {
+            "zh-CN": "可从 ChatGPT 官方导出 ZIP 和 Gemini 的 Google Takeout JSON 压缩包导入历史对话。Gemini 导入结果会列出因会话归属不明而跳过的消息数。",
+            "en": "Import chat history from an official ChatGPT ZIP or a Google Takeout ZIP with Gemini activity in JSON format. Gemini import results show how many messages were skipped because their conversation could not be identified.",
+            "ja": "ChatGPT の公式エクスポート ZIP、または Gemini のアクティビティを JSON 形式で書き出した Google Takeout の ZIP から、過去の会話を取り込めます。Gemini の取り込み結果には、どの会話のものか特定できずにスキップしたメッセージの件数が表示されます。",
+            "es": "Importa tus conversaciones desde el ZIP oficial de ChatGPT o desde un ZIP de Google Takeout con la actividad de Gemini en formato JSON. Al terminar, verás cuántos mensajes de Gemini se omitieron porque no se pudo determinar a qué conversación pertenecían."
+          },
+          "images": [
+            {
+              "src": "/resource/updates/1.0.15/import-sources.png",
+              "alt": {
+                "zh-CN": "Chat Memo 桌面端的导入页列出 ChatGPT、DeepSeek 和 Gemini 三个网页来源",
+                "en": "The Import tab in Chat Memo Desktop lists ChatGPT, DeepSeek and Gemini",
+                "ja": "Chat Memo デスクトップ版の取り込み画面に並ぶ ChatGPT、DeepSeek、Gemini",
+                "es": "La pestaña de importación de Chat Memo para escritorio muestra ChatGPT, DeepSeek y Gemini"
+              },
+              "width": 1176,
+              "height": 478
+            }
+          ]
+        },
+        {
+          "type": "improvement",
+          "title": {
+            "zh-CN": "按文件名找回附件所在的消息",
+            "en": "Find messages by attachment name",
+            "ja": "添付ファイル名でメッセージを探す",
+            "es": "Encuentra mensajes por el nombre del archivo adjunto"
+          },
+          "description": {
+            "zh-CN": "附件原名可以搜索，也可以通过 Recall 找到对应消息。图片、视频和文件按发送顺序显示，缺少原件时仍保留已知名称。",
+            "en": "Search for an attachment by its original filename or find its message with Recall. Images, videos and files appear in the order they were sent. Known filenames stay visible when the original is missing.",
+            "ja": "添付ファイルの元の名前で検索したり、Recall でそのファイルを含むメッセージを探したりできます。画像、動画、ファイルは送信順に表示されます。元のファイルが見つからない場合も、記録に残っているファイル名は表示されます。",
+            "es": "Busca un archivo adjunto por su nombre original o usa Recall para encontrar el mensaje que lo contiene. Las imágenes, los vídeos y los archivos aparecen en el orden en que se enviaron. Si falta el original, su nombre sigue visible siempre que se conozca."
+          }
+        },
+        {
+          "type": "fix",
+          "title": {
+            "zh-CN": "DeepSeek 导入的对话支持公式排版",
+            "en": "Read formulas in imported DeepSeek chats",
+            "ja": "DeepSeek から取り込んだ会話の数式表示を修正",
+            "es": "Fórmulas en los chats importados de DeepSeek"
+          },
+          "description": {
+            "zh-CN": "修复了 DeepSeek 导入记录中的公式显示。此前导入的对话重新打开即可看到公式。",
+            "en": "Formulas now render in imported DeepSeek chats. Reopen a previously imported chat to see the fix.",
+            "ja": "DeepSeek から取り込んだ会話で数式が正しく表示されるようになりました。取り込み済みの会話は、開き直すと修正が反映されます。",
+            "es": "Las fórmulas ya se muestran correctamente en los chats importados de DeepSeek. Para ver el cambio en un chat que ya habías importado, basta con volver a abrirlo."
+          }
+        },
+        {
+          "type": "improvement",
+          "title": {
+            "zh-CN": "本机备份中断后可继续",
+            "en": "Resume interrupted local backups",
+            "ja": "中断したローカルバックアップを再開",
+            "es": "Reanuda las copias de seguridad locales interrumpidas"
+          },
+          "description": {
+            "zh-CN": "大批本机会话会逐个备份，中断后可继续。ZCode 自动同步会跳过没有变化的会话。",
+            "en": "Large local backups save one chat at a time and can resume after an interruption. ZCode skips unchanged chats when syncing automatically.",
+            "ja": "多数の会話をローカルにバックアップするときは、会話を一つずつ保存します。中断しても続きから再開できます。ZCode の自動同期では、変更のない会話をスキップします。",
+            "es": "Cuando se hace una copia de seguridad local de muchas conversaciones, se guardan de una en una. Si la copia se interrumpe, puede continuar donde se quedó. La sincronización automática de ZCode omite las conversaciones que no han cambiado."
+          }
+        }
+      ]
+    },
+    {
       "version": "v1.0.14",
       "date": {
         "zh-CN": "2026年11月26日",
