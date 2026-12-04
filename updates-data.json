@@ -1567,6 +1567,32 @@
   ],
   "desktopUpdates": [
     {
+      "version": "v1.0.17",
+      "date": {
+        "zh-CN": "2026年12月4日",
+        "en": "December 4, 2026",
+        "ja": "2026年12月4日",
+        "es": "4 de diciembre de 2026"
+      },
+      "features": [
+        {
+          "type": "improvement",
+          "title": {
+            "zh-CN": "本地存储更稳定，备份和导入更快",
+            "en": "More reliable local storage, faster backups and imports",
+            "ja": "ローカル保存をより安定に、バックアップと取り込みを高速化",
+            "es": "Almacenamiento local más estable y copias e importaciones más rápidas"
+          },
+          "description": {
+            "zh-CN": "优化了本地数据读写。遇到异常退出、索引损坏或文件被占用时可自动恢复，不影响已保存的对话；批量备份和导入历史对话耗时也更短。同时修复了一些使用中的小问题。",
+            "en": "Improved how local data is read and written. The app now recovers automatically from unexpected exits, index corruption, or temporarily locked files without affecting saved conversations, while bulk backups and history imports finish faster. Also includes several minor bug fixes.",
+            "ja": "ローカルデータの読み書きを改善しました。強制終了やインデックス破損、ファイルの一時的なロックが起きても自動で復旧し、保存済みの会話には影響しません。一括バックアップや履歴の取り込みも短時間で終わるようになりました。あわせて細かな不具合も修正しています。",
+            "es": "Mejoramos la lectura y escritura de datos locales. Ahora la aplicación se recupera automáticamente tras cierres inesperados, fallos de índice o archivos bloqueados sin afectar a las conversaciones guardadas, y las copias en lote e importaciones de historial tardan menos. También incluye varias correcciones menores."
+          }
+        }
+      ]
+    },
+    {
       "version": "v1.0.16",
       "date": {
         "zh-CN": "2026年12月2日",
