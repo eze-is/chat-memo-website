@@ -1,6 +1,53 @@
 {
   "updates": [
     {
+      "version": "v2.2.0",
+      "date": {
+        "zh-CN": "2026年12月4日",
+        "en": "December 4, 2026",
+        "ja": "2026年12月4日",
+        "es": "4 de diciembre de 2026"
+      },
+      "summary": {
+        "zh-CN": "Chat Memo 浏览器插件现已支持全部 AI 平台的全格式实时同步，网页上的排版、公式与图片均能原貌保存，并完整适配深色模式。",
+        "en": "Chat Memo now syncs full formatting, equations, and images in real time across every supported AI platform, with full dark mode support.",
+        "ja": "Chat Memo ブラウザ拡張機能が対応するすべての AI プラットフォームで、書式・数式・画像のリアルタイム同期に対応し、ダークモードにも完全対応しました。",
+        "es": "Chat Memo ahora sincroniza en tiempo real el formato completo, las fórmulas y las imágenes en todas las plataformas de IA compatibles, e incorpora soporte completo para el modo oscuro."
+      },
+      "features": [
+        {
+          "type": "improvement",
+          "title": {
+            "zh-CN": "全部 AI 平台，全格式与图文原貌实时同步",
+            "en": "Real-time full formatting and image sync across all AI platforms",
+            "ja": "すべての AI プラットフォームで書式と画像をリアルタイムにそのまま保存",
+            "es": "Sincronización en tiempo real del formato completo e imágenes en todas las plataformas de IA"
+          },
+          "description": {
+            "zh-CN": "Chat Memo 浏览器插件现已支持对全部 AI 平台（ChatGPT、Claude、DeepSeek、Gemini、豆包、Kimi、千问含千问 Go、腾讯元宝）的全格式实时同步——网页上的排版、表格、代码、公式与图片均能原貌保存，并自动同步对话标题；重新打开旧对话也能自动补齐格式和图片。可能是这个星球上，保存网页 AI 对话格式最好的工具了。",
+            "en": "Chat Memo now syncs full formatting in real time across every supported AI platform—ChatGPT, Claude, DeepSeek, Gemini, Doubao, Kimi, Qianwen (including Qianwen Go), and Yuanbao. Layouts, tables, code, equations, and images are saved as they appear on the web with synced conversation titles, and reopening older chats automatically fills in formatting and images. Quite possibly the best tool on the planet for saving web AI chat formatting.",
+            "ja": "Chat Memo ブラウザ拡張機能は、対応するすべての AI プラットフォーム（ChatGPT、Claude、DeepSeek、Gemini、Doubao、Kimi、Qianwen／Qianwen Go、Yuanbao）で書式ごとのリアルタイム同期に対応しました。ページ上のレイアウト、表、コード、数式、画像をそのまま残し、会話タイトルも自動で同期します。以前の会話を開き直すと、書式や画像も自動で補完されます。ウェブ上の AI 会話の書式を最も忠実に保存できるツールかもしれません。",
+            "es": "Chat Memo ahora sincroniza el formato completo en tiempo real en todas las plataformas de IA compatibles: ChatGPT, Claude, DeepSeek, Gemini, Doubao, Kimi, Qianwen (incluido Qianwen Go) y Yuanbao. Conserva tal cual el diseño, las tablas, el código, las fórmulas y las imágenes de la web junto con los títulos sincronizados; al volver a abrir chats antiguos, completa automáticamente el formato y las imágenes. Posiblemente la mejor herramienta del planeta para guardar el formato de las conversaciones web con IA."
+          }
+        },
+        {
+          "type": "new",
+          "title": {
+            "zh-CN": "完整适配深色模式",
+            "en": "Full dark mode support",
+            "ja": "ダークモードに完全対応",
+            "es": "Soporte completo para el modo oscuro"
+          },
+          "description": {
+            "zh-CN": "插件和网页悬浮标签现已完整适配深色模式，配色与 Chat Memo 桌面端保持一致。默认跟随系统外观，也可以在「设置 → 外观」里随时切换浅色或深色。",
+            "en": "The extension and floating status tag now support dark mode, matching Chat Memo Desktop. It follows your system appearance by default, and you can switch between Light and Dark anytime under Settings → Appearance.",
+            "ja": "拡張機能とページ上のフローティングタグがダークモードに完全対応し、Chat Memo デスクトップ版と統一された配色になりました。初期設定ではシステムの外観に追従し、「設定 → 外観」からいつでもライト／ダークを切り替えられます。",
+            "es": "La extensión y la etiqueta flotante ahora ofrecen soporte completo para el modo oscuro, a juego con Chat Memo Desktop. Sigue la apariencia del sistema de forma predeterminada y puedes cambiar entre Claro y Oscuro en cualquier momento en Configuración → Apariencia."
+          }
+        }
+      ]
+    },
+    {
       "version": "v2.1.2",
       "date": {
         "zh-CN": "2026年11月25日",
