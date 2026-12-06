@@ -8,6 +8,10 @@
 - Hero 检查遵循已确认的演示来源范围，不因 Desktop 新增 Grok 本地备份来源而要求改写示例；演示输入、视觉与静态资产保持。
 - 官网统计入口连接跨端规范。2026-11-13 的首次整合与检查在本机完成，当时生产为 `68fb98e`，没有推送或部署。检查与未验边界见 [发版前源码核对](doc/RELEASES.md#2026-11-13-发版前源码核对)。
 
+## [15f00a1] — 2026-12-06 23:43:39 UTC+8
+
+- 上线 Agent 可读性与 SEO P0 底座：从同一页面模型自动派生 25 份静态 `.md` 同伴页与 `/llms.txt`，新增 Cloudflare Pages Middleware 支持 `Accept: text/markdown` 权重协商（含 `Vary: Accept`、`canonical Link`、`X-Robots-Tag: noindex`、HEAD 与真实 404）；中文定价页首响应直接可见 `CNY 99`，非中文页前端保持按区切换并在 `<noscript>`、`.md` 与 JSON-LD 公开两档价格；全站补齐 `SoftwareApplication`/`Offer`/`Organization.sameAs`/`FAQPage` 结构化数据；`robots.txt` 补齐 `Claude-User`、`Perplexity-User` 与 `Content-Signal`；`_redirects` 为常见误拼路径补 301 重定向。[发布回执](doc/RELEASES.md#页面运行内容发布回执)
+
 ## [e3671d5] — 2026-12-02 09:01:10 UTC+8
 
 - 官网四语更新日志已发布 Desktop 1.0.16 的问题修复说明。[发布回执](doc/RELEASES.md#页面运行内容发布回执)

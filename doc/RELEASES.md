@@ -41,6 +41,12 @@ GA4 是官网营销页浏览量的唯一统计源。原有首页、欢迎页、�
 
 ## 页面运行内容发布回执
 
+### [15f00a1] — 2026-12-06 23:43:39 UTC+8 · Agent 可读性与 SEO P0 底座
+
+- Cloudflare Pages production 部署 `85aeccab-8837-40ef-bddb-e5b2b4201a7e` 对应官网 `main@15f00a137799728f4cacb84f1dfb7c48f78de7d7`，含 `/functions/_middleware.js` Worker 编译成功并上线至 `chatmemo.ai` 与 `www.chatmemo.ai`（持续 14 秒，状态 `success`）。
+- 本地 `npm test` 77 项测试、`check:i18n` 与 `check:legal` 全部通过；正式域名实跑 `check-site.mjs --require-negotiation https://chatmemo.ai` 零错误零警告通过。
+- 正式域名实测覆盖：`GET /` 与 `/zh-CN/pricing` 默认返回 HTML 并带 `Vary: Accept`；`Accept: text/markdown` 返回 `200 text/markdown; charset=utf-8`、`Link: <canonical>; rel="canonical"` 与 `X-Robots-Tag: noindex`；`Accept: text/markdown;q=.1, */*;q=1` 回退 HTML；`HEAD` 返回同状态与响应头且无正文；`/llms.txt` 与 `/robots.txt`（含 `Content-Signal`、`Claude-User`、`Perplexity-User`）返回 200；`/price`、`/changelog` 返回 301；`/does-not-exist.md` 与 `/does-not-exist` 返回真实 404。Ego Lite 实测正式站 `/zh-CN/pricing` 仅显示 `CNY 99／年 早鸟价`、`/en/pricing` 仅显示 `US$49 / year`，前端视觉与交互零回归。
+
 ### [e3671d5] — 2026-12-02 09:01:10 UTC+8 · Desktop 1.0.16 四语更新说明
 
 - [Desktop 1.0.16 稳定版](https://github.com/eze-is/chatmemo-desktop-releases/releases/tag/v1.0.16) 于 09:00:04（UTC+8）公开。官网内容提交 `e3671d5f2a6fa584330b8389f37f0fb7a3fee442` 已由 Cloudflare Pages 部署到 production，部署 ID 为 `9a5c7135-ac27-41c7-afd8-5f237d4980f2`。
