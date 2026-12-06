@@ -36,6 +36,45 @@ export async function loadCatalog() {
     return validateCatalog(await response.json());
 }
 
+export function publicOffers(catalog, url) {
+    validateCatalog(catalog);
+    const cn = catalog.offer.prices.find(value => value.market === 'cn');
+    const global = catalog.offer.prices.find(value => value.market === 'global');
+    return [
+        {
+            '@type': 'Offer',
+            name: 'Free',
+            price: '0',
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+            url
+        },
+        {
+            '@type': 'Offer',
+            name: 'Pro (Annual)',
+            price: String(global.amount / 100),
+            priceCurrency: global.currency,
+            availability: 'https://schema.org/InStock',
+            url
+        },
+        {
+            '@type': 'Offer',
+            name: cn.standardAmount > cn.amount ? 'Pro (Annual · Early bird)' : 'Pro (Annual)',
+            price: String(cn.amount / 100),
+            priceCurrency: cn.currency,
+            availability: 'https://schema.org/InStock',
+            url
+        }
+    ];
+}
+
+export function formatPublicPrice(catalog, market, locale = 'en') {
+    validateCatalog(catalog);
+    const value = catalog.offer.prices.find(item => item.market === market);
+    const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value.amount / 100);
+    return `${value.currency === 'CNY' ? 'CNY ' : 'US$'}${number}`;
+}
+
 export function pricingMarkup(catalog, copy, locale) {
     validateCatalog(catalog);
     const t = key => {
@@ -43,11 +82,11 @@ export function pricingMarkup(catalog, copy, locale) {
         return escape(copy[key]);
     };
     const price = market => {
-        const value = catalog.offer.prices.find(value => value.market === market);
-        const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value.amount / 100);
-        return `<span class="price-amount">${value.currency === 'CNY' ? 'CNY ' : 'US$'}${number}</span><span class="price-period">${t('per-year')}</span>`;
+        const formatted = formatPublicPrice(catalog, market, locale);
+        return `<span class="price-amount">${formatted}</span><span class="price-period">${t('per-year')}</span>`;
     };
     const cn = catalog.offer.prices.find(value => value.market === 'cn');
+    const isChinese = /^zh(?:-|$)/i.test(locale);
     const ui = appPresentation.copy[locale];
     if (!ui) throw new Error(`Missing App plan locale: ${locale}`);
     // 中文直接消费与App相同的公共目录；其他语言复用App共享的语义ID翻译。
@@ -63,6 +102,13 @@ export function pricingMarkup(catalog, copy, locale) {
                 : `<span class="plan-status-off" aria-label="${escape(ui.unavailable)}">—</span>`;
         return `<li${className ? ` class="${className}"` : ''}>${appPresentation.icons[feature.icon]}<span>${escape(label)}</span>${status}</li>`;
     }).join('');
+    // 中文页恒定显示人民币报价，首响应即可见；非中文页在浏览器端按地区切换，同时在 noscript 中向无 JS 客户端公开两档价格。
+    const cnHidden = isChinese ? '' : ' hidden';
+    const loadingHidden = isChinese ? ' hidden' : '';
+    const regionAttrs = isChinese ? ' data-region-price data-market="cn" aria-live="polite" aria-busy="false"' : ' data-region-price aria-live="polite" aria-busy="true"';
+    const noscript = isChinese
+        ? '<noscript><style>[data-price-loading] { display: none !important; }</style></noscript>'
+        : `<noscript><style>[data-price-loading] { display: none !important; }</style><div class="plan-price">${price('global')} · ${price('cn')}</div></noscript>`;
     return `<div class="plan-comparison" role="group" aria-label="${escape(ui.comparison)}" data-catalog-version="${escape(catalog.contentVersion)}">
         <article class="plan-card plan-free" aria-labelledby="free-plan-title">
             <h2 id="free-plan-title">${escape(plans.free.label)}</h2><p class="plan-description">${escape(plans.free.description)}</p>
@@ -71,12 +117,12 @@ export function pricingMarkup(catalog, copy, locale) {
         </article>
         <article class="plan-card plan-pro" aria-labelledby="pro-plan-title">
             <h2 id="pro-plan-title">${escape(plans.pro.label)}</h2><p class="plan-description">${escape(plans.pro.description)}</p>
-            <div class="region-price" data-region-price aria-live="polite" aria-busy="true">
-                <p class="price-status" data-price-loading data-key="price-loading">${t('price-loading')}</p>
-                <div data-price-market="cn" hidden><div class="plan-price">${price('cn')}${cn.standardAmount > cn.amount ? `<small class="early-bird">${t('early-bird')}</small>` : ''}</div></div>
+            <div class="region-price"${regionAttrs}>
+                <p class="price-status" data-price-loading${loadingHidden} data-key="price-loading">${t('price-loading')}</p>
+                <div data-price-market="cn"${cnHidden}><div class="plan-price">${price('cn')}${cn.standardAmount > cn.amount ? `<small class="early-bird">${t('early-bird')}</small>` : ''}</div></div>
                 <div data-price-market="global" hidden><div class="plan-price">${price('global')}</div></div>
                 <div class="price-failure" data-price-error hidden><p data-key="price-error">${t('price-error')}</p><button type="button" data-price-retry data-key="price-retry">${t('price-retry')}</button></div>
-                <noscript><style>[data-price-loading] { display: none !important; }</style><p class="price-status">${t('price-noscript')}</p></noscript>
+                ${noscript}
             </div>
             <ul class="plan-features">${features(true)}</ul>
         </article>

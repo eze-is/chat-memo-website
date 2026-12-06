@@ -79,7 +79,13 @@ test('定价四语稳定路由和中立入口交给既有语言路由解析', ()
         assert.equal(context.window.SiteI18n.pathFor(locale, 'pricing'), `/${locale}/pricing`);
         const html = fs.readFileSync(path.join(root, locale, 'pricing.html'), 'utf8');
         assert.match(html, /data-catalog-version=/);
-        assert.match(html, /data-price-market="cn" hidden/);
+        if (locale === 'zh-CN') {
+            assert.match(html, /data-price-market="cn">/);
+            assert.match(html, /data-price-loading="" hidden/);
+        } else {
+            assert.match(html, /data-price-market="cn" hidden/);
+            assert.match(html, /<noscript>[\s\S]*US\$[0-9][\s\S]*CNY [0-9][\s\S]*<\/noscript>/);
+        }
         assert.match(html, /data-price-market="global" hidden/);
         assert.doesNotMatch(html, /Mainland China|中国大陆|中国本土|China continental/);
         assert.match(html, /US\$[0-9]/);

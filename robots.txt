@@ -1,8 +1,9 @@
-# Public pages are open to search engines and AI crawlers.
+# Public pages are open to search engines, AI agents, and model training.
 # A named agent uses only its own group, so each group repeats Allow.
 Sitemap: https://chatmemo.ai/sitemap.xml
 
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 User-agent: Googlebot
@@ -38,7 +39,13 @@ Allow: /
 User-agent: Claude-SearchBot
 Allow: /
 
+User-agent: Claude-User
+Allow: /
+
 User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
 Allow: /
 
 User-agent: Google-Extended

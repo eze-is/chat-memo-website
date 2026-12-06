@@ -201,22 +201,23 @@ test('sitemap 只列 20 个 canonical，并带与页面一致的 hreflang', () =
     }
 });
 
-test('robots.txt 允许搜索引擎和 AI 爬虫，并指向 sitemap', () => {
+test('robots.txt 允许搜索引擎和 AI 爬虫，声明 Content-Signal 并指向 sitemap', () => {
     const robots = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
     assert.match(robots, /^Sitemap:\s*https:\/\/chatmemo\.ai\/sitemap\.xml\s*$/m);
+    assert.match(robots, /^Content-Signal:\s*search=yes,\s*ai-input=yes,\s*ai-train=yes\s*$/m);
     assert.doesNotMatch(robots, /Disallow:/);
     const groups = new Map();
     let agent = null;
     for (const line of robots.split('\n')) {
         const trimmed = line.trim();
         if (!trimmed || trimmed.startsWith('#')) continue;
-        if (/^Sitemap:/i.test(trimmed)) continue;
+        if (/^(Sitemap|Content-Signal):/i.test(trimmed)) continue;
         const match = trimmed.match(/^(User-agent|Allow|Disallow):\s*(.*)$/i);
         assert.ok(match, trimmed);
         if (match[1].toLowerCase() === 'user-agent') agent = match[2];
         else groups.set(agent, match[2]);
     }
-    for (const bot of ['*', 'Googlebot', 'Bingbot', 'Baiduspider', 'DuckDuckBot', 'Applebot', 'YandexBot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Bytespider', 'Amazonbot', 'CCBot']) {
+    for (const bot of ['*', 'Googlebot', 'Bingbot', 'Baiduspider', 'DuckDuckBot', 'Applebot', 'YandexBot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Bytespider', 'Amazonbot', 'CCBot']) {
         assert.equal(groups.get(bot), '/', bot);
     }
 });
@@ -227,31 +228,31 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
             title: 'Chat Memo - Auto-save every AI chat, continue with any AI',
             description: "Auto-save your AI chats on the web and desktop, from ChatGPT, Claude, Gemini and DeepSeek to Claude Code and Codex. Connect Chat Memo, and any AI knows what you've discussed and where to pick up.",
             featureList: [
-                'Auto-save AI chats',
-                'Back up ChatGPT, Claude, Gemini, DeepSeek conversations',
-                'Export AI chat history',
-                'Continue a conversation in another AI'
+                'Auto-save and export AI chat history with full formatting, code, equations, and images',
+                'Back up web and local AI conversations across ChatGPT, Claude, Gemini, DeepSeek, Claude Code, and Codex',
+                'Sync memory across AIs to continue conversations in any web or local AI',
+                'Local-first private storage that saves 96.2% disk space (each 1 GB of raw conversations takes only 30 MB once saved)'
             ],
             keywords: [
-                'Auto-save AI chats',
-                'Back up ChatGPT, Claude, Gemini, DeepSeek conversations',
-                'Export AI chat history',
-                'Continue a conversation in another AI'
+                'AI chat backup',
+                'Export ChatGPT and Claude chat history',
+                'Share memory between ChatGPT, Claude, and Codex',
+                'Continue AI conversation in another AI'
             ]
         },
         'zh-CN': {
             title: 'Chat Memo - 实时备份所有 AI 对话，换个 AI 也能接着聊',
             description: '实时备份你在网页和电脑上的 AI 对话，包括 ChatGPT、Claude、Gemini、DeepSeek、豆包，以及 Claude Code、Codex 等。连上 Chat Memo，打通 AI 之间的对话记忆，换到任何一个 AI，它都知道你聊过什么、接下来怎么聊。',
             featureList: [
-                '自动保存 AI 聊天记录',
-                '备份 ChatGPT、Claude、Gemini、DeepSeek 对话',
-                '导出 AI 聊天记录',
-                '换个 AI 接着聊'
+                '全格式实时备份与导出 AI 聊天记录（保留图片、公式、表格与代码）',
+                '同时保存网页 AI（ChatGPT、Claude、Gemini、DeepSeek 等）与本机 AI（Claude Code、Codex 等）对话',
+                '跨 AI 记忆同步，换个 AI 或新窗口也能直接接着聊',
+                '100% 本地隐私存储，节省 96.2% 硬盘空间（每 1 GB 原始对话入库仅需 30 MB）'
             ],
             keywords: [
-                '自动保存 AI 聊天记录',
-                '备份 AI 聊天记录',
-                '导出 AI 聊天记录',
+                'AI 聊天记录备份与导出',
+                'ChatGPT DeepSeek Claude 对话保存',
+                '跨 AI 记忆同步',
                 '换个 AI 接着聊'
             ]
         }
@@ -281,12 +282,15 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
             assert.equal(software.name, 'Chat Memo');
             assert.equal(software.applicationCategory, 'ProductivityApplication');
             assert.equal(software.operatingSystem, 'Windows, macOS');
-            assert.equal(software.browserRequirements, 'Chrome, Microsoft Edge');
+            assert.equal(software.browserRequirements, 'Chromium browsers (Chrome, Microsoft Edge, Arc, Brave, and more)');
             assert.equal(software.url, `${origin}${route(locale, 'home')}`);
+            assert.equal(software.downloadUrl, `${origin}${route(locale, 'downloads')}`);
             assert.equal(software.description, copy[locale].description);
             assert.deepEqual(software.featureList, copy[locale].featureList);
             assert.deepEqual(software.keywords, copy[locale].keywords);
-            for (const forbidden of ['offers', 'aggregateRating', 'review', 'interactionStatistic']) {
+            assert.equal(software.offers.length, 3, `${file} public offers`);
+            assert.deepEqual(software.offers.map(item => item.priceCurrency), ['USD', 'USD', 'CNY']);
+            for (const forbidden of ['aggregateRating', 'review', 'interactionStatistic']) {
                 assert.equal(software[forbidden], undefined, `${file} ${forbidden}`);
             }
             assert.equal(website.name, 'Chat Memo');
@@ -297,6 +301,7 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
             assert.equal(organization.name, 'Chat Memo');
             assert.equal(organization.url, origin);
             assert.equal(organization.description, copy[locale].description);
+            assert.ok(Array.isArray(organization.sameAs) && organization.sameAs.length >= 3);
             const questions = all(document, (node) => attribute(node, 'data-key')?.match(/^faq[123]-q$/));
             assert.equal(faq.mainEntity.length, questions.length);
             for (const [index, question] of questions.entries()) {
@@ -315,7 +320,7 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
         assert.equal(textOf(find(document, (node) => node.tagName === 'title')), catalogs[locale].meta.home.title);
         const software = JSON.parse(textOf(find(document, (node) => node.tagName === 'script' && attribute(node, 'type') === 'application/ld+json' && textOf(node).includes('SoftwareApplication'))));
         assert.equal(software.keywords, undefined, locale);
-        assert.equal(software.offers, undefined, locale);
+        assert.equal(software.offers.length, 3, locale);
         assert.equal(software.operatingSystem, 'Windows, macOS');
         assert.equal(software.description, catalogs[locale].meta.home.description);
         assert.equal(software.featureList[0], textFromMarkup(catalogs[locale].home['feature1-title']));

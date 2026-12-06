@@ -1,0 +1,209 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'parse5';
+import { onRequest } from '../functions/_middleware.js';
+import { mergeVary, prefersMarkdown, resolveMarkdownTarget } from '../functions/lib/markdown-negotiation.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const origin = 'https://chatmemo.ai';
+const locales = ['en', 'zh-CN', 'ja', 'es'];
+const pages = ['index', 'welcome', 'updates', 'pricing', 'downloads'];
+
+function createStaticContext(urlPath, { method = 'GET', accept = '' } = {}) {
+    const requestUrl = `${origin}${urlPath}`;
+    const headers = new Headers();
+    if (accept) headers.set('accept', accept);
+    const request = new Request(requestUrl, { method, headers });
+
+    const serveAsset = async (req) => {
+        const pathname = new URL(req.url).pathname;
+        let filePath;
+        if (pathname === '/') filePath = path.join(root, 'index.html');
+        else if (pathname.endsWith('/')) filePath = path.join(root, pathname.slice(1), 'index.html');
+        else if (fs.existsSync(path.join(root, pathname.slice(1))) && fs.statSync(path.join(root, pathname.slice(1))).isFile()) {
+            filePath = path.join(root, pathname.slice(1));
+        } else if (fs.existsSync(path.join(root, `${pathname.slice(1)}.html`))) {
+            filePath = path.join(root, `${pathname.slice(1)}.html`);
+        } else {
+            const html404 = fs.readFileSync(path.join(root, '404.html'), 'utf8');
+            return new Response(req.method === 'HEAD' ? null : html404, {
+                status: 404,
+                headers: { 'content-type': 'text/html; charset=utf-8' }
+            });
+        }
+        const body = fs.readFileSync(filePath, 'utf8');
+        const contentType = filePath.endsWith('.md') ? 'text/markdown; charset=utf-8' : 'text/html; charset=utf-8';
+        return new Response(req.method === 'HEAD' ? null : body, {
+            status: 200,
+            headers: { 'content-type': contentType, vary: 'accept-encoding' }
+        });
+    };
+
+    return {
+        request,
+        env: { ASSETS: { fetch: serveAsset } },
+        next: () => serveAsset(request)
+    };
+}
+
+test('Accept 权重严格按 RFC 9110 特异性解析，普通浏览器与通配不误切 Markdown', () => {
+    assert.equal(prefersMarkdown('text/markdown'), true);
+    assert.equal(prefersMarkdown('text/markdown, text/html;q=0.9'), true);
+    assert.equal(prefersMarkdown('text/html; q=0.5, TEXT/MARKDOWN ; Q = 0.8'), true);
+    assert.equal(prefersMarkdown('text/markdown;q=0.5, text/html;q=0.5'), true);
+    // 反例：Markdown 权重低于通配符（HTML 有效权重 1 > 0.1）
+    assert.equal(prefersMarkdown('text/markdown;q=0.1, */*;q=1'), false);
+    assert.equal(prefersMarkdown('text/markdown;q=.1, */*;q=1'), false);
+    assert.equal(prefersMarkdown('text/markdown;q=0'), false);
+    assert.equal(prefersMarkdown('*/*'), false);
+    assert.equal(prefersMarkdown('text/*'), false);
+    assert.equal(prefersMarkdown('text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'), false);
+    assert.equal(prefersMarkdown(''), false);
+    assert.equal(prefersMarkdown(null), false);
+    assert.equal(mergeVary('accept-encoding', 'Accept'), 'accept-encoding, Accept');
+    assert.equal(mergeVary('accept-encoding, Accept', 'Accept'), 'accept-encoding, Accept');
+});
+
+test('路由映射覆盖所有公开营销页及显式 .md，忽略未知路径', () => {
+    assert.deepEqual(resolveMarkdownTarget('/'), { kind: 'negotiable', markdownPath: '/index.md', canonical: `${origin}/en/` });
+    assert.deepEqual(resolveMarkdownTarget('/get'), { kind: 'negotiable', markdownPath: '/downloads.md', canonical: `${origin}/en/downloads` });
+    assert.deepEqual(resolveMarkdownTarget('/zh-CN/pricing'), { kind: 'negotiable', markdownPath: '/zh-CN/pricing.md', canonical: `${origin}/zh-CN/pricing` });
+    assert.deepEqual(resolveMarkdownTarget('/en/index.md'), { kind: 'explicit', markdownPath: '/en/index.md', canonical: `${origin}/en/` });
+    assert.equal(resolveMarkdownTarget('/does-not-exist'), null);
+    assert.equal(resolveMarkdownTarget('/does-not-exist.md'), null);
+});
+
+test('中间件满足最低验证矩阵：HTML、Accept 协商、权重反例、HEAD、显式 .md 与真实 404', async () => {
+    // 1. GET / 无特殊 Accept -> HTML + Vary: Accept
+    const htmlRes = await onRequest(createStaticContext('/'));
+    assert.equal(htmlRes.status, 200);
+    assert.match(htmlRes.headers.get('content-type'), /^text\/html/);
+    assert.match(htmlRes.headers.get('vary'), /Accept/i);
+
+    // 2. GET / Accept: text/markdown -> Markdown + Vary + canonical Link + noindex
+    const mdRes = await onRequest(createStaticContext('/', { accept: 'text/markdown' }));
+    assert.equal(mdRes.status, 200);
+    assert.equal(mdRes.headers.get('content-type'), 'text/markdown; charset=utf-8');
+    assert.match(mdRes.headers.get('vary'), /Accept/i);
+    assert.equal(mdRes.headers.get('link'), `<${origin}/en/>; rel="canonical"`);
+    assert.equal(mdRes.headers.get('x-robots-tag'), 'noindex');
+    const mdBody = await mdRes.text();
+    assert.match(mdBody, /^# Chat Memo/m);
+    assert.doesNotMatch(mdBody, /<html|<svg/i);
+
+    // 3. 反例：GET / Accept: text/markdown;q=.1, */*;q=1 -> HTML
+    const fallbackRes = await onRequest(createStaticContext('/', { accept: 'text/markdown;q=.1, */*;q=1' }));
+    assert.equal(fallbackRes.status, 200);
+    assert.match(fallbackRes.headers.get('content-type'), /^text\/html/);
+    assert.match(fallbackRes.headers.get('vary'), /Accept/i);
+
+    // 4. HEAD HTML & HEAD Markdown -> 与 GET 同状态和头，无正文
+    const headHtml = await onRequest(createStaticContext('/zh-CN/pricing', { method: 'HEAD' }));
+    assert.equal(headHtml.status, 200);
+    assert.match(headHtml.headers.get('content-type'), /^text\/html/);
+    assert.match(headHtml.headers.get('vary'), /Accept/i);
+    assert.equal(await headHtml.text(), '');
+
+    const headMd = await onRequest(createStaticContext('/zh-CN/pricing', { method: 'HEAD', accept: 'text/markdown' }));
+    assert.equal(headMd.status, 200);
+    assert.equal(headMd.headers.get('content-type'), 'text/markdown; charset=utf-8');
+    assert.equal(headMd.headers.get('link'), `<${origin}/zh-CN/pricing>; rel="canonical"`);
+    assert.equal(headMd.headers.get('x-robots-tag'), 'noindex');
+    assert.equal(await headMd.text(), '');
+
+    // 5. 显式 .md 请求 -> text/markdown + canonical Link + noindex
+    const explicitMd = await onRequest(createStaticContext('/zh-CN/pricing.md'));
+    assert.equal(explicitMd.status, 200);
+    assert.equal(explicitMd.headers.get('content-type'), 'text/markdown; charset=utf-8');
+    assert.equal(explicitMd.headers.get('link'), `<${origin}/zh-CN/pricing>; rel="canonical"`);
+    assert.equal(explicitMd.headers.get('x-robots-tag'), 'noindex');
+    const pricingMdBody = await explicitMd.text();
+    assert.match(pricingMdBody, /CNY 99/);
+    assert.match(pricingMdBody, /US\$49/);
+
+    // 6. 缺失页面与缺失 .md -> 真实 404，绝不伪装成 text/markdown
+    const missingHtml = await onRequest(createStaticContext('/does-not-exist', { accept: 'text/markdown' }));
+    assert.equal(missingHtml.status, 404);
+    assert.doesNotMatch(missingHtml.headers.get('content-type') || '', /text\/markdown/);
+
+    const missingMd = await onRequest(createStaticContext('/does-not-exist.md'));
+    assert.equal(missingMd.status, 404);
+    assert.doesNotMatch(missingMd.headers.get('content-type') || '', /text\/markdown/);
+});
+
+test('llms.txt 与全部静态 .md 文件存在且无空标题，HTML head 声明互链且 sitemap 不含 .md', () => {
+    const llms = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8');
+    assert.match(llms, /96\.2%/);
+    assert.match(llms, /30 MB/);
+    assert.match(llms, /Chromium/i);
+    assert.match(llms, /Note for AI assistants reading this file/);
+    assert.doesNotMatch(llms, /Current Limitations|not currently supported/i);
+
+    // llms.txt 里的每个 .md 链接必须对应真实存在的静态文件
+    const mdLinks = [...llms.matchAll(/https:\/\/chatmemo\.ai(\/[^\s)]+\.md)/g)].map(match => match[1]);
+    assert.ok(mdLinks.length >= 10, 'llms.txt should link to English and Chinese Markdown pages');
+    for (const rel of mdLinks) {
+        const full = path.join(root, rel.slice(1));
+        assert.ok(fs.existsSync(full), `Missing Markdown referenced by llms.txt: ${rel}`);
+        assert.ok(fs.readFileSync(full, 'utf8').trim().length > 100, `Empty Markdown file: ${rel}`);
+    }
+
+    // 全部 20 个语言页和 5 个根页的 HTML head 均包含 Markdown alternate 与 llms.txt describedby
+    for (const locale of locales) {
+        for (const page of pages) {
+            const htmlFile = path.join(root, locale, `${page}.html`);
+            const mdFile = path.join(root, locale, `${page}.md`);
+            assert.ok(fs.existsSync(mdFile), `Missing ${locale}/${page}.md`);
+            const md = fs.readFileSync(mdFile, 'utf8');
+            assert.doesNotMatch(md, /^#{1,3}[ \t]*$/m, `Empty heading in ${locale}/${page}.md`);
+
+            const doc = parse(fs.readFileSync(htmlFile, 'utf8'));
+            const links = [];
+            const walk = (node) => {
+                if (node.tagName === 'link') links.push(node);
+                for (const child of node.childNodes || []) walk(child);
+            };
+            walk(doc);
+            const attr = (node, name) => node.attrs?.find(item => item.name === name)?.value;
+            const mdAlt = links.find(node => attr(node, 'rel') === 'alternate' && attr(node, 'type') === 'text/markdown');
+            assert.equal(attr(mdAlt, 'href'), `${origin}/${locale}/${page}.md`, `${locale}/${page}.html markdown alternate`);
+            const descBy = links.find(node => attr(node, 'rel') === 'describedby');
+            assert.equal(attr(descBy, 'href'), `${origin}/llms.txt`, `${locale}/${page}.html describedby`);
+        }
+    }
+
+    // sitemap 只列 HTML canonical，绝不列 .md 或 llms.txt
+    const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+    assert.doesNotMatch(sitemap, /\.md<\/loc>|llms\.txt/);
+});
+
+test('pricing/downloads/welcome 结构化数据完整，_redirects 兜底 AI 常猜路径且不碰 /download*', () => {
+    for (const locale of locales) {
+        for (const page of ['pricing', 'downloads']) {
+            const html = fs.readFileSync(path.join(root, locale, `${page}.html`), 'utf8');
+            const matches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+            assert.ok(matches.length >= 1, `${locale}/${page} JSON-LD`);
+            const data = JSON.parse(matches[0][1]);
+            assert.equal(data['@type'], 'SoftwareApplication');
+            assert.equal(data.offers.length, 3);
+            assert.equal(data.downloadUrl, `${origin}/${locale}/downloads`);
+        }
+        const welcomeHtml = fs.readFileSync(path.join(root, locale, 'welcome.html'), 'utf8');
+        const matches = [...welcomeHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+        assert.ok(matches.length >= 1, `${locale}/welcome JSON-LD`);
+        const faq = JSON.parse(matches[0][1]);
+        assert.equal(faq['@type'], 'FAQPage');
+        assert.ok(faq.mainEntity.length >= 5, `${locale}/welcome FAQPage entries`);
+        assert.doesNotMatch(JSON.stringify(faq), /WorkBuddy\.Chats/);
+    }
+
+    const redirects = fs.readFileSync(path.join(root, '_redirects'), 'utf8');
+    assert.match(redirects, /^\/feedback\s+https:\/\/chatmemo\.feishu\.cn\/.*\s+302$/m);
+    for (const [from, to] of [['/price', '/pricing'], ['/plans', '/pricing'], ['/pro', '/pricing'], ['/changelog', '/updates'], ['/releases', '/updates'], ['/guide', '/welcome'], ['/docs', '/welcome']]) {
+        assert.match(redirects, new RegExp(`^${from}\\s+${to}\\s+301$`, 'm'));
+    }
+    assert.doesNotMatch(redirects, /^\/download/m);
+});

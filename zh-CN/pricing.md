@@ -1,0 +1,31 @@
+# 定价 · Chat Memo
+
+> 免费保存、阅读和搜索 AI 对话。开通 Pro，让不同 AI 接着聊。
+
+- Canonical: https://chatmemo.ai/zh-CN/pricing
+- Catalog version: 2026-11-04.2
+
+## 免费 — 免费
+
+存下各家 AI 的对话，搜得到
+
+- 存下各家 AI 的对话: 有
+- 关键词搜索记录: 有
+
+## Pro — US$49／年 / CNY 99／年 (早鸟价)
+
+打通你的 AI，互通上下文
+
+- 存下各家 AI 的对话: 有
+- 关键词搜索记录: 有
+- 跨 AI、跨会话接续对话: 有
+- AI 问答: 计划中
+- 定制记忆: 计划中
+
+## 计费与有效期
+
+当前 Pro 按年销售，一次付费获得一年使用权，不自动续费。具体起止时间可在账号中查看。
+
+请在 Chat Memo 桌面应用内查看方案并完成购买。
+
+- Downloads: https://chatmemo.ai/zh-CN/downloads
