@@ -41,6 +41,16 @@ GA4 是官网营销页浏览量的唯一统计源。原有首页、欢迎页、�
 
 ## 页面运行内容发布回执
 
+### [215bf52] — 2026-12-07 08:37:28 UTC+8 · 定价页付款通道切换与计费说明同步
+
+- **环境与域名**：Cloudflare Pages production（`https://chatmemo.ai`）
+- **源码完整 SHA**：`215bf52ea865313910f5287c572b6255e2532945`
+- **Pages Deployment ID**：`7e18d310-755b-41f1-b3b1-d0f235108b04`（`2026-12-07 08:37:28 UTC+8` `success`）
+- **本地验收**：`npm run build:i18n`、`subset-pricing-font.py` 重建 `MiSans-pricing.woff2`、`npm test` 79/79 通过、`npm run check:i18n` 与 `npm run check:legal` 通过。
+- **线上回读**：
+  - Ego Lite 实机核验 `https://chatmemo.ai/zh-CN/pricing`（默认选中「支付宝」显示 `CNY 99／年 早鸟价`，点击「国际付款」切换至 `US$49／年`）与 `https://chatmemo.ai/en/pricing`（海外出口默认选中「International payments」显示 `US$49 / year`，点击「Alipay」切换至 `CNY 99 / year Early bird`），`MiSans` 字体与更新后的计费说明均生效。
+  - `https://chatmemo.ai/zh-CN/pricing.md` 已同步两渠道计费说明；`check-site.mjs --require-negotiation https://chatmemo.ai` 通过（0 errors, 0 warnings）。
+
 ### [15f00a1] — 2026-12-06 23:43:39 UTC+8 · Agent 可读性与 SEO P0 底座
 
 - Cloudflare Pages production 部署 `85aeccab-8837-40ef-bddb-e5b2b4201a7e` 对应官网 `main@15f00a137799728f4cacb84f1dfb7c48f78de7d7`，含 `/functions/_middleware.js` Worker 编译成功并上线至 `chatmemo.ai` 与 `www.chatmemo.ai`（持续 14 秒，状态 `success`）。
