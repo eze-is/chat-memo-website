@@ -41,7 +41,7 @@
     "dropdown-chrome": "Chrome 商店（推荐）",
     "dropdown-edge": "Edge 商店",
     "dropdown-edge-desc": "国内可访问",
-    "hero-title": "实时备份所有 AI 对话，换个 AI 都记得你",
+    "hero-title": "实时备份所有 AI 对话，让每个 AI 都记得你",
     "hero-subtitle": "Chat Memo 将你在 ChatGPT、Claude、DeepSeek 等平台的零散对话，实时存为私密、可检索的个人记忆资产。不再遗失，随时供任意 AI 接续记忆、复盘与洞察。",
     "hero-chrome-btn": "安装插件",
     "hero-desktop-btn": "下载 Chat Memo",
@@ -51,6 +51,8 @@
     "featured-badge-desc": "官方认证",
     "ai-platforms-text": "无缝集成你所有常用的 AI 助手",
     "ai-platforms-more": "反馈更多想支持的 AI 平台",
+    "launch-film-region": "Chat Memo 产品发布片",
+    "launch-film-play": "播放 Chat Memo 产品发布片",
     "features-title": "你的下一个想法，源于所有过去的想法",
     "feature1-title": "所有对话，一处管理",
     "feature1-desc": "自动支持 ChatGPT, Gemini, DeepSeek, Claude, 腾讯元宝, 豆包等主流 AI 平台，告别在不同标签页之间反复横跳的烦恼，将所有智慧统一归档。",
@@ -179,7 +181,7 @@
   },
   "meta": {
     "home": {
-      "title": "Chat Memo - 实时备份所有 AI 对话，换个 AI 都记得你",
+      "title": "Chat Memo - 实时备份所有 AI 对话，让每个 AI 都记得你",
       "description": "实时备份你在网页和电脑上的 AI 对话，包括 ChatGPT、Claude、Gemini、DeepSeek、豆包，以及 Claude Code、Codex 等。所有记录留在本地，连上任意 AI，随时接续对话、总结复盘与发掘洞察。"
     },
     "welcome": {

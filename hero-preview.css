@@ -170,3 +170,66 @@ html:not([lang="zh-CN"]) #hero h1 { font-size: clamp(2rem, 4vw, 3.5rem); }
   .platform-strip { flex-direction: column; }
   .platform-more { margin-top: 4px; }
 }
+
+/* 二楼产品发布片（构图 A：4 组 DMG 液态玻璃集群朝心环抱 + 居中 Introducing Chat Memo 与轻玻璃播放钮，整卡可点原地有声播） */
+.cm-film-band { background: #fff; padding: 56px 24px 72px; }
+.cm-film-player { position: relative; max-width: 1024px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #fff; border: 1px solid rgb(15 23 42 / 7%); box-shadow: 0 26px 64px -32px rgb(15 23 42 / 18%), 0 2px 8px rgb(15 23 42 / 4%); cursor: pointer; user-select: none; }
+.cm-film-player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #fff; transition: opacity 320ms ease, filter 320ms ease; }
+.cm-film-player:not(.is-active) video { opacity: .22; filter: saturate(.82); }
+.cm-film-player.is-active video { opacity: 1; filter: none; }
+.cm-film-overlay { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity 280ms ease, transform 280ms ease; background: radial-gradient(ellipse 52% 54% at 50% 50%, rgb(255 255 255 / 93%) 36%, rgb(255 255 255 / 44%) 74%, rgb(255 255 255 / 8%) 100%); }
+.cm-film-player.is-active .cm-film-overlay { opacity: 0; transform: scale(1.015); }
+.cm-film-center { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 4; }
+.cm-film-eyebrow { font-size: 15.5px; font-weight: 400; letter-spacing: .07em; color: #71717a; margin-bottom: 10px; }
+.cm-film-brand-row { display: flex; align-items: center; gap: 15px; }
+.cm-film-brand-tile { width: 60px; height: 60px; border-radius: 16px; background: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 12px 28px -8px rgb(81 99 203 / 24%), 0 2px 6px rgb(15 23 42 / 6%), 0 0 0 .5px rgb(15 23 42 / 6%); }
+.cm-film-brand-tile img { width: 41px; height: 41px; display: block; }
+.cm-film-brand-name { font-size: 50px; font-weight: 600; letter-spacing: -.03em; line-height: 1; color: #111; white-space: nowrap; }
+.cm-film-center-play { margin-top: 32px; width: 54px; height: 54px; border-radius: 999px; border: 1px solid rgb(15 23 42 / 10%); background: rgb(255 255 255 / 92%); color: #191919; -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); box-shadow: 0 12px 28px -8px rgb(15 23 42 / 18%), 0 2px 6px rgb(15 23 42 / 5%), inset 0 1px 0 #fff; display: inline-flex; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer; transition: transform 200ms cubic-bezier(.22, 1, .36, 1), background 160ms ease, box-shadow 200ms ease; }
+.cm-film-player:hover .cm-film-center-play { background: #fff; transform: scale(1.08); box-shadow: 0 16px 36px -8px rgb(81 99 203 / 26%), 0 3px 8px rgb(15 23 42 / 8%), inset 0 1px 0 #fff; }
+.cm-film-player:active .cm-film-center-play { transform: scale(.97); }
+.cm-film-center-play:focus-visible { outline: 2px solid #6480ea; outline-offset: 4px; }
+.cm-film-center-play svg { margin-left: 3px; }
+.cm-dmg-cluster { position: absolute; transform: translate(-50%, -50%); animation: cm-dmg-breathe var(--dur, 8.2s) ease-in-out var(--delay, 0s) infinite alternate; will-change: transform; }
+.cm-dmg-cluster img { display: block; filter: drop-shadow(0 10px 18px rgb(15 23 42 / 9%)); }
+.cm-dmg-cluster .dmg-logo { width: var(--ls, 74px); height: auto; }
+.cm-dmg-cluster .dmg-bubble { position: absolute; width: var(--bs, 66px); height: auto; }
+.cm-c-tl { left: 15%; top: 23%; --ls: 74px; --bs: 66px; --dy: 6px; --dur: 7.6s; --delay: -.8s; }
+.cm-c-tl .dmg-bubble { left: 46px; top: 40px; }
+.cm-c-tr { left: 85%; top: 22%; --ls: 72px; --bs: 66px; --dy: 7px; --dur: 8.4s; --delay: -2.9s; }
+.cm-c-tr .dmg-bubble { right: 44px; top: 38px; }
+.cm-c-bl { left: 15%; top: 77%; --ls: 74px; --bs: 66px; --dy: -6px; --dur: 8.0s; --delay: -1.7s; }
+.cm-c-bl .dmg-bubble { left: 48px; bottom: 38px; }
+.cm-c-br { left: 85%; top: 77%; --ls: 78px; --bs: 66px; --dy: -7px; --dur: 8.8s; --delay: -3.6s; }
+.cm-c-br .dmg-bubble { right: 52px; bottom: 40px; }
+@keyframes cm-dmg-breathe { 0% { transform: translate(-50%, -50%) translate3d(0, 0, 0); } 100% { transform: translate(-50%, -50%) translate3d(0, var(--dy, 6px), 0); } }
+.cm-film-hud { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; background: rgb(255 255 255 / 88%); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); box-shadow: 0 8px 24px -8px rgb(15 23 42 / 16%), 0 0 0 .5px rgb(15 23 42 / 8%), inset 0 1px 0 #fff; opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity 180ms ease, transform 180ms ease; }
+.cm-film-player.is-active:hover .cm-film-hud, .cm-film-player.is-active.is-paused .cm-film-hud, .cm-film-player.is-active:focus-within .cm-film-hud { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.cm-hud-btn { width: 30px; height: 30px; border-radius: 999px; border: 0; background: transparent; color: #191919; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; transition: background 140ms ease; }
+.cm-hud-btn:hover { background: rgb(15 23 42 / 7%); }
+.cm-hud-track { position: relative; flex: 1; height: 20px; display: flex; align-items: center; cursor: pointer; }
+.cm-hud-rail { width: 100%; height: 3px; border-radius: 999px; background: rgb(15 23 42 / 12%); overflow: hidden; }
+.cm-hud-fill { height: 100%; width: 0%; background: #191919; border-radius: 999px; }
+.cm-hud-time { font-size: 12px; color: #71717a; font-variant-numeric: tabular-nums; flex: none; min-width: 70px; text-align: right; }
+@media (max-width: 639px) {
+  .cm-film-band { padding: 36px 16px 48px; }
+  .cm-film-player { border-radius: 14px; }
+  .cm-film-eyebrow { font-size: 11px; margin-bottom: 6px; }
+  .cm-film-brand-row { gap: 9px; }
+  .cm-film-brand-tile { width: 32px; height: 32px; border-radius: 9px; }
+  .cm-film-brand-tile img { width: 22px; height: 22px; }
+  .cm-film-brand-name { font-size: 23px; }
+  .cm-film-center-play { margin-top: 16px; width: 38px; height: 38px; }
+  .cm-film-center-play svg { width: 11px; height: 13px; margin-left: 2px; }
+  .cm-c-tl, .cm-c-bl { left: 13%; }
+  .cm-c-tr, .cm-c-br { left: 87%; }
+  .cm-dmg-cluster .dmg-logo { width: 38px; }
+  .cm-dmg-cluster .dmg-bubble { width: 32px; }
+  .cm-c-tl .dmg-bubble { left: 22px; top: 20px; }
+  .cm-c-tr .dmg-bubble { right: 22px; top: 20px; }
+  .cm-c-bl .dmg-bubble { left: 22px; bottom: 20px; }
+  .cm-c-br .dmg-bubble { right: 24px; bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm-dmg-cluster { animation: none; }
+}

@@ -1,4 +1,4 @@
-# Chat Memo - 实时备份所有 AI 对话，换个 AI 都记得你
+# Chat Memo - 实时备份所有 AI 对话，让每个 AI 都记得你
 
 > 实时备份你在网页和电脑上的 AI 对话，包括 ChatGPT、Claude、Gemini、DeepSeek、豆包，以及 Claude Code、Codex 等。所有记录留在本地，连上任意 AI，随时接续对话、总结复盘与发掘洞察。
 
@@ -7,7 +7,7 @@
 - Pricing: https://chatmemo.ai/zh-CN/pricing (Free / Pro: US$49 / year · CNY 99 / year，早鸟价)
 - Updates: https://chatmemo.ai/zh-CN/updates
 
-## 实时备份所有 AI 对话，换个 AI 都记得你
+## 实时备份所有 AI 对话，让每个 AI 都记得你
 
 Chat Memo 将你在 ChatGPT、Claude、DeepSeek 等平台的零散对话，实时存为私密、可检索的个人记忆资产。不再遗失，随时供任意 AI 接续记忆、复盘与洞察。
 

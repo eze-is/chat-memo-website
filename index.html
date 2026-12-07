@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" class="scroll-smooth" data-lang="en" data-catalog-version="5545cb29d589"><head>
+<!DOCTYPE html><html lang="en" class="scroll-smooth" data-lang="en" data-catalog-version="d1fea5d95e8d"><head>
     <meta charset="UTF-8"><script data-early-language-route="">// 官网语言规则只在这里解释；页面词条和版本记录各由自己的数据文件拥有。
 (function () {
     'use strict';
@@ -260,7 +260,7 @@ SiteI18n.redirectToCanonical("home");</script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/resource/download-effects.css?v=93affb5629d0">
-    <link rel="stylesheet" href="/hero-preview.css?v=9fbf156a0f4e">
+    <link rel="stylesheet" href="/hero-preview.css?v=0c9ee3c228d0">
 
     <!-- Preload Critical Resources -->
     <link rel="preload" href="/resource/icons/logo.png" as="image">
@@ -560,7 +560,7 @@ SiteI18n.redirectToCanonical("home");</script>
 </header>
 </div>
 
-    <script src="/hero-preview.js?v=3ca58620d076" defer=""></script>
+    <script src="/hero-preview.js?v=f9c8d879b578" defer=""></script>
 
     <main>
         <section id="hero" class="pt-40 pb-24 text-center">
@@ -713,6 +713,50 @@ SiteI18n.redirectToCanonical("home");</script>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                         </svg>
                     </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 二楼产品发布片：DMG 4 组朝心液态玻璃集群 + 居中 Introducing Chat Memo 与轻玻璃播放钮，整卡可点从 0:00 原地有声播 -->
+        <section id="launch-film" class="cm-film-band">
+            <div class="cm-film-player" id="cm-film-player" role="region" aria-label="Chat Memo launch film" data-aria-label-key="launch-film-region">
+                <video id="cm-film-video" playsinline="" preload="none" poster="/resource/images/launch-film-cover.png" data-film-preview="https://assets.chatmemo.ai/website/videos/launch-film-en-v2-preview.mp4" data-film-hd="https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4" data-film-uhd="https://assets.chatmemo.ai/website/videos/launch-film-en-v2-4k.mp4"></video>
+                <div class="cm-film-overlay">
+                    <div class="cm-dmg-cluster cm-c-tl" aria-hidden="true">
+                        <img class="dmg-logo" src="/resource/icons/dmg/openai-logo.png" alt="" loading="lazy" decoding="async">
+                        <img class="dmg-bubble" src="/resource/icons/dmg/green-bubble.png" alt="" loading="lazy" decoding="async">
+                    </div>
+                    <div class="cm-dmg-cluster cm-c-tr" aria-hidden="true">
+                        <img class="dmg-logo" src="/resource/icons/dmg/gemini-logo.png" alt="" loading="lazy" decoding="async">
+                        <img class="dmg-bubble" src="/resource/icons/dmg/blue-bubble.png" alt="" loading="lazy" decoding="async">
+                    </div>
+                    <div class="cm-dmg-cluster cm-c-bl" aria-hidden="true">
+                        <img class="dmg-logo" src="/resource/icons/dmg/claude-logo.png" alt="" loading="lazy" decoding="async">
+                        <img class="dmg-bubble" src="/resource/icons/dmg/orange-bubble.png" alt="" loading="lazy" decoding="async">
+                    </div>
+                    <div class="cm-dmg-cluster cm-c-br" aria-hidden="true">
+                        <img class="dmg-logo" src="/resource/icons/dmg/deepseek-logo.png" alt="" loading="lazy" decoding="async">
+                        <img class="dmg-bubble" src="/resource/icons/dmg/purple-bubble.png" alt="" loading="lazy" decoding="async">
+                    </div>
+                    <div class="cm-film-center">
+                        <span class="cm-film-eyebrow">Introducing</span>
+                        <div class="cm-film-brand-row">
+                            <span class="cm-film-brand-tile"><img src="/resource/icons/logo.png" alt=""></span>
+                            <span class="cm-film-brand-name">Chat Memo</span>
+                        </div>
+                        <button type="button" class="cm-film-center-play" id="cm-film-play" aria-label="Play Chat Memo launch film with sound" data-aria-label-key="launch-film-play">
+                            <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M2.2 1.4a1.2 1.2 0 0 1 1.82-1.03l10.8 6.6a1.2 1.2 0 0 1 0 2.06l-10.8 6.6A1.2 1.2 0 0 1 2.2 14.6V1.4Z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="cm-film-hud" id="cm-film-hud">
+                    <button type="button" class="cm-hud-btn" id="cm-hud-toggle" aria-label="Play or pause"></button>
+                    <div class="cm-hud-track" id="cm-hud-track"><div class="cm-hud-rail"><div class="cm-hud-fill" id="cm-hud-fill"></div></div></div>
+                    <span class="cm-hud-time" id="cm-hud-time">0:00 / 1:21</span>
+                    <button type="button" class="cm-hud-btn" id="cm-hud-mute" aria-label="Mute or unmute"></button>
+                    <button type="button" class="cm-hud-btn" id="cm-hud-fs" aria-label="Fullscreen">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+                    </button>
                 </div>
             </div>
         </section>

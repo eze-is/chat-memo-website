@@ -77,6 +77,24 @@ const components = Object.fromEntries(['navbar', 'footer', 'download-dialog'].ma
     name,
     fs.readFileSync(path.join(root, 'components', `${name}.html`), 'utf8')
 ]));
+// 首页产品发布片按语种分源：zh-CN 用中文版，其余语种（en/ja/es）统一用英文版。
+// 后续支持独立国内 CDN（如阿里云 OSS/腾讯云 COS 自定义域）或 R2（media.chatmemo.ai）时，
+// 直接替换此处 src（并可填 fallback 兜底），英文版就绪后只改 en 即可四语自动切换。
+// 二楼产品发布片：全量托管于独立 R2 资产域（不进主站静态包），中英分源，按屏自动分流。
+const launchFilmSources = {
+    'zh-CN': {
+        preview: 'https://assets.chatmemo.ai/website/videos/launch-film-zh-v2-preview.mp4',
+        src1080: 'https://assets.chatmemo.ai/website/videos/launch-film-zh-v2-1080p.mp4',
+        src4k: 'https://assets.chatmemo.ai/website/videos/launch-film-zh-v2-4k.mp4',
+        fallback: ''
+    },
+    en: {
+        preview: 'https://assets.chatmemo.ai/website/videos/launch-film-en-v2-preview.mp4',
+        src1080: 'https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4',
+        src4k: 'https://assets.chatmemo.ai/website/videos/launch-film-en-v2-4k.mp4',
+        fallback: ''
+    }
+};
 const routeContext = { window: {} };
 vm.runInNewContext(i18nSource, routeContext);
 const { pathFor, routeInfo } = routeContext.window.SiteI18n;
@@ -427,6 +445,23 @@ function render(page, locale, neutral = false) {
         const container = byId(document, 'updates-container');
         setHtml(container, renderUpdates(updates, locale, dictionary));
         setAttr(container, 'data-rendered-locale', locale);
+    }
+    if (page === 'home') {
+        const filmVideo = byId(document, 'cm-film-video');
+        if (filmVideo) {
+            const spec = locale === 'zh-CN' ? launchFilmSources['zh-CN'] : launchFilmSources.en;
+            const versionUrl = (raw) => raw && raw.startsWith('/')
+                ? `${raw}?v=${createHash('sha256').update(fs.readFileSync(path.join(root, raw))).digest('hex').slice(0, 12)}`
+                : raw;
+            setAttr(filmVideo, 'data-film-preview', versionUrl(spec.preview));
+            setAttr(filmVideo, 'data-film-hd', versionUrl(spec.src1080));
+            setAttr(filmVideo, 'data-film-uhd', versionUrl(spec.src4k));
+            removeAttr(filmVideo, 'data-film-src');
+            removeAttr(filmVideo, 'data-film-src-1080');
+            removeAttr(filmVideo, 'data-film-src-4k');
+            if (spec.fallback) setAttr(filmVideo, 'data-film-fallback', versionUrl(spec.fallback));
+            else removeAttr(filmVideo, 'data-film-fallback');
+        }
     }
     {
         const assets = ['/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/download-page/dialog.css'];
