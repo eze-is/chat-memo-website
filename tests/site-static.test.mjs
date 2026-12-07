@@ -241,8 +241,8 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
             ]
         },
         'zh-CN': {
-            title: 'Chat Memo - 实时备份所有 AI 对话，换个 AI 也能接着聊',
-            description: '实时备份你在网页和电脑上的 AI 对话，包括 ChatGPT、Claude、Gemini、DeepSeek、豆包，以及 Claude Code、Codex 等。连上 Chat Memo，打通 AI 之间的对话记忆，换到任何一个 AI，它都知道你聊过什么、接下来怎么聊。',
+            title: 'Chat Memo - 实时备份所有 AI 对话，换个 AI 都记得你',
+            description: '实时备份你在网页和电脑上的 AI 对话，包括 ChatGPT、Claude、Gemini、DeepSeek、豆包，以及 Claude Code、Codex 等。所有记录留在本地，连上任意 AI，随时接续对话、总结复盘与发掘洞察。',
             featureList: [
                 '全格式实时备份与导出 AI 聊天记录（保留图片、公式、表格与代码）',
                 '同时保存网页 AI（ChatGPT、Claude、Gemini、DeepSeek 等）与本机 AI（Claude Code、Codex 等）对话',

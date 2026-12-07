@@ -74,4 +74,25 @@
     addEventListener('pagehide', () => { closed = true; ++playRequest; observer.disconnect(); video.pause(); if (ready) frame.contentWindow.postMessage({ type: 'chatmemo:hero:playback', playing: false }, location.origin); });
     addEventListener('pageshow', event => { if (event.persisted) { closed = false; observer.observe(root); sync(); } });
     sync();
+
+    // 底部 CTA 悬浮星阵轻视差：仅桌面指针响应，减少动态偏好下关闭，不影响按钮交互。
+    const ctaSection = document.getElementById('cta');
+    const constellation = ctaSection?.querySelector('[data-cta-constellation]');
+    if (ctaSection && constellation) {
+        const nodes = Array.from(constellation.querySelectorAll('.cm-orbit-node'));
+        const reset = () => nodes.forEach(node => { node.style.setProperty('--px', '0px'); node.style.setProperty('--py', '0px'); });
+        ctaSection.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch' || reduced.matches) return;
+            const rect = ctaSection.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const nx = (event.clientX - rect.left) / rect.width - 0.5;
+            const ny = (event.clientY - rect.top) / rect.height - 0.5;
+            nodes.forEach(node => {
+                const depth = Number(node.dataset.depth || 0.6);
+                node.style.setProperty('--px', `${(-nx * 24 * depth).toFixed(1)}px`);
+                node.style.setProperty('--py', `${(-ny * 16 * depth).toFixed(1)}px`);
+            });
+        });
+        ctaSection.addEventListener('pointerleave', reset);
+    }
 })();
