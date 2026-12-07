@@ -1,78 +1,99 @@
-// 下载准备失败时保留当前页面；真正的安装包仍交给浏览器处理。
+// 方案 2（第一性原理）：出厂自带 GitCode 保底直链，进页后台预解析最新分流直链，点击 0ms 原生下载并异步打点。
 (function () {
     'use strict';
     const dialog = document.getElementById('download-dialog');
-    if (!dialog || typeof dialog.showModal !== 'function' || !window.fetch) return;
+    if (!dialog || typeof dialog.showModal !== 'function') return;
     const chooseTitle = dialog.querySelector('[data-download-choose-title]');
     const failureTitle = dialog.querySelector('[data-download-failure-title]');
     const error = dialog.querySelector('[data-download-error]');
-    let active = null;
-    let serial = 0;
+    const VERSION_RE = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
+    const GATEWAY_HOSTS = ['chatmemo.ai', 'www.chatmemo.ai', 'localhost', '127.0.0.1', '[::1]'];
+    const FILES = {
+        mac: version => `chatmemo-${version}-arm64.dmg`,
+        'mac-intel': version => `chatmemo-${version}-x64.dmg`,
+        win: version => `chatmemo-${version}-x64.exe`,
+    };
+    const ALL_OS = ['mac', 'mac-intel', 'win'];
     let lastTrigger = null;
-
-    function showDialog(failed) {
-        chooseTitle.hidden = failed;
-        failureTitle.hidden = !failed;
-        error.hidden = true;
-        if (!dialog.open) dialog.showModal();
-    }
-    dialog.querySelector('[data-download-close]').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => {
-        serial += 1;
-        active?.abort();
-        active = null;
-        lastTrigger?.focus();
-    });
 
     function gateway() {
         const host = window.location.hostname;
         return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(host) ? window.location.origin : 'https://chatmemo.ai';
     }
-    function safeDownload(path, base) {
-        if (typeof path !== 'string') return null;
-        try {
-            const version = '(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)';
-            const filename = 'chatmemo-\\1-(?:arm64\\.dmg|x64\\.dmg|x64\\.exe)';
-            const pinned = `v(${version})/${filename}`;
-            const github = new RegExp(`^https://github\\.com/eze-is/chatmemo-desktop-releases/releases/download/${pinned}$`);
-            if (github.test(path)) return path;
-            const url = new URL(path, base);
-            if (url.href !== base + url.pathname) return null;
-            const mirror = new RegExp(`^/desktop/download/file/v(${version})/[a-f0-9]{64}/${filename}$`);
-            const release = new RegExp(`^/desktop/releases/${pinned}$`);
-            return mirror.test(url.pathname) || release.test(url.pathname) ? url.href : null;
-        } catch { return null; }
+    function gitcodeUrl(version, os) {
+        return `https://gitcode.com/eze-is/chatmemo-desktop-releases/releases/download/v${version}/${FILES[os](version)}`;
     }
-    async function begin(anchor, platform) {
-        if (active) return;
-        const sequence = ++serial, controller = new AbortController(), base = gateway();
-        active = controller;
-        anchor.setAttribute('aria-busy', 'true');
-        // 服务端最慢约 10.5 秒，还需为用户到网关的网络往返留出余量。
-        const timeout = setTimeout(() => controller.abort(), 16000);
-        try {
-            const suffix = platform ? `/${platform}` : '';
-            const response = await fetch(`${base}/desktop/download/prepare${suffix}?link=website`, {
-                credentials: 'include', cache: 'no-store', signal: controller.signal,
+    function safeDirectUrl(candidate, version, os) {
+        if (typeof candidate !== 'string' || !VERSION_RE.test(version) || !FILES[os]) return null;
+        const filename = FILES[os](version);
+        const expectedGitcode = `https://gitcode.com/eze-is/chatmemo-desktop-releases/releases/download/v${version}/${filename}`;
+        const expectedGithub = `https://github.com/eze-is/chatmemo-desktop-releases/releases/download/v${version}/${filename}`;
+        return candidate === expectedGitcode || candidate === expectedGithub ? candidate : null;
+    }
+    function buildFallbackUrls(version) {
+        if (!VERSION_RE.test(version)) return null;
+        return {
+            mac: gitcodeUrl(version, 'mac'),
+            'mac-intel': gitcodeUrl(version, 'mac-intel'),
+            win: gitcodeUrl(version, 'win'),
+        };
+    }
+
+    const fallbackVersion = (dialog.getAttribute?.('data-fallback-version') || dialog.dataset?.fallbackVersion || '').trim();
+    const state = {
+        version: VERSION_RE.test(fallbackVersion) ? fallbackVersion : '',
+        urls: buildFallbackUrls(fallbackVersion),
+        device: null,
+    };
+
+    function openChooser() {
+        if (chooseTitle) chooseTitle.hidden = false;
+        if (failureTitle) failureTitle.hidden = true;
+        if (error) error.hidden = true;
+        if (!dialog.open) dialog.showModal();
+    }
+    dialog.querySelector('[data-download-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+        lastTrigger?.focus();
+    });
+
+    function tagStaticOsLinks() {
+        document.querySelectorAll('a[href]').forEach(anchor => {
+            if (anchor.getAttribute('data-download-os')) return;
+            let url;
+            try { url = new URL(anchor.href, window.location.href); } catch { return; }
+            if (!GATEWAY_HOSTS.includes(url.hostname) || url.search !== '?link=website') return;
+            const match = /^\/desktop\/download\/(mac|mac-intel|win)\/?$/.exec(url.pathname);
+            if (match) anchor.setAttribute('data-download-os', match[1]);
+        });
+    }
+
+    const menus = [];
+    function syncLinks() {
+        if (state.urls) {
+            document.querySelectorAll('a[data-download-os]').forEach(anchor => {
+                const os = anchor.getAttribute('data-download-os');
+                if (state.urls[os]) anchor.href = state.urls[os];
             });
-            if (!response.ok) throw new Error('prepare unavailable');
-            const data = await response.json();
-            if (sequence !== serial) return;
-            if (data.status === 'choose' && !platform) { showDialog(false); return; }
-            const target = data.status === 'ready' ? safeDownload(data.path, base) : null;
-            if (!target) throw new Error('invalid installer response');
-            if (dialog.open) dialog.close();
-            window.location.assign(target);
-        } catch {
-            if (sequence !== serial) return;
-            if (dialog.open) { chooseTitle.hidden = true; failureTitle.hidden = false; error.hidden = false; }
-            else showDialog(true);
-        } finally {
-            clearTimeout(timeout);
-            anchor.removeAttribute('aria-busy');
-            if (active === controller) active = null;
+            menus.forEach(({ menu }) => {
+                menu.querySelectorAll('a[data-download-os]').forEach(anchor => {
+                    const os = anchor.getAttribute('data-download-os');
+                    if (state.urls[os]) anchor.href = state.urls[os];
+                });
+            });
         }
+        menus.forEach(({ primary, menu }) => {
+            if (state.device) {
+                primary.setAttribute('data-download-os', state.device);
+                primary.href = state.urls?.[state.device] || `${gateway()}/desktop/download/${state.device}?link=website`;
+                const current = menu.querySelector(`[data-download-os="${state.device}"] .desktop-download-current`);
+                if (current) current.hidden = false;
+            } else {
+                primary.removeAttribute('data-download-os');
+            }
+        });
     }
+
     // 只采用浏览器明确提供的芯片信息，不把 Mac 的旧式 UA 当作 Intel。
     async function detectDevice() {
         const hints = navigator.userAgentData;
@@ -83,15 +104,62 @@
             if (hints.platform === 'macOS' && architecture === 'arm') return 'mac';
             if (hints.platform === 'macOS' && architecture === 'x86') return 'mac-intel';
             if (hints.platform === 'Windows' && architecture === 'x86') return 'win';
-        } catch { /* 浏览器未提供信息时让用户选择。 */ }
+        } catch { /* 浏览器未提供信息时由弹窗让用户选择系统。 */ }
         return null;
     }
 
+    async function refreshFromGateway() {
+        if (!window.fetch) return;
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        const timeout = controller ? setTimeout(() => controller.abort(), 4000) : null;
+        try {
+            const response = await fetch(`${gateway()}/desktop/download/resolve`, {
+                credentials: 'omit',
+                cache: 'no-store',
+                ...(controller ? { signal: controller.signal } : {}),
+            });
+            if (!response.ok) return;
+            const data = await response.json();
+            if (!data || typeof data.version !== 'string' || !VERSION_RE.test(data.version) || !data.urls || typeof data.urls !== 'object') return;
+            const validated = {};
+            for (const os of ALL_OS) {
+                const safe = safeDirectUrl(data.urls[os], data.version, os);
+                if (!safe) return;
+                validated[os] = safe;
+            }
+            state.version = data.version;
+            state.urls = validated;
+            syncLinks();
+        } catch {
+            // 网关不可用或超时时静默保留出厂 GitCode 保底直链，不打断用户。
+        } finally {
+            if (timeout) clearTimeout(timeout);
+        }
+    }
+
+    function trackDownload(os) {
+        if (!FILES[os] || !VERSION_RE.test(state.version)) return;
+        const base = gateway();
+        const endpoint = `${base}/desktop/download/track/${os}?link=website&v=${state.version}`;
+        try {
+            if (base === window.location.origin && typeof navigator.sendBeacon === 'function') {
+                navigator.sendBeacon(endpoint);
+                return;
+            }
+            if (window.fetch) {
+                void fetch(endpoint, { method: 'POST', keepalive: true, credentials: 'include', cache: 'no-store' }).catch(() => {});
+            }
+        } catch { /* 统计上报失败绝不干扰下载。 */ }
+    }
+
     function setupDownloadMenus() {
+        tagStaticOsLinks();
         const primaryLinks = document.querySelectorAll('[data-desktop-download-primary]');
         const sourceOptions = dialog.querySelectorAll('[data-download-os]');
-        if (!primaryLinks.length || !sourceOptions.length) return;
-        const menus = [];
+        if (!primaryLinks.length || !sourceOptions.length) {
+            syncLinks();
+            return;
+        }
         primaryLinks.forEach((primary, index) => {
             const wrap = document.createElement('div');
             wrap.className = 'desktop-download-choice';
@@ -104,7 +172,6 @@
             }
             primary.parentNode.insertBefore(wrap, primary);
             wrap.append(primary);
-            primary.setAttribute('aria-disabled', 'true');
             const toggle = document.createElement('button');
             toggle.type = 'button';
             toggle.className = 'desktop-download-toggle';
@@ -147,36 +214,53 @@
                 restoringFocus = false;
             });
             toggle.addEventListener('click', () => setOpen(menu.hidden));
-            primary.addEventListener('click', event => {
-                if (primary.hasAttribute('aria-disabled')) event.preventDefault();
-            });
             menus.push({ primary, menu, close: () => setOpen(false) });
         });
         document.addEventListener('pointerdown', event => {
             menus.forEach(({ primary, close }) => { if (!primary.parentElement.contains(event.target)) close(); });
         });
+        syncLinks();
         void detectDevice().then(platform => {
             if (!platform) return;
-            menus.forEach(({ primary, menu }) => {
-                primary.href = `https://chatmemo.ai/desktop/download/${platform}?link=website`;
-                primary.removeAttribute('aria-disabled');
-                menu.querySelector(`[data-download-os="${platform}"] .desktop-download-current`).hidden = false;
-            });
+            state.device = platform;
+            syncLinks();
         });
     }
     setupDownloadMenus();
+    void refreshFromGateway();
 
     document.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const anchor = event.target.closest('a[href]');
         if (!anchor || anchor.hasAttribute('download') || anchor.target && anchor.target !== '_self') return;
-        let url;
-        try { url = new URL(anchor.href, window.location.href); } catch { return; }
-        if (!['chatmemo.ai', 'www.chatmemo.ai', 'localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return;
-        const match = /^\/desktop\/download(?:\/(mac|mac-intel|win))?\/?$/.exec(url.pathname);
-        if (!match || url.search !== '?link=website') return;
-        event.preventDefault();
-        if (!dialog.contains(anchor)) lastTrigger = anchor;
-        void begin(anchor, match[1] || null);
+
+        // 未识别设备点击主按钮时，只弹出干净的系统选择窗。
+        if (anchor.hasAttribute('data-desktop-download-primary') && !state.device) {
+            event.preventDefault();
+            lastTrigger = anchor;
+            openChooser();
+            return;
+        }
+
+        let os = anchor.getAttribute('data-download-os');
+        if (!os) {
+            let url;
+            try { url = new URL(anchor.href, window.location.href); } catch { return; }
+            if (!GATEWAY_HOSTS.includes(url.hostname) || url.search !== '?link=website') return;
+            if (/^\/desktop\/download\/?$/.test(url.pathname)) {
+                event.preventDefault();
+                lastTrigger = anchor;
+                openChooser();
+                return;
+            }
+            const match = /^\/desktop\/download\/(mac|mac-intel|win)\/?$/.exec(url.pathname);
+            if (!match) return;
+            os = match[1];
+            if (state.urls?.[os]) anchor.href = state.urls[os];
+        }
+
+        if (!FILES[os]) return;
+        if (dialog.open && dialog.contains(anchor)) dialog.close();
+        trackDownload(os);
     });
 })();

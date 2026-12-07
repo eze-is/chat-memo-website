@@ -65,6 +65,10 @@ const catalogs = Object.fromEntries(locales.map((locale) => [
     JSON.parse(fs.readFileSync(path.join(root, 'locales', `${locale}.json`), 'utf8'))
 ]));
 const updates = JSON.parse(fs.readFileSync(path.join(root, 'updates-data.json'), 'utf8'));
+const latestDesktopVersion = String(updates.desktopUpdates?.[0]?.version || '').replace(/^v/, '');
+if (!/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(latestDesktopVersion)) {
+    throw new Error(`Invalid latest desktop version in updates-data.json: ${updates.desktopUpdates?.[0]?.version}`);
+}
 const source = Object.fromEntries(Object.entries(pages).map(([page, file]) => [
     page,
     fs.readFileSync(path.join(root, file), 'utf8')
@@ -415,6 +419,7 @@ function render(page, locale, neutral = false) {
     body.childNodes = body.childNodes.filter(node => attr(node, 'id') !== 'download-dialog');
     while (body.childNodes.at(-1)?.nodeName === '#text' && !body.childNodes.at(-1).value.trim()) body.childNodes.pop();
     appendMarkup(body, components['download-dialog'].trim());
+    setAttr(byId(document, 'download-dialog'), 'data-fallback-version', latestDesktopVersion);
     if (page === 'pricing') {
         setHtml(byId(document, 'pricing-comparison'), pricingMarkup(proCatalog, catalogs[locale].pricing, locale));
     }
