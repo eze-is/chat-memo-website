@@ -469,7 +469,11 @@ function render(page, locale, neutral = false) {
         if (page === 'pricing') assets.push('/pricing.css', '/pricing-region.js');
         if (page === 'home') assets.push(
             '/hero-preview.js', '/hero-preview.css', '/resource/download-effects.css',
-            '/resource/videos/video.mp4', '/resource/videos/frame_2_demo.mp4', '/resource/videos/frame_3_demo.mp4'
+            '/resource/videos/video.mp4', '/resource/videos/frame_2_demo.mp4', '/resource/videos/frame_3_demo.mp4',
+            '/resource/icons/dmg/openai-logo.png', '/resource/icons/dmg/gemini-logo.png',
+            '/resource/icons/dmg/claude-logo.png', '/resource/icons/dmg/deepseek-logo.png',
+            '/resource/icons/dmg/green-bubble.png', '/resource/icons/dmg/blue-bubble.png',
+            '/resource/icons/dmg/orange-bubble.png', '/resource/icons/dmg/purple-bubble.png'
         );
         visit(document, node => {
             for (const name of ['src', 'href']) {
