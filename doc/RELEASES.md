@@ -41,6 +41,18 @@ GA4 是官网营销页浏览量的唯一统计源。原有首页、欢迎页、�
 
 ## 页面运行内容发布回执
 
+### [f9d97c7] — 2026-12-07 20:23:37 UTC+8 · 首页二楼产品发布片（R2 独立域三档自适应流式播放）与中文主标题更新
+
+- **环境与域名**：Cloudflare Pages production（`https://chatmemo.ai`）+ Cloudflare R2 自定义资产域 `https://assets.chatmemo.ai`（桶 `chatmemo-website-assets`）
+- **源码完整 SHA**：`f9d97c7b2dce85bf2438a52a6d77a5d194a4f341`
+- **Pages Deployment ID**：`25c89600-3ad8-4be3-9421-baf2b9d06204`（`2026-12-07 20:23:37 UTC+8` `success`）
+- **R2 资产核验**：中英文最新 V2 六份视频（`launch-film-{zh,en}-v2-{preview,1080p,4k}.mp4`）已上传并开启 `Cache-Control: public, max-age=31536000, immutable` 与 `Range` CORS；6 份直链均实测返回 `HTTP 206 Partial Content`（预览片 683 KB / 783 KB，1080p60 10.5 MB，原生 4K60 17.0 MB）。
+- **本地验收**：`npm run build:i18n`、`npm run check:i18n`、`npm run check:legal`（6 页）与 `npm test`（78/78）全部通过；仓库 0 新增视频二进制。
+- **线上回读**：
+  - Ego Lite 实机核验 `https://chatmemo.ai/zh-CN/`：新版中文主标题「实时备份所有 AI 对话，让每个 AI 都记得你」生效；首屏顶部 `video.src === null`（0 字节视频流量）；滚入 `#launch-film` 9 张图片 0 破图并自动静默循环 `launch-film-zh-v2-preview.mp4`（`1280×720`）；点击画布任意处无缝切 `launch-film-zh-v2-4k.mp4`（`3840×2160`）从 `0:00` 有声播放。
+  - Ego Lite 同步核验 `https://chatmemo.ai/en/`：自动拉 `launch-film-en-v2-preview.mp4` 并在点击后切换 `launch-film-en-v2-4k.mp4`（`3840×2160`）从 `0:00` 有声播放。
+  - `check-site.mjs --require-negotiation https://chatmemo.ai` 通过（0 errors, 0 warnings）。
+
 ### [2b2e55c] — 2026-12-07 15:44:46 UTC+8 · 首页首屏文案、全平台轮播条、轻玻璃视觉与底部 CTA 星阵
 
 - **环境与域名**：Cloudflare Pages production（`https://chatmemo.ai`）
