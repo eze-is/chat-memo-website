@@ -203,13 +203,16 @@
     "free-price": "Gratis",
     "per-year": " / año",
     "billing-title": "Facturación y vigencia",
-    "billing-description": "El plan Pro actual se paga una sola vez por un año de acceso, sin renovación automática. Puedes consultar las fechas exactas en tu cuenta.",
+    "billing-description": "Alipay es un pago único por un año de acceso, sin renovación automática. Los pagos internacionales se renuevan automáticamente cada año y se pueden cancelar en cualquier momento. Puedes consultar las fechas exactas en tu cuenta.",
     "availability-description": "Consulta los planes y realiza la compra en la aplicación de escritorio de Chat Memo.",
     "early-bird": "Precio de lanzamiento",
     "price-loading": "Cargando precio…",
     "price-error": "El precio no está disponible en este momento.",
     "price-retry": "Reintentar",
-    "price-noscript": "Activa JavaScript para ver el precio aplicable."
+    "price-noscript": "Activa JavaScript para ver el precio aplicable.",
+    "payment-channel-label": "Método de pago",
+    "payment-channel-cn": "Alipay",
+    "payment-channel-global": "Pagos internacionales"
   },
   "downloads": {
     "download-heading": "Descargar",

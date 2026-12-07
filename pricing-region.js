@@ -1,4 +1,4 @@
-// 界面语言与出口地区只决定公开报价，与 App 同规则，不产生账号地区或购买资格。
+// 界面语言与出口地区决定默认优先显示的付款渠道，与 App 同规则；用户可手动切换通道，均不产生账号地区、购买资格或意向统计。
 (function () {
     'use strict';
     function isChinese(language) { return typeof language === 'string' && /^zh(?:-|$)/i.test(language); }
@@ -17,18 +17,38 @@
         const loading = root.querySelector('[data-price-loading]');
         const error = root.querySelector('[data-price-error]');
         const offers = root.querySelectorAll('[data-price-market]');
+        const channels = typeof document.querySelectorAll === 'function'
+            ? Array.from(document.querySelectorAll('[data-payment-channel]'))
+            : [];
+        let selectedMarket = null;
         let pending = false;
+        function applyMarket(market) {
+            offers.forEach(offer => { offer.hidden = !market || offer.dataset.priceMarket !== market; });
+            channels.forEach(button => {
+                button.setAttribute('aria-pressed', String(Boolean(market) && button.dataset.paymentChannel === market));
+            });
+            if (market) root.dataset.market = market;
+            else delete root.dataset.market;
+        }
+        function selectChannel(market) {
+            if (market !== 'cn' && market !== 'global') return;
+            selectedMarket = market;
+            loading.hidden = true;
+            error.hidden = true;
+            root.setAttribute('aria-busy', 'false');
+            applyMarket(market);
+        }
         async function load() {
             if (pending) return;
             pending = true;
             loading.hidden = false;
             error.hidden = true;
-            offers.forEach(offer => { offer.hidden = true; });
+            applyMarket(null);
             root.setAttribute('aria-busy', 'true');
             try {
                 const language = document.documentElement.lang;
                 let trace = '';
-                // 中文界面已确定人民币报价；其他语言仅消费Cloudflare的loc，不保存IP或trace。
+                // 中文界面默认优先支付宝（人民币）；其他语言仅消费 Cloudflare 的 loc，不保存 IP 或 trace。
                 if (!isChinese(language)) {
                     const response = await request('/cdn-cgi/trace', {
                         cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(6000)
@@ -36,11 +56,11 @@
                     if (!response.ok) throw new Error('Country request failed');
                     trace = await response.text();
                 }
-                const market = marketFromTrace(trace, language);
-                offers.forEach(offer => { offer.hidden = offer.dataset.priceMarket !== market; });
-                root.dataset.market = market;
+                if (selectedMarket) return;
+                applyMarket(marketFromTrace(trace, language));
             } catch {
-                delete root.dataset.market;
+                if (selectedMarket) return;
+                applyMarket(null);
                 error.hidden = false;
             } finally {
                 loading.hidden = true;
@@ -48,7 +68,13 @@
                 pending = false;
             }
         }
-        root.querySelector('[data-price-retry]').addEventListener('click', load);
+        channels.forEach(button => {
+            button.addEventListener('click', () => selectChannel(button.dataset.paymentChannel));
+        });
+        root.querySelector('[data-price-retry]').addEventListener('click', () => {
+            selectedMarket = null;
+            return load();
+        });
         return load();
     }
     if (typeof module !== 'undefined' && module.exports) module.exports = { marketFromTrace, init };

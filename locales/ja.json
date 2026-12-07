@@ -203,13 +203,16 @@
     "free-price": "無料",
     "per-year": "／年",
     "billing-title": "お支払いと利用期間",
-    "billing-description": "現在の Pro プランは、1 回のお支払いで 1 年間利用できます。自動更新はありません。正確な利用期間はアカウントで確認できます。",
+    "billing-description": "Alipay は 1 回のお支払いで 1 年間利用でき、自動更新はありません。国際決済は年額の自動更新となり、いつでもキャンセルできます。正確な利用期間はアカウントで確認できます。",
     "availability-description": "プランの確認と購入は、Chat Memoのデスクトップアプリから行えます。",
     "early-bird": "早期特別価格",
     "price-loading": "料金を確認中…",
     "price-error": "料金を取得できませんでした。",
     "price-retry": "再試行",
-    "price-noscript": "適用される料金を表示するには、JavaScript を有効にしてください。"
+    "price-noscript": "適用される料金を表示するには、JavaScript を有効にしてください。",
+    "payment-channel-label": "お支払い方法",
+    "payment-channel-cn": "Alipay",
+    "payment-channel-global": "国際決済"
   },
   "downloads": {
     "download-heading": "ダウンロード",

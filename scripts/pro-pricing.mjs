@@ -102,14 +102,21 @@ export function pricingMarkup(catalog, copy, locale) {
                 : `<span class="plan-status-off" aria-label="${escape(ui.unavailable)}">—</span>`;
         return `<li${className ? ` class="${className}"` : ''}>${appPresentation.icons[feature.icon]}<span>${escape(label)}</span>${status}</li>`;
     }).join('');
-    // 中文页恒定显示人民币报价，首响应即可见；非中文页在浏览器端按地区切换，同时在 noscript 中向无 JS 客户端公开两档价格。
+    // 中文页优先默认选中支付宝（CNY），首响应即可见；非中文页按 App 同规则识别默认渠道，且两类界面均允许手动切换。
     const cnHidden = isChinese ? '' : ' hidden';
     const loadingHidden = isChinese ? ' hidden' : '';
+    const cnPressed = isChinese ? 'true' : 'false';
     const regionAttrs = isChinese ? ' data-region-price data-market="cn" aria-live="polite" aria-busy="false"' : ' data-region-price aria-live="polite" aria-busy="true"';
     const noscript = isChinese
-        ? '<noscript><style>[data-price-loading] { display: none !important; }</style></noscript>'
-        : `<noscript><style>[data-price-loading] { display: none !important; }</style><div class="plan-price">${price('global')} · ${price('cn')}</div></noscript>`;
-    return `<div class="plan-comparison" role="group" aria-label="${escape(ui.comparison)}" data-catalog-version="${escape(catalog.contentVersion)}">
+        ? '<noscript><style>[data-price-loading], [data-payment-channels] { display: none !important; }</style></noscript>'
+        : `<noscript><style>[data-price-loading], [data-payment-channels] { display: none !important; }</style><div class="plan-price">${price('global')} · ${price('cn')}</div></noscript>`;
+    return `<div class="payment-channels-wrap" data-payment-channels>
+        <div class="payment-channels" role="group" aria-label="${t('payment-channel-label')}" data-aria-label-key="payment-channel-label">
+            <button type="button" data-payment-channel="cn" aria-pressed="${cnPressed}" data-key="payment-channel-cn">${t('payment-channel-cn')}</button>
+            <button type="button" data-payment-channel="global" aria-pressed="false" data-key="payment-channel-global">${t('payment-channel-global')}</button>
+        </div>
+    </div>
+    <div class="plan-comparison" role="group" aria-label="${escape(ui.comparison)}" data-catalog-version="${escape(catalog.contentVersion)}">
         <article class="plan-card plan-free" aria-labelledby="free-plan-title">
             <h2 id="free-plan-title">${escape(plans.free.label)}</h2><p class="plan-description">${escape(plans.free.description)}</p>
             <div class="plan-price"><span class="price-amount">${t('free-price')}</span></div>

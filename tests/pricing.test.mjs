@@ -82,10 +82,17 @@ test('定价四语稳定路由和中立入口交给既有语言路由解析', ()
         if (locale === 'zh-CN') {
             assert.match(html, /data-price-market="cn">/);
             assert.match(html, /data-price-loading="" hidden/);
+            assert.match(html, /data-payment-channel="cn" aria-pressed="true"/);
+            assert.match(html, /data-payment-channel="global" aria-pressed="false"/);
+            assert.match(html, />支付宝<\/button>/);
+            assert.match(html, />国际付款<\/button>/);
         } else {
             assert.match(html, /data-price-market="cn" hidden/);
+            assert.match(html, /data-payment-channel="cn" aria-pressed="false"/);
+            assert.match(html, /data-payment-channel="global" aria-pressed="false"/);
             assert.match(html, /<noscript>[\s\S]*US\$[0-9][\s\S]*CNY [0-9][\s\S]*<\/noscript>/);
         }
+        assert.match(html, /data-payment-channels/);
         assert.match(html, /data-price-market="global" hidden/);
         assert.doesNotMatch(html, /Mainland China|中国大陆|中国本土|China continental/);
         assert.match(html, /US\$[0-9]/);

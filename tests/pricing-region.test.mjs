@@ -6,11 +6,24 @@ const { init, marketFromTrace } = createRequire(import.meta.url)('../pricing-reg
 function view(language = 'en') {
     const loading = { hidden: false }, error = { hidden: true };
     const offers = ['cn', 'global'].map(market => ({ dataset: { priceMarket: market }, hidden: true }));
+    const channels = ['cn', 'global'].map(market => ({
+        dataset: { paymentChannel: market },
+        attributes: { 'aria-pressed': 'false' },
+        setAttribute(key, value) { this.attributes[key] = value; },
+        addEventListener(_event, handler) { this.click = handler; }
+    }));
     const retry = { addEventListener(_event, handler) { this.click = handler; } };
     const root = { dataset: {}, attributes: {}, setAttribute(key, value) { this.attributes[key] = value; },
         querySelector(selector) { return { '[data-price-loading]': loading, '[data-price-error]': error, '[data-price-retry]': retry }[selector]; },
         querySelectorAll() { return offers; } };
-    return { document: { documentElement: { lang: language }, querySelector: () => root }, root, loading, error, offers, retry };
+    return {
+        document: {
+            documentElement: { lang: language },
+            querySelector: () => root,
+            querySelectorAll: selector => selector === '[data-payment-channel]' ? channels : []
+        },
+        root, loading, error, offers, channels, retry
+    };
 }
 
 test('非中文界面按网络国家选价，不把边缘机房当作访客地区', () => {
@@ -67,7 +80,45 @@ test('中文静态页面立即只显示人民币，不依赖地区请求成功',
     assert.equal(calls, 0);
     assert.equal(ui.root.dataset.market, 'cn');
     assert.deepEqual(ui.offers.filter(offer => !offer.hidden).map(offer => offer.dataset.priceMarket), ['cn']);
+    assert.deepEqual(ui.channels.map(button => button.attributes['aria-pressed']), ['true', 'false']);
     assert.equal(ui.error.hidden, true);
     assert.equal(ui.loading.hidden, true);
     assert.equal(ui.root.attributes['aria-busy'], 'false');
+});
+
+test('默认按App规则选中支付渠道，用户点击可手动切换且不被迟到的地区请求覆盖', async () => {
+    const zh = view('zh-CN');
+    await init(zh.document, async () => { throw new Error('should not fetch'); });
+    assert.deepEqual(zh.channels.map(button => button.attributes['aria-pressed']), ['true', 'false']);
+    zh.channels[1].click();
+    assert.equal(zh.root.dataset.market, 'global');
+    assert.deepEqual(zh.offers.filter(offer => !offer.hidden).map(offer => offer.dataset.priceMarket), ['global']);
+    assert.deepEqual(zh.channels.map(button => button.attributes['aria-pressed']), ['false', 'true']);
+    zh.channels[0].click();
+    assert.equal(zh.root.dataset.market, 'cn');
+    assert.deepEqual(zh.offers.filter(offer => !offer.hidden).map(offer => offer.dataset.priceMarket), ['cn']);
+    assert.deepEqual(zh.channels.map(button => button.attributes['aria-pressed']), ['true', 'false']);
+
+    const en = view('en');
+    let resolveTrace;
+    const ready = init(en.document, () => new Promise(resolve => { resolveTrace = resolve; }));
+    en.channels[0].click();
+    resolveTrace({ ok: true, text: async () => 'loc=US\n' });
+    await ready;
+    assert.equal(en.root.dataset.market, 'cn');
+    assert.deepEqual(en.offers.filter(offer => !offer.hidden).map(offer => offer.dataset.priceMarket), ['cn']);
+    assert.deepEqual(en.channels.map(button => button.attributes['aria-pressed']), ['true', 'false']);
+});
+
+test('地区识别失败时，用户可直接点选支付渠道查看对应报价', async () => {
+    const ui = view('en');
+    await init(ui.document, async () => ({ ok: false }));
+    assert.equal(ui.error.hidden, false);
+    assert.deepEqual(ui.channels.map(button => button.attributes['aria-pressed']), ['false', 'false']);
+    ui.channels[1].click();
+    assert.equal(ui.error.hidden, true);
+    assert.equal(ui.loading.hidden, true);
+    assert.equal(ui.root.dataset.market, 'global');
+    assert.deepEqual(ui.offers.filter(offer => !offer.hidden).map(offer => offer.dataset.priceMarket), ['global']);
+    assert.deepEqual(ui.channels.map(button => button.attributes['aria-pressed']), ['false', 'true']);
 });

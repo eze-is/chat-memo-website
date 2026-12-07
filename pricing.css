@@ -12,9 +12,16 @@ body { margin: 0; color: var(--pricing-ink); background: #fff; font: 400 16px/1.
 #footer-container .group > .absolute { display: none; }
 #footer-container .group:hover > .absolute, #footer-container .group:focus-within > .absolute { display: block; opacity: 1; }
 .pricing-main { width: min(100%, 948px); margin: 0 auto; padding: 128px 24px 72px; }
-.pricing-heading { margin: 0 auto 36px; text-align: center; max-width: 680px; }
-.pricing-heading h1 { margin: 0 0 12px; font-size: 30px; font-weight: 500; letter-spacing: -.02em; line-height: 1.4; }
-.pricing-heading p { margin: 0; color: var(--pricing-secondary); font-size: 16px; line-height: 1.8; text-wrap: pretty; }
+.pricing-heading { margin: 0 auto 16px; text-align: center; max-width: 680px; }
+.pricing-heading h1 { margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -.02em; line-height: 1.4; }
+.pricing-heading p { margin: 12px 0 0; color: var(--pricing-secondary); font-size: 16px; line-height: 1.8; text-wrap: pretty; }
+/* 沿用桌面端方案页标题下的分段切换：圆角矩形，不用胶囊或玻璃。 */
+.payment-channels-wrap { display: flex; justify-content: center; margin: 0 auto 28px; }
+.payment-channels { display: inline-flex; gap: 3px; padding: 3px; border-radius: 10px; background: #f3f4f6; }
+.payment-channels button { padding: 7px 14px; border: 0; border-radius: 7px; background: transparent; color: var(--pricing-muted); font: 400 13.5px/1.5 MiSans, system-ui, sans-serif; cursor: pointer; white-space: nowrap; transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease; }
+.payment-channels button:hover { color: var(--pricing-ink); }
+.payment-channels button[aria-pressed="true"] { background: #fff; color: var(--pricing-ink); box-shadow: 0 1px 3px rgb(0 0 0 / 8%); }
+.payment-channels button:focus-visible { outline: 2px solid var(--pricing-brand); outline-offset: 2px; }
 .plan-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
 .plan-card { position: relative; min-width: 0; padding: 30px; border-radius: 24px; }
 .plan-free { background: #f8f9fc; }
@@ -57,8 +64,10 @@ body { margin: 0; color: var(--pricing-ink); background: #fff; font: 400 16px/1.
     #footer-container .group > .absolute > div { max-width: 100%; }
     #footer-container .group > .absolute p { white-space: normal; }
     .pricing-main { padding: 108px 20px 44px; }
-    .pricing-heading { text-align: left; margin-bottom: 26px; }
+    .pricing-heading { text-align: left; margin-bottom: 14px; }
     .pricing-heading h1 { font-size: 26px; }
+    .payment-channels-wrap { justify-content: flex-start; margin-bottom: 22px; }
+    .payment-channels button { padding-inline: 12px; }
     .plan-comparison { grid-template-columns: 1fr; gap: 18px; }
     .plan-card { padding: 26px; }
     .plan-description { min-height: 0; }
@@ -66,7 +75,8 @@ body { margin: 0; color: var(--pricing-ink); background: #fff; font: 400 16px/1.
     .plan-features { margin-top: 12px; padding-top: 20px; gap: 13px; }
     .purchase-notes { margin: 30px 4px 0; }
 }
+@media (prefers-reduced-motion: reduce) { .payment-channels button { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .plan-pro { background: #fff; backdrop-filter: none; } }
-@media (forced-colors: active) { .plan-card { border: 1px solid CanvasText; } }
+@media (forced-colors: active) { .plan-card, .payment-channels button[aria-pressed="true"] { border: 1px solid CanvasText; } }
 
 @media (max-width: 359px) { .price-amount { font-size: 36px; } .early-bird { padding-inline: 6px; font-size: 12px; } }

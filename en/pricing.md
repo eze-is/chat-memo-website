@@ -24,7 +24,7 @@ Connect your AI apps and share context
 
 ## Billing and access
 
-The current Pro plan is a one-time payment for one year of access, with no automatic renewal. Your account shows the exact access dates.
+Alipay is a one-time payment for one year of access, with no automatic renewal. International payments renew automatically each year and can be canceled anytime. Your account shows the exact access dates.
 
 View plans and complete your purchase in the Chat Memo desktop app.
 
