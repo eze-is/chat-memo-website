@@ -41,6 +41,16 @@ GA4 是官网营销页浏览量的唯一统计源。原有首页、欢迎页、�
 
 ## 页面运行内容发布回执
 
+### [b02eacf] — 2026-12-07 21:50:09 UTC+8 · 首页移动端整体排布优化（等大双按钮、DMG 四角等距、底部五标星弧）
+
+- **环境与域名**：Cloudflare Pages production（`https://chatmemo.ai`）
+- **源码完整 SHA**：`b02eacf8b5c218dc8e04938db512dff5be603a33`
+- **Pages Deployment ID**：`cccf5f08-3488-4944-a0e3-a71f8da095e3`（`2026-12-07 21:50:09 UTC+8` `success`）
+- **本地验收**：`npm run build:i18n`、`npm run check:i18n`、`npm run check:legal`（6 页）与 `npm test`（78/78）全部通过；Ego Lite 复核 `390×844` 中英文与 `1440×900` 桌面无回归。
+- **线上回读**：
+  - Ego Lite 实机核验 `https://chatmemo.ai/zh-CN/`（`390×844`）：首屏与底部 CTA 主副按钮均严格等大 `300×52px`、零横向溢出；二楼视频 8 张 DMG 图标全部命中内容哈希、0 破图，四角边距 `上 27–28 / 下 28–29 / 左 29 / 右 29px`、中心区 `上 48 / 下 48px` 等距；底部 CTA 五标星弧中心横坐标 `66 / 130 / 195 / 260 / 324px` 精准对称，区块总高收敛至 `482px`。
+  - `check-site.mjs --require-negotiation https://chatmemo.ai` 通过（0 errors, 0 warnings）。
+
 ### [f9d97c7] — 2026-12-07 20:23:37 UTC+8 · 首页二楼产品发布片（R2 独立域三档自适应流式播放）与中文主标题更新
 
 - **环境与域名**：Cloudflare Pages production（`https://chatmemo.ai`）+ Cloudflare R2 自定义资产域 `https://assets.chatmemo.ai`（桶 `chatmemo-website-assets`）
