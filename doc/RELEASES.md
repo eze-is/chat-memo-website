@@ -41,6 +41,17 @@ GA4 是官网营销页浏览量的唯一统计源。原有首页、欢迎页、�
 
 ## 页面运行内容发布回执
 
+### [2b2e55c] — 2026-12-07 15:44:46 UTC+8 · 首页首屏文案、全平台轮播条、轻玻璃视觉与底部 CTA 星阵
+
+- **环境与域名**：Cloudflare Pages production（`https://chatmemo.ai`）
+- **源码完整 SHA**：`2b2e55c9c76d3ddf9796a3fe65da1610dec28696`（基于 `43fa5aa946a907c85c2deb9f57be104eb80b3240` 前进，完整保留构建期 GitCode 保底直链与下载预解析策略）
+- **Pages Deployment ID**：`4517232a-7e89-47e5-af75-9bfb48c90a92`（`2026-12-07 15:44:46 UTC+8` `success`）
+- **本地验收**：`npm run build:i18n`、`npm run check:i18n`、`npm run check:legal`（6 页）与 `npm test`（78/78，含 `43fa5aa` 下载策略 5 项测试）全部通过；核对 `git diff 43fa5aa -- site-download.js scripts/build-localized-pages.mjs tests/site-download.test.mjs` 为空。
+- **线上回读**：
+  - Ego Lite 实机核验 `https://chatmemo.ai/zh-CN/`：新版中文首屏标题/副标题、16 枚全平台图标轮播（零破图）、Chrome/Edge 插件下拉副标题字号与配色一致（`12px` / `#7a7a7a`）、底部 CTA 悬浮星阵（无中央 Logo、保持原版白蓝流光下载按钮）均生效。
+  - Ego Lite 同步核验 `https://chatmemo.ai/zh-CN/` 与 `https://chatmemo.ai/zh-CN/downloads` 均加载 `/site-download.js?v=fdc0f1dc2f91`，主下载按钮保持 `https://gitcode.com/eze-is/chatmemo-desktop-releases/releases/download/v1.0.17/chatmemo-1.0.17-arm64.dmg` 直链策略。
+  - `check-site.mjs --require-negotiation https://chatmemo.ai` 通过（0 errors, 0 warnings）。
+
 ### [215bf52] — 2026-12-07 08:37:28 UTC+8 · 定价页付款通道切换与计费说明同步
 
 - **环境与域名**：Cloudflare Pages production（`https://chatmemo.ai`）
