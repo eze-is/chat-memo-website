@@ -484,80 +484,21 @@
         });
     }
 
-    // 6) Block 2 深入场景 6 格弹窗演示 + 居中液态玻璃一键复制完整提示词
-    const caseModal = document.getElementById('cm-case-modal');
-    const caseModalTitle = document.getElementById('cm-case-modal-title');
-    const caseModalStage = document.getElementById('cm-case-modal-stage');
-    const caseModalClose = document.getElementById('cm-case-modal-close');
-    const caseCopyBtn = document.getElementById('cm-case-copy-btn');
-    const caseCopyLabel = caseCopyBtn?.querySelector('[data-case-copy-label]');
-    const caseTriggers = Array.from(document.querySelectorAll('[data-case-open]'));
-    const casePanels = Array.from(document.querySelectorAll('[data-case-panel]'));
-    if (caseModal && caseModalStage && caseTriggers.length) {
-        let activeCaseTrigger = null, activeCopyText = '', copyResetTimer = null;
-        const origCopyText = caseCopyLabel?.textContent || '';
-
-        function resetCaseCopy() {
-            if (copyResetTimer) { clearTimeout(copyResetTimer); copyResetTimer = null; }
-            caseCopyBtn?.classList.remove('is-copied');
-            if (caseCopyLabel) caseCopyLabel.textContent = origCopyText;
-        }
-
-        function openCaseModal(trigger) {
-            const idx = trigger.dataset.caseOpen;
-            activeCaseTrigger = trigger;
-            activeCopyText = trigger.dataset.copyText || '';
-            if (caseModalTitle) caseModalTitle.textContent = trigger.querySelector('h3')?.textContent?.trim() || '';
-            casePanels.forEach(panel => { panel.hidden = panel.dataset.casePanel !== idx; });
-            resetCaseCopy();
-            caseModal.hidden = false;
-            caseModal.setAttribute('aria-hidden', 'false');
-            caseModalStage.classList.remove('is-play');
-            if (reduced.matches) {
-                caseModal.classList.add('is-open');
-                caseModalStage.classList.add('is-play');
-            } else {
-                void caseModal.offsetWidth;
-                requestAnimationFrame(() => {
-                    caseModal.classList.add('is-open');
-                    caseModalStage.classList.add('is-play');
-                });
-            }
-            caseModalClose?.focus();
-        }
-
-        function closeCaseModal() {
-            if (caseModal.hidden) return;
-            caseModal.classList.remove('is-open');
-            caseModal.setAttribute('aria-hidden', 'true');
-            caseModal.hidden = true;
-            caseModalStage.classList.remove('is-play');
-            resetCaseCopy();
-            activeCaseTrigger?.focus();
-            activeCaseTrigger = null;
-        }
-
-        caseTriggers.forEach(trigger => trigger.addEventListener('click', () => openCaseModal(trigger)));
-        caseModalClose?.addEventListener('click', closeCaseModal);
-        caseModal.addEventListener('click', event => { if (event.target === caseModal) closeCaseModal(); });
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && !caseModal.hidden) { event.preventDefault(); closeCaseModal(); }
-        });
-        caseCopyBtn?.addEventListener('click', () => {
-            if (!activeCopyText) return;
+    // 6) Block 2 深入场景 6 卡一键复制提示词
+    document.querySelectorAll('[data-copy-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const text = btn.dataset.copyText || '';
+            if (!text) return;
+            const orig = btn.dataset.copyOrig || btn.textContent;
+            btn.dataset.copyOrig = orig;
             const done = () => {
-                caseCopyBtn.classList.add('is-copied');
-                if (caseCopyLabel) caseCopyLabel.textContent = caseCopyBtn.dataset.copiedLabel || (isZh() ? '已复制 ✓' : 'Copied ✓');
-                if (copyResetTimer) clearTimeout(copyResetTimer);
-                copyResetTimer = setTimeout(resetCaseCopy, 1800);
+                btn.textContent = btn.dataset.copiedLabel || (isZh() ? '已复制 ✓' : 'Copied ✓');
+                btn.classList.add('is-copied');
+                setTimeout(() => { btn.textContent = orig; btn.classList.remove('is-copied'); }, 1800);
             };
-            if (navigator.clipboard?.writeText) {
-                navigator.clipboard.writeText(activeCopyText).then(done).catch(() => {});
-            } else {
-                done();
-            }
+            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(() => {});
         });
-    }
+    });
 
     // 7) Block 3：1 GB → < 20 MB 压缩动效 + 隐私锁扣动效（文案来自 data-* 属性，全四语自动匹配）
     const cmpStage = document.getElementById('l-compress-stage');
