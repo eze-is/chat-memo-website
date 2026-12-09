@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" class="scroll-smooth" data-lang="en" data-catalog-version="e39e708de8d5"><head>
+<!DOCTYPE html><html lang="en" class="scroll-smooth" data-lang="en" data-catalog-version="7cd0fbd29a42"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat Memo - Auto-save every AI chat, continue with any AI</title>
@@ -40,7 +40,7 @@
     <link rel="preload" as="style" href="/resource/marketing-utilities.css?v=2140c487ce33">
 
     <link rel="stylesheet" href="/resource/download-effects.css?v=93affb5629d0">
-    <link rel="stylesheet" href="/hero-preview.css?v=23b5ee4bf9bb">
+    <link rel="stylesheet" href="/hero-preview.css?v=2256dd96191d">
 
     <!-- DNS Prefetch -->
     <link rel="dns-prefetch" href="//chromewebstore.google.com">
@@ -785,54 +785,36 @@
                     </div>
                 </div>
 
-                <!-- 6 个高频深入场景卡片（静态直出 + 四语复制提示词） -->
+                <!-- 6 个高频深入场景菜单（极简扫读态 + 点开看示例槽演示弹窗并一键复制完整提示词） -->
                 <div class="l-grid6">
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid1-t">Get another AI’s take on a plan</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></span></div>
-                            <p data-key="prism-grid1-d">Draft a plan in ChatGPT, then have Claude review the full thread to spot blind spots and explore better options</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid1-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="Use Chat Memo to find my discussion of [plan or topic] in another AI. If I leave it blank, use my latest planning discussion. Review it independently:
+                    <button type="button" class="l-cell" data-case-open="0" data-copy-key="prism-grid1-p" data-copy-text="Use Chat Memo to find my discussion of [plan or topic] in another AI. If I leave it blank, use my latest planning discussion. Review it independently:
 1. Core assumptions and weakest points
 2. Blind spots likely to matter in execution
 3. Prioritized concrete changes or alternatives
-Base every point strictly on the actual chat, cite the evidence, and be direct." data-copied-label="Copied ✓">Copy prompt ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid2-t">Hit a limit? Switch accounts</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path><path d="m9 12 2 2 4-4"></path></svg></span></div>
-                            <p data-key="prism-grid2-d">Hit a limit, lose access to an account, or get stuck in a chat? Open a new window and pick up in 3 seconds</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid2-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="I just switched windows. Use Chat Memo to find my unfinished chat about [topic] in another AI or account. If I leave it blank, use the latest chat. Briefly list where I left off, the agreed constraints, and what was already tested or ruled out, then continue without making me repeat context or revisiting rejected ideas." data-copied-label="Copied ✓">Copy prompt ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid3-t">Weekly report in 30 seconds</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"></path></svg></span></div>
-                            <p data-key="prism-grid3-d">Before Friday wraps up, turn the week’s AI project chats into a crisp report of progress, blockers, and next week’s priorities</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid3-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="Use Chat Memo to summarize my work chats across all AI tools this week into a team-ready weekly report grouped by project: Completed, In progress and blockers, Loose ends, and Top priorities for next week. Stick strictly to real records, bold key points, and keep it readable in one minute." data-copied-label="Copied ✓">Copy prompt ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid4-t">Hand off coding between agents</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></span></div>
-                            <p data-key="prism-grid4-d">Pick up unfinished changes between Codex and Claude Code, or have one cross-review the other’s code and approach</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid4-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="Use Chat Memo to find recent coding discussions about [feature, change, or module] in Codex, Claude Code, and similar tools. If I leave it blank, use the latest coding task. Summarize the agreed goals, constraints, approach, completed work, and what was tested or ruled out. For implementation, give the smallest next step and verification plan; for review, name concrete risks and blind spots. Stick to the records and wait for my confirmation before editing code." data-copied-label="Copied ✓">Copy prompt ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid5-t">Find ideas for your next article</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg></span></div>
-                            <p data-key="prism-grid5-d">Gather three months of ideas, metaphors, and examples from ChatGPT, Claude, and Manus into one clear outline</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid5-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="I’m writing about [topic]. Use Chat Memo to find relevant opinions, metaphors, examples, and counterexamples from my AI chats over the past few months. Group them by theme with source platform and approximate date, preserve my original voice, and flag any contradictions or evolution in my thinking." data-copied-label="Copied ✓">Copy prompt ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid6-t">Spot your thinking blind spots</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span></div>
-                            <p data-key="prism-grid6-d">Ask AI to review a month of your cross-platform prompts like a candid partner and point out concrete ways to improve</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid6-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="Use Chat Memo to review my AI chats from the past 30 days like a candid partner. Output: 1) Recurring blind spots in how I ask questions, think through problems, or collaborate across AI tools (with concrete citations); 2) Practical habits I can actually adopt. Be direct and skip filler." data-copied-label="Copied ✓">Copy prompt ↗</button>
-                    </div>
+Base every point strictly on the actual chat, cite the evidence, and be direct.">
+                        <div class="l-cell-top"><h3 data-key="prism-grid1-t">Get another AI’s take on a plan</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">Get prompt →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="1" data-copy-key="prism-grid2-p" data-copy-text="I just switched windows. Use Chat Memo to find my unfinished chat about [topic] in another AI or account. If I leave it blank, use the latest chat. Briefly list where I left off, the agreed constraints, and what was already tested or ruled out, then continue without making me repeat context or revisiting rejected ideas.">
+                        <div class="l-cell-top"><h3 data-key="prism-grid2-t">Hit a limit? Switch accounts</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path><path d="m9 12 2 2 4-4"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">Get prompt →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="2" data-copy-key="prism-grid3-p" data-copy-text="Use Chat Memo to summarize my work chats across all AI tools this week into a team-ready weekly report grouped by project: Completed, In progress and blockers, Loose ends, and Top priorities for next week. Stick strictly to real records, bold key points, and keep it readable in one minute.">
+                        <div class="l-cell-top"><h3 data-key="prism-grid3-t">Weekly report in 30 seconds</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">Get prompt →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="3" data-copy-key="prism-grid4-p" data-copy-text="Use Chat Memo to find recent coding discussions about [feature, change, or module] in Codex, Claude Code, and similar tools. If I leave it blank, use the latest coding task. Summarize the agreed goals, constraints, approach, completed work, and what was tested or ruled out. For implementation, give the smallest next step and verification plan; for review, name concrete risks and blind spots. Stick to the records and wait for my confirmation before editing code.">
+                        <div class="l-cell-top"><h3 data-key="prism-grid4-t">Hand off coding between agents</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">Get prompt →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="4" data-copy-key="prism-grid5-p" data-copy-text="I’m writing about [topic]. Use Chat Memo to find relevant opinions, metaphors, examples, and counterexamples from my AI chats over the past few months. Group them by theme with source platform and approximate date, preserve my original voice, and flag any contradictions or evolution in my thinking.">
+                        <div class="l-cell-top"><h3 data-key="prism-grid5-t">Find ideas for your next article</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">Get prompt →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="5" data-copy-key="prism-grid6-p" data-copy-text="Use Chat Memo to review my AI chats from the past 30 days like a candid partner. Output: 1) Recurring blind spots in how I ask questions, think through problems, or collaborate across AI tools (with concrete citations); 2) Practical habits I can actually adopt. Be direct and skip filler.">
+                        <div class="l-cell-top"><h3 data-key="prism-grid6-t">Spot your thinking blind spots</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">Get prompt →</span>
+                    </button>
                 </div>
                 <!-- 预留给即将上线的社区案例页，按定稿先隐藏 -->
                 <div class="l-cases-more" hidden=""></div>
@@ -1060,6 +1042,194 @@ Base every point strictly on the actual chat, cite the evidence, and be direct."
         </section>
     </main>
 
+    <!-- Block 2 深入场景动画弹窗（方案 1：高亮示例槽 + 居中液态玻璃复制完整提示词） -->
+    <div class="cm-case-modal-backdrop" id="cm-case-modal" hidden="" aria-hidden="true">
+        <div class="cm-case-modal" role="dialog" aria-modal="true" aria-labelledby="cm-case-modal-title">
+            <div class="cm-case-modal-head">
+                <h2 id="cm-case-modal-title"></h2>
+                <button type="button" class="cm-case-modal-close" id="cm-case-modal-close" aria-label="Close" data-aria-label-key="prism-modal-close">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="cm-case-modal-stage" id="cm-case-modal-stage">
+                <!-- 场景 1：跨 AI 讨论方案 -->
+                <div class="cm-case-panel" data-case-panel="0" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g1-q">Use Chat Memo to review my <span class="cm-slot">pricing plan</span>—call out assumptions, blind spots, and fixes.</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/claude.svg" alt="Claude" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g1-recall">Used Chat Memo · Recalled 14 turns from ChatGPT</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g1-c1">ChatGPT · Pricing draft</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g1-c2">ChatGPT · Competitor table</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g1-a1"><strong>Missing team tier:</strong> Individual-only tiers leave 3–5 seat teams with no upgrade path</li>
+                                        <li data-key="prism-g1-a2"><strong>No annual anchor:</strong> Labeling the middle tier “Save 20% yearly” lifts conversions</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 2：额度用完换号救场 -->
+                <div class="cm-case-panel" data-case-panel="1" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g2-q">Just switched windows—use Chat Memo to pick up my <span class="cm-slot">Kyoto trip</span> right where I left off.</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/gemini.png" alt="Gemini" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g2-recall">Used Chat Memo · Synced chat from 2 min ago</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/claude.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g2-c1">Claude · 5-day Kyoto itinerary (up to Day 2)</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g2-a1"><strong>Agreed:</strong> Slow pace with parents · Stay near Sanjo Keihan</li>
+                                        <li data-key="prism-g2-a2"><strong>Ruled out:</strong> Steep Fushimi Inari hike · 6 AM stops</li>
+                                        <li data-key="prism-g2-a3"><strong>Next (Day 3):</strong> Morning Uji Byodoin → Afternoon Kamo River stroll</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 3：30 秒拉出工作周报 -->
+                <div class="cm-case-panel" data-case-panel="2" hidden="">
+                    <div class="cm-ui-report">
+                        <div class="cm-rep-q cm-anim" style="--d:40ms" data-key="prism-g3-q">Use Chat Memo to turn <span class="cm-slot">this week’s</span> AI chats into a crisp report by project.</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:200ms"><img src="/resource/icons/platforms/workbuddy.png" alt="WorkBuddy" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-rep-meta cm-anim" style="--d:240ms">
+                                    <div class="cm-rep-src"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g3-recall">Used Chat Memo · 186 chats across 5 AIs this week</span></div>
+                                    <div class="cm-rep-icons" aria-hidden="true">
+                                        <img src="/resource/icons/platforms/openai.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/claude.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/deepseek.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/kimi.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/workbuddy.png" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                    </div>
+                                </div>
+                                <div class="cm-rep-cols cm-anim" style="--d:440ms">
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g3-h1">Shipped &amp; in progress</h4>
+                                        <ul>
+                                            <li data-key="prism-g3-r1"><strong>Homepage launch:</strong> Mobile layout &amp; SEO live</li>
+                                            <li data-key="prism-g3-r2"><strong>Cross-device backup:</strong> Sync conflict rules pending</li>
+                                        </ul>
+                                    </div>
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g3-h2">Loose ends &amp; next week</h4>
+                                        <ul>
+                                            <li data-key="prism-g3-r3"><strong>Use-case gallery:</strong> Draft paused mid-chat</li>
+                                            <li data-key="prism-g3-r4"><strong>Top priority:</strong> Lock backup rules Monday</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 4：跨 Harness 接力开发 -->
+                <div class="cm-case-panel" data-case-panel="3" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g4-q">Use Chat Memo to continue my <span class="cm-slot">index recovery</span> work from Codex—handoff first, then code.</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/claude.svg" alt="Claude Code" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g4-recall">Used Chat Memo · Recalled 23 Codex coding turns</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g4-c1">Codex · Atomic write plan</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g4-c2">Codex · Why file locks failed</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g4-a1"><strong>Agreed:</strong> Atomic writes + rebuildable derived index</li>
+                                        <li data-key="prism-g4-a2"><strong>Ruled out:</strong> Local file locks (stale lock after crash)</li>
+                                        <li data-key="prism-g4-a3"><strong>Next step:</strong> Add 2 crash tests in <code>syncIndex.test.ts</code>—ready on your OK</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 5：写长文一键召回灵感 -->
+                <div class="cm-case-panel" data-case-panel="4" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g5-q">Use Chat Memo to pull my best notes on <span class="cm-slot">AI memory</span> from the last 3 months with sources.</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/openai.svg" alt="ChatGPT" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g5-recall">Used Chat Memo · Matched 3 original quotes across 90 days</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/manus.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g5-c1">Manus · Oct 14</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g5-c2">ChatGPT · Nov 06</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/claude.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g5-c3">Claude · Nov 28</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g5-a1">“Chat logs aren’t scrap—they’re your most honest rough draft.”<span class="cm-ans-src">Manus</span></li>
+                                        <li data-key="prism-g5-a2">“Switching models shouldn’t mean leaving your furniture behind.”<span class="cm-ans-src">ChatGPT</span></li>
+                                        <li data-key="prism-g5-a3">“Keep memory on your own drive and model churn stops hurting.”<span class="cm-ans-src">Claude</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 6：照一照思维盲区 -->
+                <div class="cm-case-panel" data-case-panel="5" hidden="">
+                    <div class="cm-ui-report">
+                        <div class="cm-rep-q cm-anim" style="--d:40ms" data-key="prism-g6-q">Use Chat Memo to review my <span class="cm-slot">past 30 days</span> of prompts—be direct about blind spots.</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:200ms"><img src="/resource/icons/platforms/deepseek.svg" alt="DeepSeek" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-rep-meta cm-anim" style="--d:240ms">
+                                    <div class="cm-rep-src"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g6-recall">Used Chat Memo · Reviewed 412 prompts across 30 days</span></div>
+                                    <div class="cm-rep-icons" aria-hidden="true">
+                                        <img src="/resource/icons/platforms/openai.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/claude.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/gemini.png" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/deepseek.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/manus.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/workbuddy.png" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                    </div>
+                                </div>
+                                <div class="cm-rep-cols cm-anim" style="--d:440ms">
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g6-h1">Recurring blind spots</h4>
+                                        <ul>
+                                            <li data-key="prism-g6-r1"><strong>Polishing too early:</strong> Tweaked microcopy before locking layout (4×)</li>
+                                            <li data-key="prism-g6-r2"><strong>Re-debating ruled-out ideas:</strong> Switched models without context (2×)</li>
+                                        </ul>
+                                    </div>
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g6-h2">Practical habits</h4>
+                                        <ul>
+                                            <li data-key="prism-g6-r3"><strong>Lock scope first:</strong> Name non-goals before tweaking details</li>
+                                            <li data-key="prism-g6-r4"><strong>Pull rejections first:</strong> Recall ruled-out paths when switching AIs</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="cm-case-modal-foot">
+                <button type="button" class="cm-copy-glass" id="cm-case-copy-btn" data-copied-label-key="prism-copied" data-copied-label="Copied ✓">
+                    <span class="v1-try-sweep" aria-hidden="true"></span>
+                    <svg class="ic-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                    <svg class="ic-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span data-case-copy-label="" data-key="prism-copy-full-prompt">Copy prompt</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="footer-container"><!-- 共享页脚：定稿三列分组（产品 3 项 / 支持 2 项 / 文档 2 项） -->
 <footer class="cm-site-footer bg-white">
     <div class="cm-foot-in">
@@ -1125,7 +1295,7 @@ Base every point strictly on the actual chat, cite the evidence, and be direct."
 </div>
 
     <script src="/resource/refraction-bg.js?v=e11a8e48f50f" defer=""></script>
-    <script src="/hero-preview.js?v=10ec5e993c16" defer=""></script><dialog class="download-dialog" id="download-dialog" aria-labelledby="download-dialog-title" data-fallback-version="1.0.17">
+    <script src="/hero-preview.js?v=a2c5274f810d" defer=""></script><dialog class="download-dialog" id="download-dialog" aria-labelledby="download-dialog-title" data-fallback-version="1.0.17">
     <div class="download-dialog-top"><div class="download-dialog-brand"><img src="/resource/icons/logo.png" alt=""><span>Chat Memo</span></div><button type="button" class="download-dialog-close" data-download-close="" aria-label="Close" data-aria-label-key="download-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
     <h2 id="download-dialog-title"><span data-download-choose-title="" data-key="download-choose-title">Choose your system</span><span data-download-failure-title="" data-key="download-failure-title" hidden="">Automatic download is unavailable. Choose a manual download.</span></h2>
     <div class="download-dialog-platforms">

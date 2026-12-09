@@ -54,12 +54,12 @@ Switching between AI tools all day? Ask once to build a clean chronological time
 
 Summarize 4,280 messages across 8 agents over 30 days into key wins, blockers, and practical next-month collaboration tips
 
-- **Get another AI’s take on a plan**: Draft a plan in ChatGPT, then have Claude review the full thread to spot blind spots and explore better options
-- **Hit a limit? Switch accounts**: Hit a limit, lose access to an account, or get stuck in a chat? Open a new window and pick up in 3 seconds
-- **Weekly report in 30 seconds**: Before Friday wraps up, turn the week’s AI project chats into a crisp report of progress, blockers, and next week’s priorities
-- **Hand off coding between agents**: Pick up unfinished changes between Codex and Claude Code, or have one cross-review the other’s code and approach
-- **Find ideas for your next article**: Gather three months of ideas, metaphors, and examples from ChatGPT, Claude, and Manus into one clear outline
-- **Spot your thinking blind spots**: Ask AI to review a month of your cross-platform prompts like a candid partner and point out concrete ways to improve
+- **Get another AI’s take on a plan**: Use Chat Memo to review my pricing plan—call out assumptions, blind spots, and fixes.
+- **Hit a limit? Switch accounts**: Just switched windows—use Chat Memo to pick up my Kyoto trip right where I left off.
+- **Weekly report in 30 seconds**: Use Chat Memo to turn this week’s AI chats into a crisp report by project.
+- **Hand off coding between agents**: Use Chat Memo to continue my index recovery work from Codex—handoff first, then code.
+- **Find ideas for your next article**: Use Chat Memo to pull my best notes on AI memory from the last 3 months with sources.
+- **Spot your thinking blind spots**: Use Chat Memo to review my past 30 days of prompts—be direct about blind spots.
 
 ## 100% on your computer. Impossibly light
 

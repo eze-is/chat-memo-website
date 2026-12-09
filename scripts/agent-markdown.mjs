@@ -87,7 +87,7 @@ function renderHomeMarkdown(locale, metadata, dictionary, canonical, proCatalog,
     ].join('\n')).join('\n\n');
 
     const scenarios = [1, 2, 3, 4, 5, 6].map(n =>
-        `- **${requireHeading(dictionary, `prism-grid${n}-t`, locale)}**: ${requireText(dictionary, `prism-grid${n}-d`, locale)}`
+        `- **${requireHeading(dictionary, `prism-grid${n}-t`, locale)}**: ${requireText(dictionary, `prism-g${n}-q`, locale)}`
     ).join('\n');
 
     const stat3Num = requireHeading(dictionary, 'prism-stat3-num', locale);

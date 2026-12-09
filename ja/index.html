@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ja" class="scroll-smooth" data-lang="ja" data-catalog-version="e39e708de8d5"><head>
+<!DOCTYPE html><html lang="ja" class="scroll-smooth" data-lang="ja" data-catalog-version="7cd0fbd29a42"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat Memo｜リアルタイム保存、AI をまたいで文脈を共有</title>
@@ -40,7 +40,7 @@
     <link rel="preload" as="style" href="/resource/marketing-utilities.css?v=2140c487ce33">
 
     <link rel="stylesheet" href="/resource/download-effects.css?v=93affb5629d0">
-    <link rel="stylesheet" href="/hero-preview.css?v=23b5ee4bf9bb">
+    <link rel="stylesheet" href="/hero-preview.css?v=2256dd96191d">
 
     <!-- DNS Prefetch -->
     <link rel="dns-prefetch" href="//chromewebstore.google.com">
@@ -785,54 +785,36 @@
                     </div>
                 </div>
 
-                <!-- 6 个高频深入场景卡片（静态直出 + 四语复制提示词） -->
+                <!-- 6 个高频深入场景菜单（极简扫读态 + 点开看示例槽演示弹窗并一键复制完整提示词） -->
                 <div class="l-grid6">
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid1-t">AI 横断で企画をブラッシュアップ</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></span></div>
-                            <p data-key="prism-grid1-d">ChatGPT で作った案を Claude に全文引き継ぎ、見落としを洗い出してより良い案を検討</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid1-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="Chat Memo を使って別の AI で議論した【案・テーマ。空欄なら直近の案】の履歴を呼び出し、第三者の視点で評価・改善案を出してください。
+                    <button type="button" class="l-cell" data-case-open="0" data-copy-key="prism-grid1-p" data-copy-text="Chat Memo を使って別の AI で議論した【案・テーマ。空欄なら直近の案】の履歴を呼び出し、第三者の視点で評価・改善案を出してください。
 1. 前提と弱点
 2. 実行時にぶつかりそうな見落とし
 3. 優先度付きの具体策と代替案
-実際の会話だけを根拠にし、指摘ごとに該当箇所を示して率直に伝えてください。" data-copied-label="コピー済み ✓">プロンプトをコピー ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid2-t">利用上限に達したら別アカウントで 3 秒復帰</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path><path d="m9 12 2 2 4-4"></path></svg></span></div>
-                            <p data-key="prism-grid2-d">利用上限、アカウント停止、会話のフリーズ時も、新しいウィンドウで予定や案の続きを 3 秒で再開</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid2-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="新しいウィンドウに切り替えました。Chat Memo で別の AI やアカウントで途中まで進めていた【テーマ。空欄なら直近の会話】を呼び出し、進捗・合意済みの前提と制約・確認済み／却下済みの案を簡潔に確認したうえで、そのまま続きを進めてください。背景の再説明を求めたり、却下済みの案を繰り返したりしないでください。" data-copied-label="コピー済み ✓">プロンプトをコピー ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid3-t">30 秒で週次レポート作成</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"></path></svg></span></div>
-                            <p data-key="prism-grid3-d">金曜の終業前に、全 AI で話した案件をまとめ、進捗・課題・来週の優先事項を整理</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid3-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="Chat Memo で今週すべての AI と交わした仕事の会話をまとめ、チームにそのまま送れる週報を作成してください。案件ごとに、完了したこと・進行中と課題・未完了の事項・来週の優先事項を整理し、実際の記録のみに基づき要点を太字にして 1 分で読める長さにしてください。" data-copied-label="コピー済み ✓">プロンプトをコピー ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid4-t">開発エージェント間の引き継ぎ</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></span></div>
-                            <p data-key="prism-grid4-d">Codex で途中まで進めた作業を Claude Code に引き継いだり、コードや方針を相互レビュー</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid4-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="Chat Memo で直近の Codex / Claude Code などの【要件・変更・モジュール。空欄なら直近の開発作業】の履歴を検索し、合意した目標・制約・完了済み作業・検証済み／除外済みの仮説を簡潔に引き継ぎシート化してください。開発を続けるなら最小の次の一手と検証方法、レビューならリスクと見落としを示してください。記録にないことは推測せず、コード変更前に必ず確認を待ってください。" data-copied-label="コピー済み ✓">プロンプトをコピー ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid5-t">長文執筆のネタを一括呼び出し</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg></span></div>
-                            <p data-key="prism-grid5-d">過去 3 か月に ChatGPT、Claude、Manus で話した視点やたとえを集め、記事の構成案にまとめる</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid5-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="【記事テーマ】について執筆します。Chat Memo で過去数か月間に各 AI で話した関連する視点・たとえ・事例・反例をテーマ別に整理し、出典サービスとおおよその時期を添えてください。元の表現の鋭さをできるだけ残し、考えの変化や矛盾があればあわせて示してください。" data-copied-label="コピー済み ✓">プロンプトをコピー ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid6-t">思考の盲点を映す鏡に</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span></div>
-                            <p data-key="prism-grid6-d">1 か月分の質問履歴を振り返り、率直なパートナーのように見落としや具体的な改善点を提示</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid6-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="Chat Memo で過去 30 日間の全 AI 会話を振り返り、率直なパートナーとして 1) 質問の仕方・考え方・AI 間の使い分けで繰り返している見落とし（具体的な会話の根拠付き）、2) 実践できる具体的な改善策を提示してください。率直に、無駄なく読みやすくまとめてください。" data-copied-label="コピー済み ✓">プロンプトをコピー ↗</button>
-                    </div>
+実際の会話だけを根拠にし、指摘ごとに該当箇所を示して率直に伝えてください。">
+                        <div class="l-cell-top"><h3 data-key="prism-grid1-t">AI 横断で企画をブラッシュアップ</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">プロンプトを見る →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="1" data-copy-key="prism-grid2-p" data-copy-text="新しいウィンドウに切り替えました。Chat Memo で別の AI やアカウントで途中まで進めていた【テーマ。空欄なら直近の会話】を呼び出し、進捗・合意済みの前提と制約・確認済み／却下済みの案を簡潔に確認したうえで、そのまま続きを進めてください。背景の再説明を求めたり、却下済みの案を繰り返したりしないでください。">
+                        <div class="l-cell-top"><h3 data-key="prism-grid2-t">利用上限に達したら別アカウントで 3 秒復帰</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path><path d="m9 12 2 2 4-4"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">プロンプトを見る →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="2" data-copy-key="prism-grid3-p" data-copy-text="Chat Memo で今週すべての AI と交わした仕事の会話をまとめ、チームにそのまま送れる週報を作成してください。案件ごとに、完了したこと・進行中と課題・未完了の事項・来週の優先事項を整理し、実際の記録のみに基づき要点を太字にして 1 分で読める長さにしてください。">
+                        <div class="l-cell-top"><h3 data-key="prism-grid3-t">30 秒で週次レポート作成</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">プロンプトを見る →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="3" data-copy-key="prism-grid4-p" data-copy-text="Chat Memo で直近の Codex / Claude Code などの【要件・変更・モジュール。空欄なら直近の開発作業】の履歴を検索し、合意した目標・制約・完了済み作業・検証済み／除外済みの仮説を簡潔に引き継ぎシート化してください。開発を続けるなら最小の次の一手と検証方法、レビューならリスクと見落としを示してください。記録にないことは推測せず、コード変更前に必ず確認を待ってください。">
+                        <div class="l-cell-top"><h3 data-key="prism-grid4-t">開発エージェント間の引き継ぎ</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">プロンプトを見る →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="4" data-copy-key="prism-grid5-p" data-copy-text="【記事テーマ】について執筆します。Chat Memo で過去数か月間に各 AI で話した関連する視点・たとえ・事例・反例をテーマ別に整理し、出典サービスとおおよその時期を添えてください。元の表現の鋭さをできるだけ残し、考えの変化や矛盾があればあわせて示してください。">
+                        <div class="l-cell-top"><h3 data-key="prism-grid5-t">長文執筆のネタを一括呼び出し</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">プロンプトを見る →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="5" data-copy-key="prism-grid6-p" data-copy-text="Chat Memo で過去 30 日間の全 AI 会話を振り返り、率直なパートナーとして 1) 質問の仕方・考え方・AI 間の使い分けで繰り返している見落とし（具体的な会話の根拠付き）、2) 実践できる具体的な改善策を提示してください。率直に、無駄なく読みやすくまとめてください。">
+                        <div class="l-cell-top"><h3 data-key="prism-grid6-t">思考の盲点を映す鏡に</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">プロンプトを見る →</span>
+                    </button>
                 </div>
                 <!-- 预留给即将上线的社区案例页，按定稿先隐藏 -->
                 <div class="l-cases-more" hidden=""></div>
@@ -1060,6 +1042,194 @@
         </section>
     </main>
 
+    <!-- Block 2 深入场景动画弹窗（方案 1：高亮示例槽 + 居中液态玻璃复制完整提示词） -->
+    <div class="cm-case-modal-backdrop" id="cm-case-modal" hidden="" aria-hidden="true">
+        <div class="cm-case-modal" role="dialog" aria-modal="true" aria-labelledby="cm-case-modal-title">
+            <div class="cm-case-modal-head">
+                <h2 id="cm-case-modal-title"></h2>
+                <button type="button" class="cm-case-modal-close" id="cm-case-modal-close" aria-label="閉じる" data-aria-label-key="prism-modal-close">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="cm-case-modal-stage" id="cm-case-modal-stage">
+                <!-- 场景 1：跨 AI 讨论方案 -->
+                <div class="cm-case-panel" data-case-panel="0" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g1-q">Chat Memo でさっきの<span class="cm-slot">料金プラン案</span>を呼び出し、見落としと改善策を率直に出して。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/claude.svg" alt="Claude" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g1-recall">Chat Memo を呼び出し · 14 往復の議論を取得</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g1-c1">ChatGPT · 料金案</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g1-c2">ChatGPT · 競合比較</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g1-a1"><strong>チーム枠が不在：</strong>個人向けのみで 3〜5 名の拡張導線がない</li>
+                                        <li data-key="prism-g1-a2"><strong>年払いの訴求不足：</strong>中央プランに「年払い 20% OFF」を明記すべき</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 2：额度用完换号救场 -->
+                <div class="cm-case-panel" data-case-panel="1" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g2-q">別ウィンドウに切替。Chat Memo で途中の<span class="cm-slot">京都旅行プラン</span>を前提ごと引き継いで。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/gemini.png" alt="Gemini" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g2-recall">Chat Memo を呼び出し · 2 分前の会話を同期</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/claude.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g2-c1">Claude · 京都 5 日間（Day 2 まで）</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g2-a1"><strong>確定前提：</strong>両親とゆったり旅・三条京阪に宿泊</li>
+                                        <li data-key="prism-g2-a2"><strong>除外済み：</strong>伏見稲荷の登山・早朝 6 時集合</li>
+                                        <li data-key="prism-g2-a3"><strong>Day 3 の続き：</strong>午前は宇治平等院 → 午後は鴨川散策</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 3：30 秒拉出工作周报 -->
+                <div class="cm-case-panel" data-case-panel="2" hidden="">
+                    <div class="cm-ui-report">
+                        <div class="cm-rep-q cm-anim" style="--d:40ms" data-key="prism-g3-q">Chat Memo で<span class="cm-slot">今週</span>の全 AI 仕事ログを集約し、案件別の週報を作って。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:200ms"><img src="/resource/icons/platforms/workbuddy.png" alt="WorkBuddy" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-rep-meta cm-anim" style="--d:240ms">
+                                    <div class="cm-rep-src"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g3-recall">Chat Memo を呼び出し · 今週 5 AI 186 件を集約</span></div>
+                                    <div class="cm-rep-icons" aria-hidden="true">
+                                        <img src="/resource/icons/platforms/openai.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/claude.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/deepseek.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/kimi.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/workbuddy.png" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                    </div>
+                                </div>
+                                <div class="cm-rep-cols cm-anim" style="--d:440ms">
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g3-h1">完了・進行中</h4>
+                                        <ul>
+                                            <li data-key="prism-g3-r1"><strong>公式サイト刷新：</strong>モバイル対応と SEO 公開</li>
+                                            <li data-key="prism-g3-r2"><strong>端末間バックアップ：</strong>差分競合ルール調整中</li>
+                                        </ul>
+                                    </div>
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g3-h2">未完了・来週優先</h4>
+                                        <ul>
+                                            <li data-key="prism-g3-r3"><strong>活用事例ページ：</strong>構成案が途中で保留</li>
+                                            <li data-key="prism-g3-r4"><strong>来週の最優先：</strong>月曜に競合ルールを確定</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 4：跨 Harness 接力开发 -->
+                <div class="cm-case-panel" data-case-panel="3" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g4-q">Chat Memo で Codex の<span class="cm-slot">インデックス復旧</span>作業を引き継ぎ、まず要約を出して。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/claude.svg" alt="Claude Code" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g4-recall">Chat Memo を呼び出し · Codex 23 往復を取得</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g4-c1">Codex · アトミック書込方針</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g4-c2">Codex · ロック除外理由</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g4-a1"><strong>確定方針：</strong>アトミック書込＋派生インデックス再構築</li>
+                                        <li data-key="prism-g4-a2"><strong>回避済み：</strong>ファイルロックは強制終了時に残留</li>
+                                        <li data-key="prism-g4-a3"><strong>次の一手：</strong><code>syncIndex.test.ts</code> にテスト 2 件追加（承認後着手）</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 5：写长文一键召回灵感 -->
+                <div class="cm-case-panel" data-case-panel="4" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g5-q">Chat Memo で過去 3 か月の<span class="cm-slot">AI 記憶</span>に関する原話メモを出典付きで集めて。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/openai.svg" alt="ChatGPT" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g5-recall">Chat Memo を呼び出し · 90 日間から 3 件を抽出</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/manus.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g5-c1">Manus · 10/14</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g5-c2">ChatGPT · 11/06</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/claude.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g5-c3">Claude · 11/28</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g5-a1">「チャット履歴はゴミではなく、最も正直な下書き帳だ」<span class="cm-ans-src">Manus</span></li>
+                                        <li data-key="prism-g5-a2">「モデル乗換で家具を全部置いていく必要はない」<span class="cm-ans-src">ChatGPT</span></li>
+                                        <li data-key="prism-g5-a3">「記憶が自分の PC にあれば、AI が入れ替わっても慌てない」<span class="cm-ans-src">Claude</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 6：照一照思维盲区 -->
+                <div class="cm-case-panel" data-case-panel="5" hidden="">
+                    <div class="cm-ui-report">
+                        <div class="cm-rep-q cm-anim" style="--d:40ms" data-key="prism-g6-q">Chat Memo で<span class="cm-slot">過去 30 日</span>の全質問を振り返り、思考の盲点と改善策を率直に指摘して。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:200ms"><img src="/resource/icons/platforms/deepseek.svg" alt="DeepSeek" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-rep-meta cm-anim" style="--d:240ms">
+                                    <div class="cm-rep-src"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g6-recall">Chat Memo を呼び出し · 過去 30 日の 412 件を分析</span></div>
+                                    <div class="cm-rep-icons" aria-hidden="true">
+                                        <img src="/resource/icons/platforms/openai.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/claude.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/gemini.png" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/deepseek.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/manus.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/workbuddy.png" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                    </div>
+                                </div>
+                                <div class="cm-rep-cols cm-anim" style="--d:440ms">
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g6-h1">繰り返す盲点</h4>
+                                        <ul>
+                                            <li data-key="prism-g6-r1"><strong>細部への早すぎ着手：</strong>構成未確定で文言修正（4 回）</li>
+                                            <li data-key="prism-g6-r2"><strong>却下案の再議論：</strong>切替時に前提を共有漏れ（2 回）</li>
+                                        </ul>
+                                    </div>
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g6-h2">実践できる改善</h4>
+                                        <ul>
+                                            <li data-key="prism-g6-r3"><strong>範囲を先に固定：</strong>着手前に「やらないこと」を明記</li>
+                                            <li data-key="prism-g6-r4"><strong>除外案から引き継ぎ：</strong>AI 切替時に却下理由を先出し</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="cm-case-modal-foot">
+                <button type="button" class="cm-copy-glass" id="cm-case-copy-btn" data-copied-label-key="prism-copied" data-copied-label="コピー済み ✓">
+                    <span class="v1-try-sweep" aria-hidden="true"></span>
+                    <svg class="ic-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                    <svg class="ic-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span data-case-copy-label="" data-key="prism-copy-full-prompt">プロンプトをコピー</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="footer-container"><!-- 共享页脚：定稿三列分组（产品 3 项 / 支持 2 项 / 文档 2 项） -->
 <footer class="cm-site-footer bg-white">
     <div class="cm-foot-in">
@@ -1125,7 +1295,7 @@
 </div>
 
     <script src="/resource/refraction-bg.js?v=e11a8e48f50f" defer=""></script>
-    <script src="/hero-preview.js?v=10ec5e993c16" defer=""></script><dialog class="download-dialog" id="download-dialog" aria-labelledby="download-dialog-title" data-fallback-version="1.0.17">
+    <script src="/hero-preview.js?v=a2c5274f810d" defer=""></script><dialog class="download-dialog" id="download-dialog" aria-labelledby="download-dialog-title" data-fallback-version="1.0.17">
     <div class="download-dialog-top"><div class="download-dialog-brand"><img src="/resource/icons/logo.png" alt=""><span>Chat Memo</span></div><button type="button" class="download-dialog-close" data-download-close="" aria-label="閉じる" data-aria-label-key="download-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
     <h2 id="download-dialog-title"><span data-download-choose-title="" data-key="download-choose-title">お使いのシステムを選択</span><span data-download-failure-title="" data-key="download-failure-title" hidden="">自動ダウンロードできません。手動でインストールしてください。</span></h2>
     <div class="download-dialog-platforms">

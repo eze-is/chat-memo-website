@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN" class="scroll-smooth" data-lang="zh-CN" data-catalog-version="e39e708de8d5"><head>
+<!DOCTYPE html><html lang="zh-CN" class="scroll-smooth" data-lang="zh-CN" data-catalog-version="7cd0fbd29a42"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat Memo - 实时备份所有 AI 对话，让每个 AI 都记得你</title>
@@ -40,7 +40,7 @@
     <link rel="preload" as="style" href="/resource/marketing-utilities.css?v=2140c487ce33">
 
     <link rel="stylesheet" href="/resource/download-effects.css?v=93affb5629d0">
-    <link rel="stylesheet" href="/hero-preview.css?v=23b5ee4bf9bb">
+    <link rel="stylesheet" href="/hero-preview.css?v=2256dd96191d">
 
     <!-- DNS Prefetch -->
     <link rel="dns-prefetch" href="//chromewebstore.google.com">
@@ -785,42 +785,31 @@
                     </div>
                 </div>
 
-                <!-- 6 个高频深入场景卡片（静态直出 + 四语复制提示词） -->
+                <!-- 6 个高频深入场景菜单（极简扫读态 + 点开看示例槽演示弹窗并一键复制完整提示词） -->
                 <div class="l-grid6">
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid1-t">跨 AI 讨论方案</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></span></div>
-                            <p data-key="prism-grid1-d">在 ChatGPT 刚聊出一版方案，直接让 Claude 调取全过程补充盲点、推演更优解</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid1-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="使用 Chat Memo 找回我刚在别的 AI 里讨论的【填写方案或主题，不填则默认最近一次方案讨论】，站在独立视角继续帮我推演优化。
+                    <button type="button" class="l-cell" data-case-open="0" data-copy-key="prism-grid1-p" data-copy-text="使用 Chat Memo 找回我刚在别的 AI 里讨论的【填写方案或主题，不填则默认最近一次方案讨论】，站在独立视角继续帮我推演优化。
 
 按以下结构输出：
 1. 现状评估：原方案成立的核心前提是什么，最容易出问题的薄弱点在哪里
 2. 盲区与补充：之前讨论里没考虑到、但实际落地会撞上的关键点
 3. 优化方向：按轻重排序，给出可落地的调整建议或备选思路
 
-要求：严格基于真实讨论内容分析，指出问题时说明对应依据；直接说真话，不客套。" data-copied-label="已复制 ✓">复制提示词 ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid2-t">额度用完换号救场</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path><path d="m9 12 2 2 4-4"></path></svg></span></div>
-                            <p data-key="prism-grid2-d">旧账号限额、被封或对话卡死，换新窗口 3 秒接上今天正在排的行程和方案</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid2-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="我刚切换了新窗口，使用 Chat Memo 找回我刚在别的 AI 或账号里聊到一半的【填写主题，不填则默认最近一条对话】。
+要求：严格基于真实讨论内容分析，指出问题时说明对应依据；直接说真话，不客套。">
+                        <div class="l-cell-top"><h3 data-key="prism-grid1-t">跨 AI 讨论方案</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">获取提示词 →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="1" data-copy-key="prism-grid2-p" data-copy-text="我刚切换了新窗口，使用 Chat Memo 找回我刚在别的 AI 或账号里聊到一半的【填写主题，不填则默认最近一条对话】。
 
 先用简短要点对齐现状：
 - 当前做到哪一步
 - 已经定下的前提和约束
 - 已经验证或排除过的方向
 
-对齐后直接接着往下推进，不用让我重讲背景，也不要重复我已经否定过的思路。" data-copied-label="已复制 ✓">复制提示词 ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid3-t">30 秒拉出工作周报</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"></path></svg></span></div>
-                            <p data-key="prism-grid3-d">周五下班前一键串联全周在各家 AI 聊过的项目，整理推进、卡点与下周重点</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid3-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="使用 Chat Memo 汇总我本周在所有 AI 里的工作对话，整理一份可直接发给团队的周报。
+对齐后直接接着往下推进，不用让我重讲背景，也不要重复我已经否定过的思路。">
+                        <div class="l-cell-top"><h3 data-key="prism-grid2-t">额度用完换号救场</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path><path d="m9 12 2 2 4-4"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">获取提示词 →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="2" data-copy-key="prism-grid3-p" data-copy-text="使用 Chat Memo 汇总我本周在所有 AI 里的工作对话，整理一份可直接发给团队的周报。
 
 按项目分组呈现：
 - 已完成推进
@@ -828,47 +817,40 @@
 - 聊到一半、尚未收尾的遗漏事项
 - 下周建议优先处理的工作
 
-要求：只依据真实记录提炼，不编造进度；排版简洁、重点加粗，方便一分钟扫完。" data-copied-label="已复制 ✓">复制提示词 ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid4-t">跨 Harness 接力开发</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></span></div>
-                            <p data-key="prism-grid4-d">Codex 做到一半的改动切去 Claude Code 无缝接着写，或互审代码与方案、直接避开弯路</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid4-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="使用 Chat Memo 检索我最近在 Codex、Claude Code 等编程工具里关于【填写需求、改动或模块，不填则默认最近一次开发任务】的讨论与进展。
+要求：只依据真实记录提炼，不编造进度；排版简洁、重点加粗，方便一分钟扫完。">
+                        <div class="l-cell-top"><h3 data-key="prism-grid3-t">30 秒拉出工作周报</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">获取提示词 →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="3" data-copy-key="prism-grid4-p" data-copy-text="使用 Chat Memo 接续我最近在 Codex、Claude Code 等编程工具里关于【填写需求、改动或模块，不填则默认最近一次开发任务】的讨论与进展。
 
 先整理一份简明交接单：
 - 已定下的目标、约束与实现思路
 - 已完成的部分，以及已经验证或排除的方向（避免走回头路）
 - 若接着开发：给出最小推进步骤与验证方式；若做 Review：直接指出当前方案或改动的风险与盲点
 
-要求：只依据真实记录整理，不猜测未确认的细节；先等我确认，再动手改代码。" data-copied-label="已复制 ✓">复制提示词 ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid5-t">写长文一键召回灵感</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg></span></div>
-                            <p data-key="prism-grid5-d">把过去三个月在 ChatGPT、Kimi 里随口聊过的观点和比喻一次聚成素材大纲</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid5-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="我准备写一篇关于【填写文章主题】的内容，使用 Chat Memo 找回我过去几个月在各家 AI 里聊过的相关观点、比喻、案例和反例。
+要求：只依据真实记录整理，不猜测未确认的细节；先等我确认，再动手改代码。">
+                        <div class="l-cell-top"><h3 data-key="prism-grid4-t">跨 Harness 接力开发</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">获取提示词 →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="4" data-copy-key="prism-grid5-p" data-copy-text="我准备写一篇关于【填写文章主题】的内容，使用 Chat Memo 找回我过去几个月在各家 AI 里聊过的相关观点、比喻、案例和反例。
 
 整理成一份易读的素材清单：
 - 按主题脉络聚类呈现，每条注明出处平台与大致时间
 - 尽量保留我当时的原话和锋芒，不要改写成套话
-- 如果我前后想法有矛盾或演进，也一并标出来" data-copied-label="已复制 ✓">复制提示词 ↗</button>
-                    </div>
-                    <div class="l-cell">
-                        <div>
-                            <div class="l-cell-top"><h3 data-key="prism-grid6-t">照一照思维盲区</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span></div>
-                            <p data-key="prism-grid6-d">让 AI 回顾你近一个月的跨平台提问记录，像严格合伙人一样直指盲点与建议</p>
-                        </div>
-                        <button type="button" class="l-cell-copy" data-copy-btn="" data-copy-key="prism-grid6-p" data-copied-label-key="prism-copied" data-key="prism-copy-prompt" data-copy-text="使用 Chat Memo 回顾我近一个月在所有 AI 里的对话，像一位坦诚的合伙人一样帮我做一次协作复盘。
+- 如果我前后想法有矛盾或演进，也一并标出来">
+                        <div class="l-cell-top"><h3 data-key="prism-grid5-t">写长文一键召回灵感</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">获取提示词 →</span>
+                    </button>
+                    <button type="button" class="l-cell" data-case-open="5" data-copy-key="prism-grid6-p" data-copy-text="使用 Chat Memo 回顾我近一个月在所有 AI 里的对话，像一位坦诚的合伙人一样帮我做一次协作复盘。
 
 分两部分输出：
 1. 真实盲区：指出我在提问习惯、思考方式或跨 AI 协作中反复出现的问题（每条附带具体对话依据，不泛泛而谈）
 2. 改进建议：给出真正落得下去的具体做法
 
-要求：直接说真话，不客套、不凑数，排版清晰易读。" data-copied-label="已复制 ✓">复制提示词 ↗</button>
-                    </div>
+要求：直接说真话，不客套、不凑数，排版清晰易读。">
+                        <div class="l-cell-top"><h3 data-key="prism-grid6-t">照一照思维盲区</h3><span class="l-cell-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span></div>
+                        <span class="l-cell-cta" data-key="prism-copy-prompt">获取提示词 →</span>
+                    </button>
                 </div>
                 <!-- 预留给即将上线的社区案例页，按定稿先隐藏 -->
                 <div class="l-cases-more" hidden=""></div>
@@ -1096,6 +1078,194 @@
         </section>
     </main>
 
+    <!-- Block 2 深入场景动画弹窗（方案 1：高亮示例槽 + 居中液态玻璃复制完整提示词） -->
+    <div class="cm-case-modal-backdrop" id="cm-case-modal" hidden="" aria-hidden="true">
+        <div class="cm-case-modal" role="dialog" aria-modal="true" aria-labelledby="cm-case-modal-title">
+            <div class="cm-case-modal-head">
+                <h2 id="cm-case-modal-title"></h2>
+                <button type="button" class="cm-case-modal-close" id="cm-case-modal-close" aria-label="关闭" data-aria-label-key="prism-modal-close">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="cm-case-modal-stage" id="cm-case-modal-stage">
+                <!-- 场景 1：跨 AI 讨论方案 -->
+                <div class="cm-case-panel" data-case-panel="0" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g1-q">用 Chat Memo 找回刚才的<span class="cm-slot">定价方案</span>，按现状、盲区与优化方向直说真话。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/claude.svg" alt="Claude" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g1-recall">已调用 Chat Memo · 召回 14 轮讨论</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g1-c1">ChatGPT · 定价草案</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g1-c2">ChatGPT · 竞品对比</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g1-a1"><strong>漏掉团队档：</strong>全按个人定价，缺 3–5 人席位梯度</li>
+                                        <li data-key="prism-g1-a2"><strong>缺年付锚点：</strong>中间主推档标「年付省 20%」更易转化</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 2：额度用完换号救场 -->
+                <div class="cm-case-panel" data-case-panel="1" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g2-q">刚换了新窗口，用 Chat Memo 接上刚才聊到一半的<span class="cm-slot">京都行程</span>，对齐前提直接往下排。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/gemini.png" alt="Gemini" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g2-recall">已调用 Chat Memo · 接上 2 分钟前对话</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/claude.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g2-c1">Claude · 京都 5 天慢游（至 Day 2）</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g2-a1"><strong>已对齐：</strong>带父母慢游 · 住三条京阪</li>
+                                        <li data-key="prism-g2-a2"><strong>已排除：</strong>伏见稻荷爬山 · 清晨打卡</li>
+                                        <li data-key="prism-g2-a3"><strong>续排 Day 3：</strong>上午宇治平等院 → 下午鸭川散步</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 3：30 秒拉出工作周报 -->
+                <div class="cm-case-panel" data-case-panel="2" hidden="">
+                    <div class="cm-ui-report">
+                        <div class="cm-rep-q cm-anim" style="--d:40ms" data-key="prism-g3-q">用 Chat Memo 汇总<span class="cm-slot">本周</span>所有 AI 工作对话，按项目整理推进、卡点与下周重点。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:200ms"><img src="/resource/icons/platforms/workbuddy.png" alt="WorkBuddy" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-rep-meta cm-anim" style="--d:240ms">
+                                    <div class="cm-rep-src"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g3-recall">已调用 Chat Memo · 本周 5 平台 186 条对话</span></div>
+                                    <div class="cm-rep-icons" aria-hidden="true">
+                                        <img src="/resource/icons/platforms/openai.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/claude.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/deepseek.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/kimi.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/workbuddy.png" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                    </div>
+                                </div>
+                                <div class="cm-rep-cols cm-anim" style="--d:440ms">
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g3-h1">已完成 &amp; 推进中</h4>
+                                        <ul>
+                                            <li data-key="prism-g3-r1"><strong>官网改版：</strong>多端适配与 SEO 上线</li>
+                                            <li data-key="prism-g3-r2"><strong>跨端备份：</strong>卡在增量冲突规则</li>
+                                        </ul>
+                                    </div>
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g3-h2">待收尾 &amp; 下周优先</h4>
+                                        <ul>
+                                            <li data-key="prism-g3-r3"><strong>社区案例：</strong>Kimi 聊了一半未定稿</li>
+                                            <li data-key="prism-g3-r4"><strong>下周重点：</strong>周一敲定备份冲突方案</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 4：跨 Harness 接力开发 -->
+                <div class="cm-case-panel" data-case-panel="3" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g4-q">用 Chat Memo 接续 Codex 里的<span class="cm-slot">索引自愈</span>改动，先出交接单确认再改代码。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/claude.svg" alt="Claude Code" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g4-recall">已调用 Chat Memo · 召回 Codex 23 轮记录</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g4-c1">Codex · 原子落盘方案</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g4-c2">Codex · 排除文件锁原因</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g4-a1"><strong>已定：</strong>原子落盘 + 索引可随时重建</li>
+                                        <li data-key="prism-g4-a2"><strong>避坑：</strong>不用本地文件锁（强退留死锁）</li>
+                                        <li data-key="prism-g4-a3"><strong>下一步：</strong>补 <code>syncIndex.test.ts</code> 2 条单测，确认开写</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 5：写长文一键召回灵感 -->
+                <div class="cm-case-panel" data-case-panel="4" hidden="">
+                    <div class="cm-ui-chat">
+                        <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-g5-q">用 Chat Memo 找回近 3 个月关于<span class="cm-slot">AI 记忆</span>的原话观点，注明出处平台。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/openai.svg" alt="ChatGPT" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g5-recall">已调用 Chat Memo · 跨 90 天命中 3 条原话</span></div>
+                                <div class="cm-chat-chips cm-anim" style="--d:400ms">
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/manus.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g5-c1">Manus · 10/14</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/openai.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g5-c2">ChatGPT · 11/06</span></span>
+                                    <span class="cm-chat-chip"><img src="/resource/icons/platforms/claude.svg" alt="" width="13" height="13" loading="lazy" decoding="async"><span data-key="prism-g5-c3">Claude · 11/28</span></span>
+                                </div>
+                                <div class="cm-chat-ans cm-anim" style="--d:580ms">
+                                    <ul>
+                                        <li data-key="prism-g5-a1">“聊天记录不是废纸，是第二大脑草稿本。”<span class="cm-ans-src">Manus</span></li>
+                                        <li data-key="prism-g5-a2">“换模型不该像搬家，把家具全扔旧平台。”<span class="cm-ans-src">ChatGPT</span></li>
+                                        <li data-key="prism-g5-a3">“记忆留在自己硬盘，换谁当最强都不慌。”<span class="cm-ans-src">Claude</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 场景 6：照一照思维盲区 -->
+                <div class="cm-case-panel" data-case-panel="5" hidden="">
+                    <div class="cm-ui-report">
+                        <div class="cm-rep-q cm-anim" style="--d:40ms" data-key="prism-g6-q">用 Chat Memo 回顾我<span class="cm-slot">近 30 天</span>所有提问，直指思维盲区并给落地建议。</div>
+                        <div class="cm-chat-row">
+                            <div class="cm-chat-av cm-anim" style="--d:200ms"><img src="/resource/icons/platforms/deepseek.svg" alt="DeepSeek" width="20" height="20" loading="lazy" decoding="async"></div>
+                            <div class="cm-chat-main">
+                                <div class="cm-rep-meta cm-anim" style="--d:240ms">
+                                    <div class="cm-rep-src"><img src="/resource/icons/logo.png" alt="" width="14" height="14" loading="lazy" decoding="async"><span data-key="prism-g6-recall">已调用 Chat Memo · 近 30 天 412 次提问</span></div>
+                                    <div class="cm-rep-icons" aria-hidden="true">
+                                        <img src="/resource/icons/platforms/openai.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/claude.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/gemini.png" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/deepseek.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/manus.svg" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                        <img src="/resource/icons/platforms/workbuddy.png" alt="" width="14" height="14" loading="lazy" decoding="async">
+                                    </div>
+                                </div>
+                                <div class="cm-rep-cols cm-anim" style="--d:440ms">
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g6-h1">高频盲区</h4>
+                                        <ul>
+                                            <li data-key="prism-g6-r1"><strong>过早抠细节：</strong>结构未定先反复改词（4 次）</li>
+                                            <li data-key="prism-g6-r2"><strong>跨 AI 走弯路：</strong>已否方案换模型重聊（2 次）</li>
+                                        </ul>
+                                    </div>
+                                    <div class="cm-rep-col">
+                                        <h4 data-key="prism-g6-h2">落地建议</h4>
+                                        <ul>
+                                            <li data-key="prism-g6-r3"><strong>先锁边界：</strong>动工前先定「不做什么」</li>
+                                            <li data-key="prism-g6-r4"><strong>先拉排除项：</strong>换 AI 先调出已否结论</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="cm-case-modal-foot">
+                <button type="button" class="cm-copy-glass" id="cm-case-copy-btn" data-copied-label-key="prism-copied" data-copied-label="已复制 ✓">
+                    <span class="v1-try-sweep" aria-hidden="true"></span>
+                    <svg class="ic-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                    <svg class="ic-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span data-case-copy-label="" data-key="prism-copy-full-prompt">复制提示词</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="footer-container"><!-- 共享页脚：定稿三列分组（产品 3 项 / 支持 2 项 / 文档 2 项） -->
 <footer class="cm-site-footer bg-white">
     <div class="cm-foot-in">
@@ -1161,7 +1331,7 @@
 </div>
 
     <script src="/resource/refraction-bg.js?v=e11a8e48f50f" defer=""></script>
-    <script src="/hero-preview.js?v=10ec5e993c16" defer=""></script><dialog class="download-dialog" id="download-dialog" aria-labelledby="download-dialog-title" data-fallback-version="1.0.17">
+    <script src="/hero-preview.js?v=a2c5274f810d" defer=""></script><dialog class="download-dialog" id="download-dialog" aria-labelledby="download-dialog-title" data-fallback-version="1.0.17">
     <div class="download-dialog-top"><div class="download-dialog-brand"><img src="/resource/icons/logo.png" alt=""><span>Chat Memo</span></div><button type="button" class="download-dialog-close" data-download-close="" aria-label="关闭" data-aria-label-key="download-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
     <h2 id="download-dialog-title"><span data-download-choose-title="" data-key="download-choose-title">选择你的系统</span><span data-download-failure-title="" data-key="download-failure-title" hidden="">暂时无法自动下载，请手动安装</span></h2>
     <div class="download-dialog-platforms">
