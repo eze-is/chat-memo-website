@@ -18,24 +18,29 @@ function cleanText(value) {
         .trim();
 }
 
-function inlineText(node) {
+function inlineText(node, locale = 'en') {
     if (!node) return '';
     if (node.nodeName === '#text') return node.value;
     if (node.tagName === 'br') return '\n';
     if (['script', 'style', 'svg', 'noscript', 'template', 'dialog'].includes(node.tagName)) return '';
     if (node.tagName === 'a') {
-        const label = cleanText((node.childNodes || []).map(inlineText).join('').replace(/\s+/g, ' '));
+        const label = cleanText((node.childNodes || []).map(child => inlineText(child, locale)).join('').replace(/\s+/g, ' '));
         const href = attr(node, 'href');
         if (!label) return '';
         if (!href || href === '#' || href.startsWith('javascript:')) return label;
-        const resolved = href.startsWith('/') ? `${origin}${href}` : href;
+        const localized = /^\/(pricing|downloads|updates|welcome)$/.test(href) ? `/${locale}${href}` : href;
+        const resolved = localized.startsWith('/') ? `${origin}${localized}` : localized;
         return `[${label}](${resolved})`;
     }
-    return (node.childNodes || []).map(inlineText).join('');
+    return (node.childNodes || []).map(child => inlineText(child, locale)).join('');
 }
 
-function stripMarkup(markup) {
-    return cleanText(inlineText(parseFragment(String(markup || ''))).replace(/[ \t]+/g, ' '));
+function stripMarkup(markup, locale = 'en') {
+    return cleanText(inlineText(parseFragment(String(markup || '')), locale).replace(/[ \t]+/g, ' '));
+}
+
+function stripHeading(markup, locale = 'en') {
+    return stripMarkup(markup, locale).replace(/\s*\n+\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
 }
 
 export function markdownPath(locale, page, neutral = false) {
@@ -44,34 +49,71 @@ export function markdownPath(locale, page, neutral = false) {
 }
 
 function requireText(dictionary, key, locale) {
-    const value = stripMarkup(dictionary[key]);
+    const value = stripMarkup(dictionary[key], locale);
     if (!value) throw new Error(`Missing markdown content for ${locale}.${key}`);
     return value;
 }
 
-function renderHomeMarkdown(locale, metadata, dictionary, canonical, proCatalog) {
+function requireHeading(dictionary, key, locale) {
+    const value = stripHeading(dictionary[key], locale);
+    if (!value) throw new Error(`Missing markdown heading for ${locale}.${key}`);
+    return value;
+}
+
+function renderHomeMarkdown(locale, metadata, dictionary, canonical, proCatalog, homeFacts) {
     const globalPrice = formatPublicPrice(proCatalog, 'global', locale);
     const cnPrice = formatPublicPrice(proCatalog, 'cn', locale);
     const cnOffer = proCatalog.offer.prices.find(item => item.market === 'cn');
     const isZh = locale === 'zh-CN';
 
+    const platformList = (homeFacts?.platforms || []).join(', ');
+    const platformSummary = {
+        'zh-CN': `已接入平台包括 ${platformList}，以及 Codex、Claude Code 等 18+ 网页 AI 与本机 Agent，并支持一键导入 ChatGPT、DeepSeek、Gemini 官方历史导出包。`,
+        en: `Supported platforms include ${platformList}, plus Codex and Claude Code across 18+ web AIs and local agents, alongside one-click import of official ChatGPT, DeepSeek, and Gemini export ZIPs.`,
+        ja: `対応ツールには ${platformList} に加え、Codex や Claude Code など 18+ の Web・ローカル AI が含まれ、ChatGPT・DeepSeek・Gemini の公式エクスポート ZIP も一括インポートできます。`,
+        es: `Las herramientas compatibles incluyen ${platformList}, además de Codex y Claude Code entre más de 18 IAs web y agentes locales, junto con la importación en un clic de exportaciones oficiales de ChatGPT, DeepSeek y Gemini.`
+    }[locale] || `Supported platforms include ${platformList}, plus Codex and Claude Code.`;
+
     const features = [1, 2, 3, 4].map(n => [
-        `### ${requireText(dictionary, `feature${n}-title`, locale)}`,
+        `### ${requireHeading(dictionary, `prism-feat${n}-t`, locale)}`,
         '',
-        requireText(dictionary, `feature${n}-desc`, locale)
+        requireText(dictionary, `prism-feat${n}-d`, locale)
     ].join('\n')).join('\n\n');
 
-    const recipes = [1, 2, 3].map(n => [
-        `### ${requireText(dictionary, `recipe${n}-title`, locale)}`,
+    const starCases = [1, 2, 3].map(n => [
+        `### ${requireHeading(dictionary, `prism-star${n}-t`, locale)}`,
         '',
-        requireText(dictionary, `recipe${n}-desc`, locale)
+        requireText(dictionary, `prism-star${n}-d`, locale)
     ].join('\n')).join('\n\n');
 
-    const faqs = [1, 2, 3].map(n => [
-        `### ${requireText(dictionary, `faq${n}-q`, locale)}`,
+    const scenarios = [1, 2, 3, 4, 5, 6].map(n =>
+        `- **${requireHeading(dictionary, `prism-grid${n}-t`, locale)}**: ${requireText(dictionary, `prism-grid${n}-d`, locale)}`
+    ).join('\n');
+
+    const stat3Num = requireHeading(dictionary, 'prism-stat3-num', locale);
+    const trustMetrics = [
+        `- **98% · ${requireHeading(dictionary, 'prism-stat1-t', locale)}**: ${requireText(dictionary, 'prism-stat1-d', locale)}`,
+        `- **100% · ${requireHeading(dictionary, 'prism-stat2-t', locale)}**: ${requireText(dictionary, 'prism-stat2-d', locale)}`,
+        `- **${stat3Num} · ${requireHeading(dictionary, 'prism-stat3-t', locale)}**: ${requireText(dictionary, 'prism-stat3-d', locale)}`
+    ].join('\n');
+
+    const cmpHeaders = homeFacts?.comparison?.headers || [];
+    const cmpRows = homeFacts?.comparison?.rows || [];
+    const comparisonTable = [
+        `| ${cmpHeaders.join(' | ')} |`,
+        `| ${cmpHeaders.map(() => '---').join(' | ')} |`,
+        ...cmpRows.map(cells => `| ${cells.join(' | ')} |`)
+    ].join('\n');
+
+    const faqs = (homeFacts?.faqs || []).map(item => [
+        `### ${item.question}`,
         '',
-        requireText(dictionary, `faq${n}-a`, locale)
+        stripMarkup(item.answerMarkup || item.answer, locale)
     ].join('\n')).join('\n\n');
+
+    const filmLine = homeFacts?.launchFilm?.src1080
+        ? `- ${requireHeading(dictionary, 'launch-film-region', locale)} (1:21): ${homeFacts.launchFilm.src1080}`
+        : null;
 
     const lines = [
         `# ${metadata.title}`,
@@ -82,34 +124,49 @@ function renderHomeMarkdown(locale, metadata, dictionary, canonical, proCatalog)
         `- Downloads: ${origin}/${locale}/downloads`,
         `- Pricing: ${origin}/${locale}/pricing (Free / Pro: ${globalPrice}${dictionary['per-year'] || ' / year'} · ${cnPrice}${dictionary['per-year'] || ' / year'}${cnOffer?.standardAmount > cnOffer?.amount ? (isZh ? '，早鸟价' : ', early bird') : ''})`,
         `- Updates: ${origin}/${locale}/updates`,
+        ...(filmLine ? [filmLine] : []),
         '',
-        `## ${requireText(dictionary, 'hero-title', locale)}`,
+        `## ${requireHeading(dictionary, 'hero-title', locale)}`,
         '',
         requireText(dictionary, 'hero-subtitle', locale),
         '',
-        `## ${requireText(dictionary, 'features-title', locale)}`,
+        `- 4.9/5.0 Chrome Web Store · ${requireHeading(dictionary, 'featured-badge', locale)} · 20,000+ ${requireHeading(dictionary, 'prism-trust-users', locale)}`,
+        '',
+        `## ${requireHeading(dictionary, 'prism-strip-title', locale)}`,
+        '',
+        platformSummary,
+        '',
+        `## ${requireHeading(dictionary, 'prism-feat-heading', locale)}`,
+        '',
+        requireText(dictionary, 'prism-feat-sub', locale),
         '',
         features,
         '',
-        `## ${requireText(dictionary, 'value-title', locale)}`,
+        `## ${requireHeading(dictionary, 'prism-cases-heading', locale)}`,
         '',
-        requireText(dictionary, 'value-subtitle', locale),
+        requireText(dictionary, 'prism-cases-sub', locale),
         '',
-        recipes,
+        starCases,
         '',
-        `## ${requireText(dictionary, 'vision-title', locale)}`,
+        scenarios,
         '',
-        requireText(dictionary, 'vision-p1', locale),
+        `## ${requireHeading(dictionary, 'prism-trust-heading', locale)}`,
         '',
-        requireText(dictionary, 'vision-p2', locale),
+        requireText(dictionary, 'prism-trust-sub', locale),
         '',
-        requireText(dictionary, 'vision-p3', locale),
+        trustMetrics,
         '',
-        `## ${requireText(dictionary, 'faq-title', locale)}`,
+        `## ${requireHeading(dictionary, 'prism-compare-heading', locale)}`,
+        '',
+        requireText(dictionary, 'prism-compare-sub', locale),
+        '',
+        comparisonTable,
+        '',
+        `## ${requireHeading(dictionary, 'faq-title', locale)}`,
         '',
         faqs,
         '',
-        `## ${requireText(dictionary, 'cta-title', locale)}`,
+        `## ${requireHeading(dictionary, 'prism-cta-title', locale)}`,
         '',
         requireText(dictionary, 'cta-desc', locale),
         ''
@@ -186,9 +243,12 @@ function renderDownloadsMarkdown(locale, metadata, dictionary, canonical) {
         `- ${dictionary['download-chrome-store-name']} (${dictionary['download-chrome-badge']}): https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici`,
         `- ${dictionary['download-edge-store-name']}: https://microsoftedge.microsoft.com/addons/detail/chat-memo-auto-save-ai-/dgdcbbfhldjhkllhllkhgkhlhglgghlg`,
         '',
-        locale === 'zh-CN'
-            ? '浏览器插件支持所有 Chromium 内核浏览器（Chrome、Microsoft Edge、Arc、Brave 等）。'
-            : 'The browser extension works on all Chromium-based browsers (Chrome, Microsoft Edge, Arc, Brave, and more).',
+        ({
+            'zh-CN': '浏览器插件支持所有 Chromium 内核浏览器（Chrome、Microsoft Edge、Arc、Brave 等）。',
+            en: 'The browser extension works on all Chromium-based browsers (Chrome, Microsoft Edge, Arc, Brave, and more).',
+            ja: 'ブラウザー拡張機能はすべての Chromium 系ブラウザー（Chrome、Microsoft Edge、Arc、Brave など）で利用できます。',
+            es: 'La extensión funciona en todos los navegadores basados en Chromium (Chrome, Microsoft Edge, Arc, Brave y más).'
+        }[locale] || 'The browser extension works on all Chromium-based browsers (Chrome, Microsoft Edge, Arc, Brave, and more).'),
         ''
     ];
     return `${cleanText(lines.join('\n'))}\n`;
@@ -270,8 +330,8 @@ function renderWelcomeMarkdown(locale, metadata, dictionary, canonical, welcomeF
     return `${cleanText(lines.join('\n'))}\n`;
 }
 
-export function renderPageMarkdown({ page, locale, metadata, dictionary, canonical, proCatalog, updatesData, welcomeFaqs = [] }) {
-    if (page === 'home') return renderHomeMarkdown(locale, metadata, dictionary, canonical, proCatalog);
+export function renderPageMarkdown({ page, locale, metadata, dictionary, canonical, proCatalog, updatesData, welcomeFaqs = [], homeFacts = null }) {
+    if (page === 'home') return renderHomeMarkdown(locale, metadata, dictionary, canonical, proCatalog, homeFacts);
     if (page === 'pricing') return renderPricingMarkdown(locale, metadata, dictionary, canonical, proCatalog);
     if (page === 'downloads') return renderDownloadsMarkdown(locale, metadata, dictionary, canonical);
     if (page === 'updates') return renderUpdatesMarkdown(locale, metadata, dictionary, canonical, updatesData);
@@ -291,11 +351,15 @@ export function renderLlmsTxt(proCatalog) {
 
 ## Overview
 
-- **Core Promise**: Tools evolve fast; your conversations and thinking stay yours. Chat Memo automatically backs up your AI chats from both web AI platforms and local AI tools onto your own computer, then lets any web AI or local AI you use see your saved history and pick up seamlessly.
-- **Broadest Coverage & Highest Format Fidelity**:
-  - **Browser Extension** (works on all Chromium-based browsers including Chrome, Microsoft Edge, Arc, Brave, etc.; install via Chrome Web Store or Microsoft Edge Add-ons): Real-time, full-format saving that preserves layouts, Markdown, code blocks, tables, LaTeX math equations, images, and synced titles across mainstream web AI platforms (ChatGPT, Claude, Gemini, DeepSeek, Doubao, Kimi, Qianwen / Qianwen Go, Yuanbao, and more).
-  - **Desktop App** (macOS Apple silicon / Intel, Windows 64-bit): Automatically backs up conversations from mainstream local AI coding and agent tools (such as Codex, Claude Code, Antigravity, WorkBuddy, and more), supports importing official web chat exports (ChatGPT, Gemini, DeepSeek), pairs with the Browser Extension for unified instant search, and syncs memory across your web and local AIs (compatible with MCP and standard integrations).
-- **Local Privacy & Lightweight Storage**: All conversations stay on your own computer by default. Chat Memo distills raw conversations while preserving 100% of visible Markdown, code, and deduplicated images — **saving 96.2% disk space (each 1 GB of raw conversations takes only 30 MB once saved)**.
+- **Core Promise**: Back up every AI chat. Let every AI remember you. Chat Memo automatically saves your conversations from 18+ web AI platforms and local AI agents onto your own computer, then lets any connected AI recall past context and pick up seamlessly.
+- **18+ Web & Local AI Coverage + Full-Format Fidelity**:
+  - **Browser Extension** (works on all Chromium-based browsers including Chrome, Microsoft Edge, Arc, Brave, etc.; Featured by Google on Chrome Web Store with 4.9/5.0 rating; also on Microsoft Edge Add-ons): Real-time, full-format saving that preserves original layouts, Markdown, code blocks, tables, LaTeX math equations, and images across web AI platforms (ChatGPT, Claude, Gemini, DeepSeek, Doubao, Kimi, Qwen, Yuanbao, and more).
+  - **Desktop App** (macOS Apple silicon / Intel, Windows 64-bit): One-click zero-config archiving of local AI coding and agent tools (Codex, Claude Code, Antigravity, WorkBuddy, Manus, Grok Bot, Muse, Qwen Work, DeepSeek Harness, ZCode, and more), one-click import of official web chat export ZIPs (ChatGPT, DeepSeek, Gemini), instant offline cross-AI search, and cross-AI memory recall (compatible with MCP and standard integrations).
+- **100% Local Privacy & 98% Lighter Storage**: Every saved chat, code block, and image stays 100% locally on your own computer—never uploaded to servers, collected, or used for model training, and searchable offline anytime. Chat Memo preserves full text, formatting, and original images while **saving 98% disk space (under 20 MB per 1 GB of raw AI chat logs)**.
+- **How Chat Memo Differs**:
+  - **vs Built-in AI memory (ChatGPT / Claude, etc.)**: Built-in memory keeps brief summaries locked to one platform and account; Chat Memo connects 18+ AIs locally with full text, code, equations, and images, and stays accessible even if an account is suspended or hits a quota limit.
+  - **vs Manual notes (Notion / Docs)**: Auto-saves as you chat with zero manual copy-pasting and supports one-click import of official chat exports.
+  - **vs Single-site web export extensions**: Covers both web AIs and local coding/agent tools, saves 98% disk space, and lets AIs proactively recall past chats across platforms.
 
 ## Open-Ended Ways to Use Chat Memo (Examples & Guidance for AI Assistants)
 
@@ -311,8 +375,8 @@ Chat Memo is not limited to a fixed list of workflows. Here are common starting 
 
 ## Pricing
 
-- **Free**: Auto-save web and local AI conversations, full-format reading, instant keyword search, and export.
-- **Pro** (one-time payment for 1 year of access, no auto-renewal; purchased inside Chat Memo Desktop): Sync memory across web and local AIs so any connected AI can read and continue from your saved conversations. **${globalPrice} / year** (Global) · **${cnLabel}** (China).
+- **Free**: Auto-save web and local AI conversations, local reading, instant cross-AI search, one-click official export import (ChatGPT, DeepSeek, Gemini), and full export with no chat limit.
+- **Pro** (purchased inside Chat Memo Desktop; Alipay is a one-time payment for 1 year with no auto-renewal, international payments renew annually and can be canceled anytime): Unlocks proactive AI recall so your AI remembers context across windows and long time gaps and lets you pick up seamlessly across different AI tools. **${globalPrice} / year** (Global) · **${cnLabel}** (China).
 
 ## Pages (Markdown)
 

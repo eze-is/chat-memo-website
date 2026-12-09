@@ -15,4 +15,4 @@
 - Chrome Web Store (Recomendada · Se actualiza antes): https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici
 - Complementos de Microsoft Edge: https://microsoftedge.microsoft.com/addons/detail/chat-memo-auto-save-ai-/dgdcbbfhldjhkllhllkhgkhlhglgghlg
 
-The browser extension works on all Chromium-based browsers (Chrome, Microsoft Edge, Arc, Brave, and more).
+La extensión funciona en todos los navegadores basados en Chromium (Chrome, Microsoft Edge, Arc, Brave y más).

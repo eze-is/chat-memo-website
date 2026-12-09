@@ -226,32 +226,32 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
     const copy = {
         en: {
             title: 'Chat Memo - Auto-save every AI chat, continue with any AI',
-            description: "Auto-save your AI chats on the web and desktop, from ChatGPT, Claude, Gemini and DeepSeek to Claude Code and Codex. Connect Chat Memo, and any AI knows what you've discussed and where to pick up.",
+            description: 'Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.',
             featureList: [
-                'Auto-save and export AI chat history with full formatting, code, equations, and images',
-                'Back up web and local AI conversations across ChatGPT, Claude, Gemini, DeepSeek, Claude Code, and Codex',
-                'Sync memory across AIs to continue conversations in any web or local AI',
-                'Local-first private storage that saves 96.2% disk space (each 1 GB of raw conversations takes only 30 MB once saved)'
+                'Auto-save web and local AI chats with full formatting, code blocks, LaTeX equations, tables, and original images',
+                'One-click setup across 18+ leading web and local AI tools including ChatGPT, Claude, Gemini, DeepSeek, Codex, and Claude Code',
+                'Instant cross-AI search, one-click import of official ChatGPT, DeepSeek, and Gemini export ZIPs, and seamless continuation in any AI',
+                '100% local private storage with 98% less disk space (under 20 MB per 1 GB of raw chats) and unlimited free core features'
             ],
             keywords: [
                 'AI chat backup',
-                'Export ChatGPT and Claude chat history',
+                'Export and import ChatGPT, DeepSeek, and Gemini chat history',
                 'Share memory between ChatGPT, Claude, and Codex',
                 'Continue AI conversation in another AI'
             ]
         },
         'zh-CN': {
             title: 'Chat Memo - 实时备份所有 AI 对话，让每个 AI 都记得你',
-            description: '实时备份你在网页和电脑上的 AI 对话，包括 ChatGPT、Claude、Gemini、DeepSeek、豆包，以及 Claude Code、Codex 等。所有记录留在本地，连上任意 AI，随时接续对话、总结复盘与发掘洞察。',
+            description: '自动备份 18+ 网页与本机 AI 对话（ChatGPT、Claude、DeepSeek、Codex 等），一键导入官方历史包。100% 本地省 98% 空间，基础免费，跨 AI 无缝续聊。',
             featureList: [
-                '全格式实时备份与导出 AI 聊天记录（保留图片、公式、表格与代码）',
-                '同时保存网页 AI（ChatGPT、Claude、Gemini、DeepSeek 等）与本机 AI（Claude Code、Codex 等）对话',
-                '跨 AI 记忆同步，换个 AI 或新窗口也能直接接着聊',
-                '100% 本地隐私存储，节省 96.2% 硬盘空间（每 1 GB 原始对话入库仅需 30 MB）'
+                '边聊边存，全格式无损保存网页与本机 AI 对话（保留图片、LaTeX 公式、代码与表格）',
+                '一键接入 18+ 主流网页 AI（ChatGPT、Claude、Gemini、DeepSeek、豆包、Kimi 等）与本机 Agent（Codex、Claude Code、WorkBuddy、Manus 等）',
+                '跨 AI 全局秒级检索原文，支持一键导入 ChatGPT、DeepSeek、Gemini 官方历史导出包，换任意 AI 无缝续聊',
+                '100% 纯本机隐私存储，省 98% 硬盘空间（每 1 GB 原始对话不到 20 MB），基础保存、搜索与导入导出免费不限条数'
             ],
             keywords: [
                 'AI 聊天记录备份与导出',
-                'ChatGPT DeepSeek Claude 对话保存',
+                'ChatGPT DeepSeek Gemini 聊天记录导入保存',
                 '跨 AI 记忆同步',
                 '换个 AI 接着聊'
             ]
@@ -274,17 +274,29 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
             assert.equal(find(document, (node) => node.tagName === 'meta' && attribute(node, 'name') === 'keywords'), null, file);
             const scripts = all(document, (node) => node.tagName === 'script' && attribute(node, 'type') === 'application/ld+json');
             const data = scripts.map((node) => JSON.parse(textOf(node)));
-            assert.deepEqual(data.map((item) => item['@type']), ['SoftwareApplication', 'WebSite', 'FAQPage', 'Organization'], file);
+            assert.deepEqual(data.map((item) => item['@type']), ['SoftwareApplication', 'WebSite', 'FAQPage', 'Organization', 'VideoObject'], file);
             const software = data[0];
             const website = data[1];
             const faq = data[2];
             const organization = data[3];
+            const video = data[4];
+            const filmNode = find(document, (node) => attribute(node, 'id') === 'cm-film-video');
+            assert.equal(video.name, catalogs[locale].home['launch-film-region'], `${file} video name`);
+            assert.equal(video.description, copy[locale].description, `${file} video description`);
+            assert.equal(video.duration, 'PT1M21S', `${file} video duration`);
+            assert.match(video.uploadDate, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/, `${file} video uploadDate`);
+            assert.equal(video.contentUrl, attribute(filmNode, 'data-film-hd'), `${file} video contentUrl matches player`);
+            assert.equal(video.thumbnailUrl, `${origin}${attribute(filmNode, 'data-poster').split('?')[0]}`, `${file} video thumbnailUrl matches poster`);
+            assert.equal(video.embedUrl, `${origin}${route(locale, 'home')}`, `${file} video embedUrl`);
+            assert.deepEqual(video.publisher, { '@id': `${origin}/#organization` }, `${file} video publisher`);
             assert.equal(software.name, 'Chat Memo');
             assert.equal(software.applicationCategory, 'ProductivityApplication');
             assert.equal(software.operatingSystem, 'Windows, macOS');
             assert.equal(software.browserRequirements, 'Chromium browsers (Chrome, Microsoft Edge, Arc, Brave, and more)');
             assert.equal(software.url, `${origin}${route(locale, 'home')}`);
             assert.equal(software.downloadUrl, `${origin}${route(locale, 'downloads')}`);
+            assert.match(software.softwareVersion, /^\d+\.\d+\.\d+$/, `${file} softwareVersion`);
+            assert.equal(software.screenshot, locale === 'zh-CN' ? `${origin}/resource/hero-desktop/poster.webp` : `${origin}/resource/home-prism/hero-desktop-poster-en.webp`);
             assert.equal(software.description, copy[locale].description);
             assert.deepEqual(software.featureList, copy[locale].featureList);
             assert.deepEqual(software.keywords, copy[locale].keywords);
@@ -302,13 +314,20 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
             assert.equal(organization.url, origin);
             assert.equal(organization.description, copy[locale].description);
             assert.ok(Array.isArray(organization.sameAs) && organization.sameAs.length >= 3);
-            const questions = all(document, (node) => attribute(node, 'data-key')?.match(/^faq[123]-q$/));
+            const questions = all(document, (node) => attribute(node, 'data-key')?.match(/^faq[1-6]-q$/));
+            assert.equal(questions.length, 6, `${file} visible FAQ count`);
             assert.equal(faq.mainEntity.length, questions.length);
             for (const [index, question] of questions.entries()) {
                 assert.equal(faq.mainEntity[index].name, textOf(question));
                 const answer = question.parentNode.childNodes.find((node) => attribute(node, 'data-key') === question.attrs.find((item) => item.name === 'data-key').value.replace('-q', '-a'));
                 assert.equal(faq.mainEntity[index].acceptedAnswer.text, textOf(answer));
             }
+            // 页脚分组标题不再使用 h2 污染正文目录；Block 3 统计卡片使用 h3 不跳级
+            const footerNode = find(document, (node) => attribute(node, 'id') === 'footer-container');
+            assert.equal(all(footerNode, (node) => node.tagName === 'h2').length, 0, `${file} footer has no h2`);
+            const trustSection = find(document, (node) => attribute(node, 'id') === 'trust');
+            assert.equal(all(trustSection, (node) => node.tagName === 'h4').length, 0, `${file} trust section does not skip h3`);
+            assert.equal(all(trustSection, (node) => node.tagName === 'h3').length, 3, `${file} trust section has 3 h3 stats`);
             const body = find(document, (node) => node.tagName === 'body');
             let visible = textOf(body);
             for (const script of scripts) visible = visible.replace(textOf(script), '');
@@ -323,7 +342,13 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
         assert.equal(software.offers.length, 3, locale);
         assert.equal(software.operatingSystem, 'Windows, macOS');
         assert.equal(software.description, catalogs[locale].meta.home.description);
-        assert.equal(software.featureList[0], textFromMarkup(catalogs[locale].home['feature1-title']));
+        assert.equal(software.featureList[0], textFromMarkup(catalogs[locale].home['prism-feat1-t']));
+        const faq = JSON.parse(textOf(find(document, (node) => node.tagName === 'script' && attribute(node, 'type') === 'application/ld+json' && textOf(node).includes('FAQPage'))));
+        assert.equal(faq.mainEntity.length, 6, `${locale} FAQPage 6 entries`);
+        const video = JSON.parse(textOf(find(document, (node) => node.tagName === 'script' && attribute(node, 'type') === 'application/ld+json' && textOf(node).includes('VideoObject'))));
+        assert.equal(video.name, catalogs[locale].home['launch-film-region'], `${locale} VideoObject name`);
+        assert.equal(video.duration, 'PT1M21S', `${locale} VideoObject duration`);
+        assert.equal(video.inLanguage, 'en', `${locale} VideoObject audio language`);
     }
 });
 

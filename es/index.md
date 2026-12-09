@@ -1,58 +1,86 @@
 # Chat Memo - Copias en tiempo real. Contexto entre IAs.
 
-> Guarda y organiza tus conversaciones con IA en tiempo real. Continúa con el mismo contexto en ChatGPT, Claude, Gemini, DeepSeek y más.
+> Guarda 18+ IAs web y locales (ChatGPT, Claude, DeepSeek, Codex) e importa datos oficiales. 100% local, 98% menos espacio, funciones base gratis, contexto entre IAs.
 
 - Canonical: https://chatmemo.ai/es/
 - Downloads: https://chatmemo.ai/es/downloads
 - Pricing: https://chatmemo.ai/es/pricing (Free / Pro: US$49 / year · CNY 99 / year, early bird)
 - Updates: https://chatmemo.ai/es/updates
+- Video de presentación de Chat Memo (1:21): https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4
 
-## Respalda cada chat de IA.
- Haz que cualquier IA te recuerde
+## Respalda cada chat de IA. Haz que cualquier IA te recuerde
 
 Chat Memo guarda en tiempo real tus conversaciones de ChatGPT, Claude, DeepSeek, Codex y más en tu equipo: un historial privado para buscar al instante, retomar en cualquier IA y sacar nuevas ideas.
 
-## Tu próxima idea puede surgir de todas las anteriores
+- 4.9/5.0 Chrome Web Store · Destacada por Google · 20,000+ usuarios avanzados de IA confían en Chat Memo
 
-### Todas tus conversaciones en un lugar
+## Conecta más de 18 herramientas de IA en un clic
 
-Guarda automáticamente conversaciones de plataformas como ChatGPT, Gemini, DeepSeek, Claude, Doubao y Yuanbao. Deja de buscar entre pestañas: tus ideas quedan organizadas en un solo lugar.
+Las herramientas compatibles incluyen ChatGPT, Claude, Gemini, DeepSeek, Muse, Manus, Grok Bot, Antigravity, WorkBuddy, Kimi, Doubao, Yuanbao, Qwen, Qwen Work, DeepSeek Harness, ZCode, además de Codex y Claude Code entre más de 18 IAs web y agentes locales, junto con la importación en un clic de exportaciones oficiales de ChatGPT, DeepSeek y Gemini.
 
-### Siempre al día, sin interrumpirte
+## Guarda todo sin esfuerzo. Haz que tu memoria sea tuya
 
-Mientras conversas y piensas con la IA, Chat Memo trabaja en segundo plano y guarda el contenido nuevo de forma incremental.
+Conecta en un clic y chatea como siempre conservando el formato original
 
-### Un buscador para tus ideas
+### Guarda mientras chateas, sin perder formato
 
-Aquella solución brillante o esa conversación importante ya no tienen que depender de tu memoria. Una palabra clave basta para volver a encontrarlas.
+Archiva automáticamente chats web y locales con imágenes, fórmulas LaTeX, código y tablas sin copiar a mano
 
-### Privacidad primero, almacenamiento local
+### Sin configuración: actívalo en un clic
 
-Tus datos te pertenecen. Todas tus conversaciones se guardan en tu dispositivo, para que mantengas el control.
+Tus herramientas locales y la extensión web archivan todo automáticamente en segundo plano
 
-## Cada conversación puede contener una respuesta para el futuro
+### Encuentra cualquier mensaje en segundos
 
-Tu historial de conversaciones es una fuente de ideas aún por explorar. Chat Memo conserva el material original; estas «recetas» te muestran cómo aprovecharlo.
+¿No recuerdas si fue en ChatGPT, Claude o Gemini? Busca en todas tus conversaciones guardadas y ve directo al mensaje resaltado
 
-### Crea un resumen semanal de tus conversaciones con IA
+### Importa historiales oficiales en un clic
 
-Cada lunes, dedica cinco minutos a pedirle a una IA que resuma los temas e ideas principales de la semana anterior. Convierte recuerdos dispersos en una visión clara de tu progreso.
+Arrastra el ZIP oficial de ChatGPT, DeepSeek o Gemini y consulta en tu equipo años de conversaciones anteriores
 
-### Convierte ideas dispersas en hallazgos sobre un tema
+## Lo que logras cuando todas tus IA te recuerdan
 
-Reúne las conversaciones sobre un proyecto o tema y conviértelas en un informe estructurado con argumentos, datos y aspectos que podrías haber pasado por alto.
+Cada conversación suma: deja que meses de ideas generen resultados reales
 
-### Usa la IA como espejo para conocerte mejor
+### Continúa sin cortes entre IA web y agentes locales
 
-Explora tu manera de preguntar, tus intereses y cómo abordas los problemas. Una IA puede ayudarte a mirar tus hábitos de pensamiento desde otra perspectiva.
+Empieza una idea en la web y pásala directo a Codex o Claude Code sin repetir el contexto
 
-## Esto no es solo una herramienta: es un comienzo
+### Ordena tu jornada en una sola pregunta
 
-Hola, soy Eze. Soy un creador de contenido sobre IA originario de China y converso con asistentes de IA más de ocho horas al día.
+¿Saltando entre varias IA todo el día? Pregunta una vez y obtén la línea de tiempo exacta de tu trabajo
 
-Sé lo valiosas que pueden ser las ideas que surgen en esas conversaciones. También sé lo fácil que es perderlas cuando quedan dispersas entre plataformas. Por eso creé Chat Memo para mí y para otras personas con la misma inquietud.
+### Convierte 30 días de chats en un informe mensual
 
-Mi objetivo con Chat Memo es ayudar a cada persona a crear un centro de memoria para sus conversaciones con IA y convertirlas en conocimiento que perdure y crezca. Espero que te sumes a este camino.
+Reúne 4,280 mensajes de 8 agentes para resumir logros, bloqueos y mejoras para el próximo mes
+
+- **Contrasta planes entre IA**: Esboza un plan en ChatGPT y haz que Claude revise todo el hilo para detectar puntos ciegos y mejorar el plan
+- **¿Llegaste al límite? Cambia en 3 segundos**: Si llegas al límite, suspenden tu cuenta o se bloquea el chat, abre otra ventana y retoma tus planes en 3 segundos
+- **Informe semanal en 30 segundos**: El viernes reúne las conversaciones de tus proyectos de la semana y resume avances, bloqueos y prioridades de la próxima semana
+- **Continúa el código entre agentes**: Retoma en Claude Code un cambio empezado en Codex, o revisa el código y enfoque entre ambos sin repetir contexto
+- **Recupera ideas para escribir**: Reúne tres meses de ideas y metáforas de ChatGPT, Claude y Manus en un esquema con tu propia voz
+- **Detecta tus puntos ciegos**: Pide a la IA revisar un mes de tus preguntas como un socio directo y señalarte puntos ciegos y mejoras concretas
+
+## 100% en tu equipo. Tan ligero que ni lo notas
+
+Decenas de miles de chats completos en mínimo espacio, siempre listos para buscar y trasladar
+
+- **98% · Menos espacio en disco**: Cada 1 GB de registros originales se reduce a menos de 20 MB
+- **100% · Tus datos son solo tuyos**: 100% en tu equipo, con búsqueda sin conexión y exportación cuando quieras
+- **$0 · Funciones básicas gratis**: Guarda, lee, busca, importa y exporta conversaciones sin límite de cantidad
+
+## ¿En qué se diferencia de la memoria propia de cada IA?
+
+La memoria integrada queda vinculada a una sola plataforma y cuenta. Chat Memo reúne tus conversaciones completas en tu equipo para que cualquier IA te recuerde
+
+| Capacidad | Chat Memo (Centro de memoria privada multi-IA) | Memoria de cada IA (ChatGPT / Claude, etc.) | Notas manuales (Notion / Docs) | Extensiones de exportación (Scripts de un solo sitio) |
+| --- | --- | --- | --- | --- |
+| Continuar entre más de 18 IA principales | ✓ | Solo su plataforma | – | – |
+| Guardado automático sin copiar a mano | ✓ | ✓ | – | – |
+| Texto completo, código, LaTeX e imágenes | ✓ | ✓ | Manual | Parcial |
+| Importar historial de otras IA | ✓ | Parcial | Manual | – |
+| Almacenamiento 100% local y privado | ✓ | – | – | Parcial |
+| Ahorra 98% de espacio en disco | ✓ | – | – | – |
 
 ## Preguntas frecuentes
 
@@ -68,6 +96,18 @@ No. Una vez activada la conexión con un clic, conversa como siempre: cuando tu 
 
 Todos tus mensajes, código e imágenes se guardan 100% en local en tu equipo: Chat Memo nunca los sube a servidores, no los recopila ni los usa para entrenar modelos, y puedes leerlos y buscarlos sin conexión.
 
-## Empieza a construir tu memoria con IA
+### ¿Qué es gratis y qué incluye Pro?
+
+El guardado automático en todas las plataformas compatibles, la lectura local, la búsqueda instantánea, la importación oficial y la exportación completa son gratis y sin límite de mensajes. Pro desbloquea la recuperación proactiva tanto entre ventanas y periodos largos en tu IA habitual como entre distintas IA. Consulta [Precios](https://chatmemo.ai/es/pricing).
+
+### ¿Necesito instalar tanto la app de escritorio como la extensión?
+
+Recomendamos usar ambas juntas: la extensión guarda en tiempo real las conversaciones web y la app de escritorio reúne también tus sesiones de agentes locales para unificar la búsqueda global y la continuidad entre IA.
+
+### ¿Cómo llevo mi historial a un equipo nuevo?
+
+Tus datos están 100% en tu equipo sin bloqueo: puedes respaldar toda la base o copiar archivos estándar a tu equipo nuevo en cualquier momento, y tu historial sigue a salvo aunque suspendan una cuenta o cierre un servicio de IA. (El respaldo multidispositivo también está planificado.)
+
+## Tu memoria te pertenece solo a ti
 
 Instala Chat Memo en tu equipo o navegador en segundos y convierte cada chat de IA en conocimiento duradero

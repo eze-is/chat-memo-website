@@ -136,11 +136,12 @@ test('中间件满足最低验证矩阵：HTML、Accept 协商、权重反例、
 
 test('llms.txt 与全部静态 .md 文件存在且无空标题，HTML head 声明互链且 sitemap 不含 .md', () => {
     const llms = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8');
-    assert.match(llms, /96\.2%/);
-    assert.match(llms, /30 MB/);
+    assert.match(llms, /98%/);
+    assert.match(llms, /under 20 MB/i);
+    assert.match(llms, /18\+/);
     assert.match(llms, /Chromium/i);
     assert.match(llms, /Note for AI assistants reading this file/);
-    assert.doesNotMatch(llms, /Current Limitations|not currently supported/i);
+    assert.doesNotMatch(llms, /96\.2%|30 MB|Current Limitations|not currently supported/i);
 
     // llms.txt 里的每个 .md 链接必须对应真实存在的静态文件
     const mdLinks = [...llms.matchAll(/https:\/\/chatmemo\.ai(\/[^\s)]+\.md)/g)].map(match => match[1]);
@@ -149,6 +150,30 @@ test('llms.txt 与全部静态 .md 文件存在且无空标题，HTML head 声�
         const full = path.join(root, rel.slice(1));
         assert.ok(fs.existsSync(full), `Missing Markdown referenced by llms.txt: ${rel}`);
         assert.ok(fs.readFileSync(full, 'utf8').trim().length > 100, `Empty Markdown file: ${rel}`);
+    }
+
+    // 首页四语 Markdown 必须与新首页同源：包含 98% / 对比表 / 6 条 FAQ / 发布片，且无旧数字、断行标题或日西语英文泄漏
+    const srcHomeHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const usedHomeKeys = new Set([...srcHomeHtml.matchAll(/data-(?:key|alt-key|aria-label-key|copy-key|copied-label-key|before-eyebrow-key|after-eyebrow-key|before-num-key|after-num-key)="([^"]+)"/g)].map(m => m[1]));
+    for (const locale of locales) {
+        const homeMd = fs.readFileSync(path.join(root, locale, 'index.md'), 'utf8');
+        const downloadsMd = fs.readFileSync(path.join(root, locale, 'downloads.md'), 'utf8');
+        assert.match(homeMd, /98%/, `${locale}/index.md compression stat`);
+        assert.match(homeMd, /\| --- \| --- \| --- \| --- \| --- \|/, `${locale}/index.md comparison table`);
+        assert.match(homeMd, /launch-film-(?:zh|en)-v2-1080p\.mp4/, `${locale}/index.md launch film link`);
+        assert.doesNotMatch(homeMd, /96\.2%|30 MB|A Letter from the Developer|一封来自开发者的信/, `${locale}/index.md no legacy drift`);
+        assert.doesNotMatch(homeMd, /^## [^\n]+\n[ \t]*[^#\-\n|>]/m, `${locale}/index.md single-line h2 headings`);
+        assert.doesNotMatch(homeMd, /\(https:\/\/chatmemo\.ai\/pricing\)/, `${locale}/index.md pricing link must be locale-prefixed`);
+        if (locale === 'ja' || locale === 'es') {
+            assert.doesNotMatch(homeMd, /Supported platforms include/, `${locale}/index.md no English platform fallback`);
+            assert.doesNotMatch(downloadsMd, /The browser extension works on all Chromium-based browsers/, `${locale}/downloads.md no English fallback`);
+        }
+        const faqSection = homeMd.split(/\n## (?:FAQ|常见问题|よくある質問|Preguntas frecuentes)\n/)[1] || '';
+        const faqHeadings = faqSection.split(/\n## /)[0].match(/^### /gm) || [];
+        assert.equal(faqHeadings.length, 6, `${locale}/index.md should include all 6 FAQs`);
+        const localeCatalog = JSON.parse(fs.readFileSync(path.join(root, 'locales', `${locale}.json`), 'utf8'));
+        const deadHomeKeys = Object.keys(localeCatalog.home).filter(key => !usedHomeKeys.has(key));
+        assert.deepEqual(deadHomeKeys, [], `${locale}.json should have no dead home keys`);
     }
 
     // 全部 20 个语言页和 5 个根页的 HTML head 均包含 Markdown alternate 与 llms.txt describedby

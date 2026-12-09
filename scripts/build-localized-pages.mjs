@@ -28,32 +28,32 @@ const organizationSameAs = [
     'https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici',
     'https://discord.gg/hWU7DpvyUw'
 ];
-// 这些面向真实搜索词的短语只写入中英首页 JSON-LD，不进入可见正文，也不写入 meta description。
+// 这些面向真实搜索词的短语只写入中英首页 JSON-LD，严格遵循新首页可见事实，不进入可见正文，也不写入 meta description。
 const homeSoftwareCopy = {
     en: {
         featureList: [
-            'Auto-save and export AI chat history with full formatting, code, equations, and images',
-            'Back up web and local AI conversations across ChatGPT, Claude, Gemini, DeepSeek, Claude Code, and Codex',
-            'Sync memory across AIs to continue conversations in any web or local AI',
-            'Local-first private storage that saves 96.2% disk space (each 1 GB of raw conversations takes only 30 MB once saved)'
+            'Auto-save web and local AI chats with full formatting, code blocks, LaTeX equations, tables, and original images',
+            'One-click setup across 18+ leading web and local AI tools including ChatGPT, Claude, Gemini, DeepSeek, Codex, and Claude Code',
+            'Instant cross-AI search, one-click import of official ChatGPT, DeepSeek, and Gemini export ZIPs, and seamless continuation in any AI',
+            '100% local private storage with 98% less disk space (under 20 MB per 1 GB of raw chats) and unlimited free core features'
         ],
         keywords: [
             'AI chat backup',
-            'Export ChatGPT and Claude chat history',
+            'Export and import ChatGPT, DeepSeek, and Gemini chat history',
             'Share memory between ChatGPT, Claude, and Codex',
             'Continue AI conversation in another AI'
         ]
     },
     'zh-CN': {
         featureList: [
-            '全格式实时备份与导出 AI 聊天记录（保留图片、公式、表格与代码）',
-            '同时保存网页 AI（ChatGPT、Claude、Gemini、DeepSeek 等）与本机 AI（Claude Code、Codex 等）对话',
-            '跨 AI 记忆同步，换个 AI 或新窗口也能直接接着聊',
-            '100% 本地隐私存储，节省 96.2% 硬盘空间（每 1 GB 原始对话入库仅需 30 MB）'
+            '边聊边存，全格式无损保存网页与本机 AI 对话（保留图片、LaTeX 公式、代码与表格）',
+            '一键接入 18+ 主流网页 AI（ChatGPT、Claude、Gemini、DeepSeek、豆包、Kimi 等）与本机 Agent（Codex、Claude Code、WorkBuddy、Manus 等）',
+            '跨 AI 全局秒级检索原文，支持一键导入 ChatGPT、DeepSeek、Gemini 官方历史导出包，换任意 AI 无缝续聊',
+            '100% 纯本机隐私存储，省 98% 硬盘空间（每 1 GB 原始对话不到 20 MB），基础保存、搜索与导入导出免费不限条数'
         ],
         keywords: [
             'AI 聊天记录备份与导出',
-            'ChatGPT DeepSeek Claude 对话保存',
+            'ChatGPT DeepSeek Gemini 聊天记录导入保存',
             '跨 AI 记忆同步',
             '换个 AI 接着聊'
         ]
@@ -77,24 +77,34 @@ const components = Object.fromEntries(['navbar', 'footer', 'download-dialog'].ma
     name,
     fs.readFileSync(path.join(root, 'components', `${name}.html`), 'utf8')
 ]));
-// 首页产品发布片按语种分源：zh-CN 用中文版，其余语种（en/ja/es）统一用英文版。
-// 后续支持独立国内 CDN（如阿里云 OSS/腾讯云 COS 自定义域）或 R2（media.chatmemo.ai）时，
-// 直接替换此处 src（并可填 fallback 兜底），英文版就绪后只改 en 即可四语自动切换。
-// 二楼产品发布片：全量托管于独立 R2 资产域（不进主站静态包），中英分源，按屏自动分流。
+// 二楼产品发布片单一事实源：全量托管于独立 R2 资产域，中英分源，同步驱动 HTML 播放器、VideoObject JSON-LD 与 Markdown。
+// 时长与 uploadDate 均由真实 R2 MP4 文件头与响应头实测核验（81.1s / 81.05s → PT1M21S）。
 const launchFilmSources = {
     'zh-CN': {
         preview: 'https://assets.chatmemo.ai/website/videos/launch-film-zh-v2-preview.mp4',
         src1080: 'https://assets.chatmemo.ai/website/videos/launch-film-zh-v2-1080p.mp4',
         src4k: 'https://assets.chatmemo.ai/website/videos/launch-film-zh-v2-4k.mp4',
-        fallback: ''
+        fallback: '',
+        thumbnailPath: '/resource/home-prism/launch-film-cover.webp',
+        duration: 'PT1M21S',
+        uploadDate: '2026-12-07T12:16:08Z',
+        inLanguage: 'zh-CN'
     },
     en: {
         preview: 'https://assets.chatmemo.ai/website/videos/launch-film-en-v2-preview.mp4',
         src1080: 'https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4',
         src4k: 'https://assets.chatmemo.ai/website/videos/launch-film-en-v2-4k.mp4',
-        fallback: ''
+        fallback: '',
+        thumbnailPath: '/resource/home-prism/launch-film-cover.webp',
+        duration: 'PT1M21S',
+        uploadDate: '2026-12-07T12:16:20Z',
+        inLanguage: 'en'
     }
 };
+
+function launchFilmFor(locale) {
+    return locale === 'zh-CN' ? launchFilmSources['zh-CN'] : launchFilmSources.en;
+}
 const routeContext = { window: {} };
 vm.runInNewContext(i18nSource, routeContext);
 const { pathFor, routeInfo } = routeContext.window.SiteI18n;
@@ -232,6 +242,9 @@ function updateHead(document, page, locale, dictionary) {
     if (page === 'home' && !jsonLdScripts(head).some((node) => readJsonLd(node)['@type'] === 'Organization')) {
         appendMarkup(head, '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization"}</script>');
     }
+    if (page === 'home' && !jsonLdScripts(head).some((node) => readJsonLd(node)['@type'] === 'VideoObject')) {
+        appendMarkup(head, '<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject"}</script>');
+    }
     if ((page === 'pricing' || page === 'downloads') && !jsonLdScripts(head).some((node) => readJsonLd(node)['@type'] === 'SoftwareApplication')) {
         appendMarkup(head, '<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication"}</script>');
     }
@@ -293,12 +306,81 @@ function extractWelcomeFaqs(document) {
     return items;
 }
 
+function hasClass(node, className) {
+    return (attr(node, 'class') || '').split(/\s+/).includes(className);
+}
+
+// 从已渲染的首页 DOM 直接提取 FAQ、平台与对比表，确保 HTML、JSON-LD 与 Markdown 永远同源不漂移。
+function extractHomeFaqs(document) {
+    const items = [];
+    visit(document, (node) => {
+        if (node.tagName !== 'details' || !hasClass(node, 'cm-faq-card')) return;
+        const summary = (node.childNodes || []).find((child) => child.tagName === 'summary');
+        const answerNode = (node.childNodes || []).find((child) => child.tagName === 'div' && hasClass(child, 'cm-faq-a'));
+        const question = summary ? textOf(summary) : '';
+        const answer = answerNode ? textOf(answerNode) : '';
+        const answerMarkup = answerNode ? serialize({ nodeName: '#document-fragment', childNodes: answerNode.childNodes || [] }) : '';
+        if (question && answer) items.push({ question, answer, answerMarkup });
+    });
+    return items;
+}
+
+function extractHomePlatforms(document) {
+    let firstGroup = null;
+    visit(document, (node) => {
+        if (!firstGroup && node.tagName === 'ul' && hasClass(node, 'cm-marquee-group') && attr(node, 'aria-hidden') !== 'true') {
+            firstGroup = node;
+        }
+    });
+    if (!firstGroup) return [];
+    const names = [];
+    visit(firstGroup, (node) => {
+        if (node.tagName === 'img') {
+            const alt = (attr(node, 'alt') || '').trim();
+            if (alt && !names.includes(alt)) names.push(alt);
+        }
+    });
+    return names;
+}
+
+function extractHomeComparison(document) {
+    let table = null;
+    visit(document, (node) => {
+        if (!table && node.tagName === 'table' && hasClass(node, 'cm-cmp')) table = node;
+    });
+    if (!table) return { headers: [], rows: [] };
+    const headers = [];
+    const rows = [];
+    visit(table, (node) => {
+        if (node.tagName === 'thead') {
+            visit(node, (cell) => {
+                if (cell.tagName !== 'th') return;
+                const span = (cell.childNodes || []).find((c) => c.tagName === 'span');
+                const small = (cell.childNodes || []).find((c) => c.tagName === 'small');
+                if (span && small) headers.push(`${textOf(span)} (${textOf(small)})`);
+                else headers.push(textOf(cell));
+            });
+        } else if (node.tagName === 'tbody') {
+            visit(node, (tr) => {
+                if (tr.tagName !== 'tr') return;
+                const cells = (tr.childNodes || []).filter((c) => c.tagName === 'td').map((td) => textOf(td));
+                if (cells.length) rows.push(cells);
+            });
+        }
+    });
+    return { headers, rows };
+}
+
 function localizedJsonLd(data, page, locale, dictionary, metadata, canonical, document) {
     if (data['@type'] === 'SoftwareApplication') {
         data.name = 'Chat Memo';
         data.description = metadata.description;
         data.url = canonical;
         data.downloadUrl = `${origin}${pathFor(locale, 'downloads')}`;
+        data.softwareVersion = latestDesktopVersion;
+        data.screenshot = locale === 'zh-CN'
+            ? `${origin}/resource/hero-desktop/poster.webp`
+            : `${origin}/resource/home-prism/hero-desktop-poster-en.webp`;
         data.applicationCategory = 'ProductivityApplication';
         data.operatingSystem = operatingSystem;
         data.browserRequirements = browserRequirements;
@@ -312,7 +394,7 @@ function localizedJsonLd(data, page, locale, dictionary, metadata, canonical, do
             data.featureList = copy.featureList;
             data.keywords = copy.keywords;
         } else if (page === 'home') {
-            data.featureList = [1, 2, 3, 4].map((number) => textFromMarkup(dictionary[`feature${number}-title`]));
+            data.featureList = [1, 2, 3, 4].map((number) => textFromMarkup(dictionary[`prism-feat${number}-t`]));
             delete data.keywords;
         } else {
             delete data.featureList;
@@ -335,20 +417,24 @@ function localizedJsonLd(data, page, locale, dictionary, metadata, canonical, do
             '@type': 'ImageObject',
             url: `${origin}/resource/icons/logo.png`
         };
+    } else if (data['@type'] === 'VideoObject') {
+        const spec = launchFilmFor(locale);
+        data.name = textFromMarkup(dictionary['launch-film-region']);
+        data.description = metadata.description;
+        data.thumbnailUrl = `${origin}${spec.thumbnailPath}`;
+        data.uploadDate = spec.uploadDate;
+        data.duration = spec.duration;
+        data.contentUrl = spec.src1080;
+        data.embedUrl = canonical;
+        data.inLanguage = spec.inLanguage;
+        data.publisher = { '@id': `${origin}/#organization` };
     } else if (data['@type'] === 'FAQPage') {
-        if (page === 'welcome') {
-            data.mainEntity = extractWelcomeFaqs(document).map(({ question, answer }) => ({
-                '@type': 'Question',
-                name: question,
-                acceptedAnswer: { '@type': 'Answer', text: answer }
-            }));
-        } else {
-            data.mainEntity = [1, 2, 3].map((number) => ({
-                '@type': 'Question',
-                name: textFromMarkup(dictionary[`faq${number}-q`]),
-                acceptedAnswer: { '@type': 'Answer', text: textFromMarkup(dictionary[`faq${number}-a`]) }
-            }));
-        }
+        const faqs = page === 'welcome' ? extractWelcomeFaqs(document) : extractHomeFaqs(document);
+        data.mainEntity = faqs.map(({ question, answer }) => ({
+            '@type': 'Question',
+            name: question,
+            acceptedAnswer: { '@type': 'Answer', text: answer }
+        }));
     }
     return data;
 }
@@ -481,7 +567,7 @@ function render(page, locale, neutral = false) {
     if (page === 'home') {
         const filmVideo = byId(document, 'cm-film-video');
         if (filmVideo) {
-            const spec = locale === 'zh-CN' ? launchFilmSources['zh-CN'] : launchFilmSources.en;
+            const spec = launchFilmFor(locale);
             const versionUrl = (raw) => raw && raw.startsWith('/')
                 ? `${raw}?v=${createHash('sha256').update(fs.readFileSync(path.join(root, raw))).digest('hex').slice(0, 12)}`
                 : raw;
@@ -498,7 +584,11 @@ function render(page, locale, neutral = false) {
     localizeAttributesAndText(document, page, locale, dictionary);
     {
         const assets = ['/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/site-chrome.css', '/resource/download-page/dialog.css'];
-        if (page === 'downloads') assets.push('/resource/download-page/page.css', '/resource/refraction-bg.js');
+        if (page === 'downloads') assets.push(
+            '/resource/download-page/page.css', '/resource/refraction-bg.js',
+            '/resource/download-page/dl-desk-zh.webp', '/resource/download-page/dl-desk-en.webp',
+            '/resource/download-page/dl-ext-zh.webp', '/resource/download-page/dl-ext-en.webp'
+        );
         if (page === 'pricing') assets.push('/pricing.css', '/pricing-region.js', '/resource/refraction-bg.js');
         if (page === 'home') {
             assets.push(
@@ -542,7 +632,13 @@ function render(page, locale, neutral = false) {
         canonical: `${origin}${pathFor(locale, page)}`,
         proCatalog,
         updatesData: updates,
-        welcomeFaqs: page === 'welcome' ? extractWelcomeFaqs(document) : []
+        welcomeFaqs: page === 'welcome' ? extractWelcomeFaqs(document) : [],
+        homeFacts: page === 'home' ? {
+            faqs: extractHomeFaqs(document),
+            platforms: extractHomePlatforms(document),
+            comparison: extractHomeComparison(document),
+            launchFilm: launchFilmFor(locale)
+        } : null
     });
     return { html, markdown };
 }

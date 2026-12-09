@@ -293,7 +293,7 @@ body[data-page="home"] #navbar-container .cm-lang-btn {
   color: #6b7280;
 }
 
-#footer-container .cm-foot-col h2 {
+#footer-container .cm-foot-col .cm-foot-col-title {
   margin: 0 0 16px;
   font-size: 14px;
   font-weight: 600;

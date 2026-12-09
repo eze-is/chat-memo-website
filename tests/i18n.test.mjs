@@ -220,7 +220,7 @@ test('当前语言先失败时仍等英文兜底可用，再启动依赖词包�
     assert.equal(initialized, false);
     resolveEnglish({ ok: true, json: async () => catalogs.en });
     const context = await runtime;
-    assert.equal(context.runtime.t('weekly-report-title'), catalogs.en.home['weekly-report-title']);
+    assert.equal(context.runtime.t('prism-feat1-t'), catalogs.en.home['prism-feat1-t']);
 });
 
 test('浏览器禁用本地存储时仍可按浏览器语言显示和手动切换', async () => {

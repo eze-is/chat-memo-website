@@ -1,7 +1,7 @@
 {
-  "name": "Chat Memo - Auto-save AI Conversations",
+  "name": "Chat Memo - Auto-save every AI chat, continue with any AI",
   "short_name": "Chat Memo",
-  "description": "Aggregate your scattered conversations from ChatGPT, DeepSeek, Gemini and other platforms into your unified, private, searchable personal knowledge base.",
+  "description": "Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

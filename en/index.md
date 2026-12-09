@@ -1,58 +1,86 @@
 # Chat Memo - Auto-save every AI chat, continue with any AI
 
-> Auto-save your AI chats on the web and desktop, from ChatGPT, Claude, Gemini and DeepSeek to Claude Code and Codex. Connect Chat Memo, and any AI knows what you've discussed and where to pick up.
+> Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.
 
 - Canonical: https://chatmemo.ai/en/
 - Downloads: https://chatmemo.ai/en/downloads
 - Pricing: https://chatmemo.ai/en/pricing (Free / Pro: US$49 / year · CNY 99 / year, early bird)
 - Updates: https://chatmemo.ai/en/updates
+- Chat Memo launch film (1:21): https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4
 
-## Back up every AI chat.
- Let every AI remember you
+## Back up every AI chat. Let every AI remember you
 
 Chat Memo automatically backs up your chats across ChatGPT, Claude, DeepSeek, Codex, and more into private, searchable local memory. Pick up in any AI, review past work, and uncover insights anytime.
 
-## Your next idea comes from all your past ideas
+- 4.9/5.0 Chrome Web Store · Featured by Google · 20,000+ AI power users use Chat Memo
 
-### All Conversations, One Place
+## Connect 18+ leading AI tools in one click
 
-Automatically supports mainstream AI platforms like ChatGPT, Gemini, DeepSeek, Claude, Doubao, Yuanbao, and more. Say goodbye to jumping between different tabs and bringing all your insights into one organized, accessible place.
+Supported platforms include ChatGPT, Claude, Gemini, DeepSeek, Muse, Manus, Grok Bot, Antigravity, WorkBuddy, Kimi, Doubao, Yuanbao, Qwen, Qwen Work, DeepSeek Harness, ZCode, plus Codex and Claude Code across 18+ web AIs and local agents, alongside one-click import of official ChatGPT, DeepSeek, and Gemini export ZIPs.
 
-### Always in Sync, Never in Your Way.
+## Save every chat effortlessly. Make your memory truly yours
 
-While you focus on conversing and thinking with AI, Chat Memo works silently in the background, automatically saving incrementally without missing any new content.
+Connect in one click and chat as usual. Every detail stays intact
 
-### A Search Box for Your Brain
+### Save as you chat, with every format intact
 
-That brilliant solution, that key discussion - no need to struggle to remember. One keyword can instantly bring back the wisdom sleeping in all your conversations.
+Automatically save web and local AI chats with images, LaTeX equations, code blocks, and tables preserved in their original format
 
-### Privacy First, Local Storage
+### One-click setup, zero config
 
-Your data is yours. All conversations are stored 100% locally on your device, giving you absolute control.
+Local tools and the browser extension archive chats automatically in the background
 
-## Every Conversation Holds Tomorrow's Answer
+### Find any past message across AIs in seconds
 
-Your conversation history is an untapped goldmine. Chat Memo helps you preserve the raw ore, and these "recipes" below will teach you how to turn stone into gold.
+Forgot whether you discussed it in ChatGPT, Claude, or Gemini? Search every saved chat and jump straight to the highlighted line
 
-### Generate Your AI Interaction Weekly Report
+### Import official chat exports in one click
 
-Every Monday, spend five minutes letting AI summarize last week's discussion topics and core insights. No more scattered memories, but a clear personal growth report.
+Drop official export ZIPs from ChatGPT, DeepSeek, or Gemini to make years of past chats searchable locally
 
-### Transform Scattered Ideas into Deep Insights
+## See what’s possible when every AI remembers you
 
-Around a project or specific topic, distill all related conversations into a structured report, clearly presenting core arguments, key data, and easily overlooked blind spots.
+Every conversation compounds. Put months of past thinking to work
 
-### Let AI Be the Mirror to See Yourself
+### Pick up web chats in local agents
 
-This is an interesting journey of self-discovery. By analyzing your unique questioning style, focus areas, and problem-solving approaches, AI can provide you with a fresh and fascinating perspective on self-awareness.
+Take an idea from a web AI straight into Codex or Claude Code. Use each model for what it does best without repeating context
 
-## This is not just a tool, but a beginning
+### Recap today’s AI work with one prompt
 
-Hello, I'm Eze, an AI blogger and heavy AI user from China, conversing with AI for over 8 hours daily.
+Switching between AI tools all day? Ask once to build a clean chronological timeline of what you worked on today
 
-I deeply understand how precious the sparks of inspiration in AI conversations are, and I've experienced the pain of losing them due to poor management across scattered platforms. So I created Chat Memo for myself and friends who share the same concerns.
+### Turn 30 days of AI chats into a monthly review
 
-Chat Memo's goal is to help everyone build an "AI Memory Hub," truly transforming our interactions with AI into a durable and evolving knowledge base. I look forward to you joining this journey of progress with AI.
+Summarize 4,280 messages across 8 agents over 30 days into key wins, blockers, and practical next-month collaboration tips
+
+- **Get another AI’s take on a plan**: Draft a plan in ChatGPT, then have Claude review the full thread to spot blind spots and explore better options
+- **Hit a limit? Switch accounts**: Hit a limit, lose access to an account, or get stuck in a chat? Open a new window and pick up in 3 seconds
+- **Weekly report in 30 seconds**: Before Friday wraps up, turn the week’s AI project chats into a crisp report of progress, blockers, and next week’s priorities
+- **Hand off coding between agents**: Pick up unfinished changes between Codex and Claude Code, or have one cross-review the other’s code and approach
+- **Find ideas for your next article**: Gather three months of ideas, metaphors, and examples from ChatGPT, Claude, and Manus into one clear outline
+- **Spot your thinking blind spots**: Ask AI to review a month of your cross-platform prompts like a candid partner and point out concrete ways to improve
+
+## 100% on your computer. Impossibly light
+
+Store tens of thousands of complete chats locally, always searchable and portable
+
+- **98% · Less disk space**: Store 1 GB of raw chat history in under 20 MB
+- **100% · Your data belongs to you**: Stored locally on your device, searchable offline, and exportable anytime
+- **$0 · Core features are free**: Save, read, search across chats, and import or export with no chat limit
+
+## How is this different from built-in AI memory?
+
+Built-in memory stays locked to one platform and one account. Chat Memo keeps your complete chats together locally so you can pick up in any AI or account
+
+| Capability | Chat Memo (Private cross-AI memory hub) | Built-in AI memory (ChatGPT, Claude, etc.) | Manual notes (Notion / Docs) | Web export extensions (Single-site scripts) |
+| --- | --- | --- | --- | --- |
+| Continue across 18+ major AIs | ✓ | Own platform only | – | – |
+| Auto-save as you chat, no manual copying | ✓ | ✓ | – | – |
+| Full text, code, equations, and original images | ✓ | ✓ | Manual | Partial |
+| Import history from other AIs | ✓ | Partial | Manual | – |
+| 100% local private storage | ✓ | – | – | Partial |
+| 98% less storage for chat history | ✓ | – | – | – |
 
 ## FAQ
 
@@ -68,6 +96,18 @@ No. Connect in one click and chat as usual. Whenever your question touches past 
 
 Every saved chat, code block, and image stays 100% locally on your own computer. Chat Memo never uploads them to servers, collects them, or uses them to train models, and you can read and search them offline anytime.
 
-## Start Building Your AI Memory Assets
+### What is free, and what does Pro unlock?
+
+Auto-saving across supported platforms, local reading, instant search, official export import, and full export are free with no chat limit. Pro unlocks proactive recall so your AI remembers context across windows and long time gaps, and lets you pick up seamlessly across different AI tools. See [Pricing](https://chatmemo.ai/en/pricing).
+
+### Do I need both the desktop app and the browser extension?
+
+We strongly recommend using both together. The browser extension saves web AI chats in real time, while the desktop app automatically gathers local agent sessions and unifies everything for instant search and cross-AI continuation.
+
+### How do I move my history to a new computer?
+
+Your data lives 100% locally on your computer with no lock-in. Back up the entire database or copy standard export files to a new device anytime. Your saved chats stay accessible even if an AI account is suspended or a service shuts down. (Cross-device backup is also planned.)
+
+## Your memory belongs only to you
 
 Install Chat Memo on your computer or in your browser in seconds, and turn every AI chat into lasting knowledge

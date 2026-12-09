@@ -776,7 +776,7 @@ img[src$="/manus.svg"] { transform: scale(1.36); }
 .l-stat { background: #ffffff; border: 1px solid var(--l-line); border-radius: 20px; padding: 26px; display: flex; align-items: center; gap: 18px; }
 .l-stat-num { font-size: clamp(30px, 3.1vw, 38px); font-weight: 800; letter-spacing: -.04em; color: var(--l-ink); line-height: 1; flex: none; white-space: nowrap; }
 .l-stat-num span { color: var(--l-brand); font-size: .56em; font-weight: 700; margin-left: 2px; }
-.l-stat h4 { margin: 0 0 4px; font-size: 15.5px; font-weight: 650; color: var(--l-ink); }
+.l-stat h3 { margin: 0 0 4px; font-size: 15.5px; font-weight: 650; color: var(--l-ink); }
 .l-stat p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--l-ink2); }
 
 /* Block 4：对比矩阵 */
