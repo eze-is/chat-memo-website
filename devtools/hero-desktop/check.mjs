@@ -1,8 +1,18 @@
 import { createRequire } from 'node:module'
+import { existsSync } from 'node:fs'
 import { dirname, resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const root = dirname(fileURLToPath(import.meta.url))
-const desktop = resolve(root, '../../../desktop')
+function findDesktop(start) {
+  let dir = start
+  for (let i = 0; i < 6; i++) {
+    const candidate = resolve(dir, 'desktop')
+    if (existsSync(resolve(candidate, 'package.json'))) return candidate
+    dir = dirname(dir)
+  }
+  return resolve(start, '../../../desktop')
+}
+const desktop = findDesktop(root)
 const require = createRequire(join(desktop, 'package.json'))
 const ts = require('typescript')
 const config = ts.readConfigFile(join(desktop, 'tsconfig.web.json'), ts.sys.readFile)
@@ -23,6 +33,10 @@ if (!errors.length) {
     const module = { exports: {} }
     const js = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
     const imports = id => {
+      if (!id.startsWith('.') && !id.startsWith('/') && !id.startsWith('@desktop/')) {
+        const resolved = ts.resolveModuleName(id, file, options, ts.sys).resolvedModule?.resolvedFileName
+        return resolved && /\.tsx?$/.test(resolved) ? load(resolved) : require(id)
+      }
       const target = id.startsWith('@desktop/') ? join(desktop, 'src/renderer/src', id.slice(9)) : resolve(dirname(file), id)
       return /\.(png|svg|webp)$/.test(target) ? target : load(target)
     }
@@ -34,7 +48,7 @@ if (!errors.length) {
   const { fixture } = load(join(root, 'fixture.tsx'))
   const initial = fixture(false, false, false), saved = fixture(false, true, false)
   // 官网演示范围由 HERO-PRODUCT-PREVIEW.md「当前确认」拥有；新增正式来源不自动进入已确认示例。
-  const expected = SOURCES.filter(source => !['google-ai-mode', 'grok-bot'].includes(source.id)).map(source => source.id).sort()
+  const expected = SOURCES.filter(source => !['antigravity', 'google-ai-mode', 'grok-bot'].includes(source.id)).map(source => source.id).sort()
   assert.deepEqual([...new Set(initial.recordList.map(item => item.source))].sort(), [...expected])
   for (const id of expected) assert.equal(initial.recordList.filter(item => item.source === id).length, 3, id)
   for (const data of [initial, saved]) {

@@ -7,9 +7,10 @@
 - Pricing: https://chatmemo.ai/es/pricing (Free / Pro: US$49 / year · CNY 99 / year, early bird)
 - Updates: https://chatmemo.ai/es/updates
 
-## Guarda tus chats. Continúa con otra IA.
+## Respalda cada chat de IA.
+ Haz que cualquier IA te recuerde
 
-Chat Memo guarda en tiempo real tus chats de ChatGPT, Claude, DeepSeek y más en una memoria personal y privada. Búscalos y retoma el hilo con otra IA cuando quieras.
+Chat Memo guarda en tiempo real tus conversaciones de ChatGPT, Claude, DeepSeek, Codex y más en tu equipo: un historial privado para buscar al instante, retomar en cualquier IA y sacar nuevas ideas.
 
 ## Tu próxima idea puede surgir de todas las anteriores
 
@@ -53,20 +54,20 @@ Sé lo valiosas que pueden ser las ideas que surgen en esas conversaciones. Tamb
 
 Mi objetivo con Chat Memo es ayudar a cada persona a crear un centro de memoria para sus conversaciones con IA y convertirlas en conocimiento que perdure y crezca. Espero que te sumes a este camino.
 
-## ¿Tienes preguntas?
+## Preguntas frecuentes
 
-### ¿Mis datos están seguros?
+### ¿En qué se diferencia Chat Memo de la memoria de ChatGPT o Claude?
 
-Tus conversaciones se guardan de forma local en tu computadora. No accedemos a ellas ni analizamos su contenido. Tus datos son tuyos.
+La memoria integrada solo guarda unos pocos resúmenes de preferencias atados a una sola plataforma y cuenta. Chat Memo se conecta con más de 18 herramientas de IA y conserva 100% en tu equipo tus conversaciones completas, código, fórmulas e imágenes, para buscar sin conexión en segundos y continuar en otro modelo o cuenta.
 
-### ¿Chat Memo es gratis?
+### ¿Debo recordarle a la IA que use Chat Memo al cambiar de plataforma?
 
-Guardar, leer y buscar por palabras clave es gratis. Pro permite continuar conversaciones entre distintas IA. Consulta los planes, precios y condiciones de pago en la [página de precios](https://chatmemo.ai/pricing).
+No. Una vez activada la conexión con un clic, conversa como siempre: cuando tu pregunta necesita contexto previo, la IA lo consulta por su cuenta. Si no se activa automáticamente, basta añadir «recuerda con Chat Memo».
 
-### ¿Qué otras plataformas se admitirán en el futuro?
+### ¿Dónde se guardan mis conversaciones? ¿Está protegida mi privacidad?
 
-Claude ya es compatible. Puedes consultar todas las plataformas disponibles en la configuración de plataformas de la extensión. Si quieres que añadamos otro servicio de IA, cuéntanoslo en [Comentarios](https://chatmemo.ai/feedback); tus sugerencias nos ayudan a establecer prioridades.
+Todos tus mensajes, código e imágenes se guardan 100% en local en tu equipo: Chat Memo nunca los sube a servidores, no los recopila ni los usa para entrenar modelos, y puedes leerlos y buscarlos sin conexión.
 
 ## Empieza a construir tu memoria con IA
 
-Agregar Chat Memo a tu ordenador o navegador es gratis y toma solo unos segundos. Empieza a guardar tus conversaciones con IA y conviértelas en conocimiento duradero.
+Instala Chat Memo en tu equipo o navegador en segundos y convierte cada chat de IA en conocimiento duradero

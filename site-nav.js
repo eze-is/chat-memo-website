@@ -54,6 +54,17 @@
             setMobileOpen(false);
             setLocaleOpen(open);
         });
+        localeMenu.addEventListener('pointerenter', (event) => {
+            if (event.pointerType !== 'touch') {
+                setMobileOpen(false);
+                setLocaleOpen(true);
+            }
+        });
+        localeMenu.addEventListener('pointerleave', (event) => {
+            if (event.pointerType !== 'touch' && !localeMenu.contains(document.activeElement)) {
+                setLocaleOpen(false);
+            }
+        });
         mobilePanel?.addEventListener('click', (event) => {
             if (event.target.closest('a')) setMobileOpen(false);
         });
@@ -88,6 +99,29 @@
         header.addEventListener('focusout', (event) => {
             if (!header.contains(event.relatedTarget)) setMobileOpen(false);
         });
+
+        // 全站顶栏共享同一套羽化收束滚动逻辑（首页与内页视觉完全一致）
+        if (header.style && typeof window.addEventListener === 'function' && typeof requestAnimationFrame === 'function') {
+            const navPrism = header.querySelector('#l-nav-prism');
+            let navRaf = null;
+            const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+            const smooth = (t) => t * t * (3 - 2 * t);
+            const syncNav = () => {
+                navRaf = null;
+                const y = window.scrollY || 0;
+                const op = smooth(clamp01((y - 30) / 140));
+                header.style.setProperty('--nav-opacity', op.toFixed(3));
+                header.classList.toggle('is-scrolled', op > 0.02);
+                if (navPrism) {
+                    const sleep = op > 0.01 ? '0' : '1';
+                    if (navPrism.dataset.prismSleep !== sleep) navPrism.dataset.prismSleep = sleep;
+                    // 超过 960px 后顶栏已完全收束为稳态，无需每帧重算折光像素
+                    if (sleep === '0' && y < 960 && typeof navPrism.__prismPaint === 'function') navPrism.__prismPaint();
+                }
+            };
+            window.addEventListener('scroll', () => { if (!navRaf) navRaf = requestAnimationFrame(syncNav); }, { passive: true });
+            syncNav();
+        }
     }
 
     window.SiteNav = { init };

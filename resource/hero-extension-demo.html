@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
+  <title>Chat Memo 浏览器插件实时同步交互演示</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: "PingFang SC", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #ffffff; color: #1a1a1a;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .browser-shell {
+      display: flex; flex-direction: column; width: 100%; height: 100%;
+      background: #ffffff;
+    }
+
+    /* 仅截图模式（生成与展开态 1:1 一致的静态折叠侧栏卡片） */
+    body.is-shot-sidebar .chrome-bar,
+    body.is-shot-sidebar .web-pane { display: none !important; }
+    body.is-shot-sidebar .cm-sidepanel {
+      width: 100% !important; border-left: 0 !important; box-shadow: none !important;
+    }
+
+    /* 1) 真实 macOS Chrome 顶部单标签地址栏 */
+    .chrome-bar {
+      flex: none; height: 42px; padding: 0 14px;
+      background: #f2f4f8;
+      border-bottom: 1px solid #e5e8f0;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .mac-dots { display: flex; align-items: center; gap: 6px; margin-right: 4px; flex: none; }
+    .mac-dots i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+    .mac-dots .r { background: #ff5f57; }
+    .mac-dots .y { background: #febc2e; }
+    .mac-dots .g { background: #28c840; }
+
+    .chrome-tab {
+      height: 28px; padding: 0 12px; border-radius: 8px;
+      background: #ffffff; color: #1a1a1a; font-size: 12.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 7px; flex: none;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 .5px rgba(15, 23, 42, 0.06);
+    }
+    .chrome-tab img { width: 15px; height: 15px; object-fit: contain; display: block; }
+
+    .omnibox {
+      flex: 1; min-width: 120px; height: 26px; padding: 0 12px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.90);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12px; color: #64748b; overflow: hidden; white-space: nowrap;
+    }
+    .omnibox svg { flex: none; opacity: .65; }
+
+    .chrome-tools { display: flex; align-items: center; gap: 8px; flex: none; }
+    .ext-pin {
+      position: relative; width: 26px; height: 26px; border-radius: 7px;
+      background: #ffffff; border: 1px solid rgba(100, 128, 234, 0.24);
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 1px 3px rgba(76, 100, 203, 0.12);
+    }
+    .ext-pin img { width: 16px; height: 16px; display: block; }
+    .ext-pin-dot {
+      position: absolute; right: -2px; top: -2px; width: 7px; height: 7px;
+      border-radius: 50%; background: #10b981; border: 1.5px solid #fff;
+      opacity: 0; transform: scale(.6); transition: opacity 160ms ease, transform 160ms ease;
+    }
+    .ext-pin.is-syncing .ext-pin-dot { opacity: 1; transform: scale(1); animation: pulseDot 0.9s ease-in-out infinite; }
+    @keyframes pulseDot { 0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); } 60% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); } }
+
+    .sidepanel-ico {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: rgba(100, 128, 234, 0.12); color: #4c64cb;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* 2) 主体分栏：左侧 Claude 网页对话 + 右侧 1:1 真实 v2.2.0 Chat Memo 插件侧边栏 */
+    .workspace {
+      flex: 1; min-height: 0;
+      display: flex; position: relative;
+    }
+
+    /* 左侧 Claude 网页对话区 */
+    .web-pane {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column;
+      background: #faf9f5;
+      position: relative;
+    }
+    .web-head {
+      flex: none; height: 42px; padding: 0 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+      font-size: 13px; color: #52525b;
+    }
+    .web-head-l {
+      display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #18181b;
+    }
+    .web-head-l img { width: 17px; height: 17px; object-fit: contain; }
+    .web-head-title { transition: opacity 220ms ease; }
+    .web-pane.is-home .web-head { border-bottom-color: transparent; }
+    .web-pane.is-home .web-head-title { opacity: 0; }
+
+    /* Claude 真实居中欢迎首页（避免刚点开左侧一片空白） */
+    .claude-home {
+      position: absolute; inset: 42px 0 0 0; z-index: 4;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 36px 46px;
+      background: #faf9f5;
+      opacity: 0; pointer-events: none;
+      transform: translateY(-10px) scale(0.985);
+      transition: opacity 280ms cubic-bezier(.22, 1, .36, 1), transform 300ms cubic-bezier(.22, 1, .36, 1);
+    }
+    .web-pane.is-home .claude-home {
+      opacity: 1; pointer-events: auto; transform: translateY(0) scale(1);
+    }
+    .claude-greet {
+      display: flex; align-items: center; gap: 11px;
+      margin: 0 0 22px;
+      font-family: Georgia, "Songti SC", "STSong", "PingFang SC", serif;
+      font-size: 26px; font-weight: 500; letter-spacing: -.01em; color: #2b2926;
+    }
+    .claude-greet img { width: 28px; height: 28px; object-fit: contain; display: block; }
+    .claude-home-box {
+      width: 100%; max-width: 492px;
+      padding: 13px 14px 11px; border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 10px 28px -14px rgba(24, 24, 27, 0.12), 0 2px 6px rgba(24, 24, 27, 0.04);
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .claude-attach-chip {
+      display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+      padding: 4px 10px 4px 4px; border-radius: 10px;
+      background: #f5f3ec; border: 1px solid rgba(15, 23, 42, 0.07);
+      font-size: 11.5px; color: #52504a;
+      opacity: 0; transform: translateY(4px);
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .claude-attach-chip.is-in { opacity: 1; transform: translateY(0); }
+    .claude-attach-chip img { width: 34px; height: 22px; object-fit: cover; border-radius: 6px; display: block; }
+    .claude-home-input {
+      min-height: 22px; font-size: 13.5px; line-height: 1.5; color: #1f1e1a;
+    }
+    .claude-home-input.is-placeholder { color: #a1a1aa; }
+    .claude-home-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 2px;
+    }
+    .claude-home-tools { display: inline-flex; align-items: center; gap: 6px; color: #8c887f; }
+    .claude-home-tools span {
+      width: 26px; height: 26px; border-radius: 8px;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .web-chat {
+      flex: 1; min-height: 0; padding: 16px 26px 10px;
+      display: flex; flex-direction: column; gap: 14px;
+      overflow: hidden;
+    }
+    .msg-user {
+      align-self: flex-end; max-width: 80%;
+      padding: 11px 13px; border-radius: 16px;
+      background: #efeae0; color: #1f1e1a;
+      font-size: 13px; line-height: 1.55;
+      opacity: 0; transform: translateY(10px);
+      transition: opacity 280ms cubic-bezier(.22, 1, .36, 1), transform 280ms cubic-bezier(.22, 1, .36, 1);
+    }
+    .msg-user.is-in { opacity: 1; transform: translateY(0); }
+    .msg-user img.lake {
+      width: 100%; max-width: 288px; aspect-ratio: 605 / 329; object-fit: cover;
+      border-radius: 10px; display: block; margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+    }
+    .msg-user p { margin: 0; }
+
+    .msg-ai {
+      display: flex; align-items: flex-start; gap: 10px; max-width: 97%;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 260ms cubic-bezier(.22, 1, .36, 1), transform 260ms cubic-bezier(.22, 1, .36, 1);
+    }
+    .msg-ai.is-in { opacity: 1; transform: translateY(0); }
+    .ai-av {
+      width: 24px; height: 24px; border-radius: 50%; flex: none; margin-top: 2px;
+      background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.08);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ai-av img { width: 15px; height: 15px; object-fit: contain; }
+    .ai-body { flex: 1; min-width: 0; font-size: 12.8px; line-height: 1.58; color: #27272a; }
+    .ai-body p { margin: 0 0 7px; }
+    /* 顺滑连续流式展开 + 未到达的块彻底不占高度，让 AI 卡片随流式内容真实向下撑高 */
+    .ai-stream-block {
+      display: none;
+    }
+    .ai-stream-block.is-in {
+      display: block;
+      animation: streamFadeIn 200ms cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .md-table tr, .sp-table tr { display: none; }
+    .md-table tr.is-in, .sp-table tr.is-in {
+      display: table-row;
+      animation: streamFadeIn 170ms cubic-bezier(.22, 1, .36, 1) both;
+    }
+    @keyframes streamFadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ai-intro-line, .sp-intro-line { min-height: 1.45em; }
+
+    .math-box {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin: 1px 0 9px; padding: 6px 14px; border-radius: 9px;
+      background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.07);
+      font-family: "Times New Roman", Georgia, serif; font-size: 15px; color: #111827;
+      line-height: 1.1;
+    }
+    .math-box i, .sp-math i { font-style: italic; }
+    .math-frac {
+      display: inline-flex; flex-direction: column; align-items: center;
+      vertical-align: middle; line-height: 1.05; margin: 0 2px;
+      font-size: 0.88em;
+    }
+    .math-frac .num { padding: 0 4px 2px; border-bottom: 1px solid #1f2937; }
+    .math-frac .den { padding: 2px 4px 0; }
+    .math-frac sup { font-size: 0.72em; }
+
+    .md-table {
+      width: 100%; border-collapse: collapse; font-size: 11.8px;
+      background: #ffffff; border-radius: 10px; overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .md-table th, .md-table td { padding: 6.5px 10px; text-align: left; border-bottom: 1px solid rgba(15, 23, 42, 0.06); }
+    .md-table tr:last-child td { border-bottom: 0; }
+    .md-table th { background: #f8f9fb; font-weight: 600; color: #3f3f46; }
+    .md-table code {
+      padding: 1.5px 6px; border-radius: 5px; background: #f3f4f8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #374151;
+    }
+
+    .web-composer { flex: none; padding: 8px 26px 13px; transition: opacity 220ms ease; }
+    .web-pane.is-home .web-composer { opacity: 0; pointer-events: none; }
+    .composer-pill {
+      height: 39px; padding: 0 12px 0 16px; border-radius: 14px;
+      background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12.5px; color: #a1a1aa;
+    }
+    .composer-cursor {
+      display: inline-block; width: 1.5px; height: 13px; margin-left: 1px;
+      background: #d97757; vertical-align: -2px; opacity: 0;
+    }
+    .composer-cursor.is-on { opacity: 1; animation: blinkCaret 0.7s step-end infinite; }
+    @keyframes blinkCaret { 50% { opacity: 0; } }
+    .composer-send {
+      width: 24px; height: 24px; border-radius: 8px;
+      background: #d97757; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 140ms ease;
+    }
+    .composer-send.is-tap { transform: scale(0.86); }
+
+    /* ============================================================
+       3) 右侧 1:1 真实 v2.2.0 Chat Memo 插件侧边栏
+          完全对齐老线上 video.mp4 的自然流式体验：
+          - 幕 1：右侧默认停在插件首页（147 / 11，已有全平台历史）→ 左侧发问+流式回复时，
+            右上状态变为「✓ 已自动保存」，首页数字 147→148 / 11→12，新对话卡自然滑入第一条并实时更新条数 1→2 与预览摘要！
+          - 幕 2：自然轻点第一条新卡 → 切入详情页，完整呈现无损保存的照片 + LaTeX 超焦距分式 + 实拍参数表（从容停留 4.4s）
+          - 幕 3：切到连接页展示「桌面端连接」与 10+ 平台一键开关（停留 3.4s），再平滑循环
+       ============================================================ */
+    .cm-sidepanel {
+      --primary-color: #6480ea;
+      --primary-hover: #4c64cb;
+      --bg-color: #f7f8fc;
+      --card-bg: #ffffff;
+      --text-primary: #1a1a1a;
+      --text-secondary: #6e6e6e;
+      --shadow-sm: inset 0 0 0 .5px rgb(30 40 70 / 6%), 0 2px 8px rgb(30 40 70 / 3%);
+
+      flex: none; width: 368px;
+      background: var(--bg-color);
+      border-left: 1px solid #e6e8f0;
+      display: flex; flex-direction: column;
+      box-shadow: -8px 0 24px -16px rgba(22, 20, 51, 0.08);
+    }
+
+    .sp-top {
+      flex: none; height: 40px; padding: 0 14px;
+      background: #fafafc;
+      border-bottom: 1px solid #e9ebf1;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sp-brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13.5px; font-weight: 700; color: #1a1a1a; letter-spacing: -.01em;
+    }
+    .sp-brand img { width: 18px; height: 18px; display: block; }
+    .sp-close { color: #6e6e6e; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; }
+
+    .sp-body { flex: 1; min-height: 0; display: flex; }
+
+    .sp-views {
+      flex: 1; min-width: 0; position: relative;
+      background: var(--bg-color);
+      overflow: hidden;
+    }
+    .sp-view {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      opacity: 0; pointer-events: none;
+      transform: translateX(8px);
+      transition: opacity 280ms ease, transform 280ms cubic-bezier(.22, 1, .36, 1);
+    }
+    .sp-view.is-active {
+      opacity: 1; pointer-events: auto; transform: translateX(0);
+    }
+
+    /* ---------- 视图 1（首幕）：插件首页实时落盘列表 ---------- */
+    .home-stats {
+      flex: none; padding: 12px 12px 10px;
+      background: var(--bg-color);
+      border-bottom: 1px solid #e9ebf1;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .stat-tile {
+      background: #ffffff; border-radius: 12px; padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-tile span { display: block; font-size: 11px; color: #6e6e6e; margin-bottom: 4px; }
+    .stat-tile strong {
+      display: block; font-size: 20px; font-weight: 600; line-height: 1.1; color: #1a1a1a;
+      font-variant-numeric: tabular-nums;
+      transition: transform 260ms cubic-bezier(.22, 1, .36, 1), color 260ms ease;
+    }
+    .stat-tile.is-total strong { color: #4c64cb; }
+    .stat-tile strong.is-bump { transform: scale(1.1); color: #4c64cb; }
+
+    .home-body {
+      flex: 1; min-height: 0; padding: 10px 12px 10px;
+      display: flex; flex-direction: column; gap: 9px; overflow: hidden;
+    }
+    .home-search {
+      flex: none; height: 34px; padding: 0 11px; border-radius: 12px;
+      background: #ffffff; border: 1px solid #e3e6ee;
+      box-shadow: 0 1px 3px rgb(30 40 70 / 2%);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: #6e6e6e;
+    }
+    .home-search-l { display: inline-flex; align-items: center; gap: 7px; }
+
+    .mem-list-viewport { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+    .mem-list-track { display: flex; flex-direction: column; gap: 8px; }
+
+    /* 新存入卡片平滑在列表顶部展开滑入（像老线上 video.mp4 一样自然！） */
+    .mem-new-slot {
+      overflow: hidden;
+      max-height: 0; opacity: 0; margin-bottom: -8px;
+      transform: translateY(-8px);
+      transition:
+        max-height 420ms cubic-bezier(.22, 1, .36, 1),
+        opacity 320ms ease,
+        margin-bottom 420ms cubic-bezier(.22, 1, .36, 1),
+        transform 380ms cubic-bezier(.22, 1, .36, 1);
+    }
+    .mem-new-slot.is-shown {
+      max-height: 132px; opacity: 1; margin-bottom: 0; transform: translateY(0);
+    }
+
+    .mem-card {
+      background: #ffffff; border: 1px solid #e8eaf0; border-radius: 12px;
+      padding: 10px 12px; cursor: pointer;
+      box-shadow: 0 2px 7px rgb(30 40 70 / 2%);
+      transition: border-color 200ms ease, box-shadow 200ms ease, background 180ms ease, transform 180ms ease;
+    }
+    .mem-card:hover { border-color: #bdc8ec; box-shadow: 0 3px 10px rgb(60 80 140 / 5%); }
+    .mem-card.is-current { border-color: #6480ea; box-shadow: 0 6px 16px -10px rgba(76, 100, 203, 0.28); }
+    .mem-card.is-clicking { background: #f4f7ff; transform: scale(0.985); border-color: #4c64cb; }
+    .mem-card h4 { margin: 0 0 4px; font-size: 12.8px; font-weight: 600; color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mem-card p {
+      margin: 0 0 8px; font-size: 11.2px; line-height: 1.48; color: #6e6e6e;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .mem-foot { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: #6e6e6e; }
+    .mem-foot-l { display: inline-flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+    .mem-tag { padding: 1.5px 6.5px; border-radius: 5px; font-weight: 600; font-size: 10.5px; background: #e6f7f2; color: #0f9d7a; }
+    .mem-tag.is-blue { background: #e8f1ff; color: #2563eb; }
+    .mem-tag.is-violet { background: #f1edff; color: #6d4aff; }
+    .mem-tag.is-amber { background: #fef3c7; color: #b45309; }
+
+    /* ---------- 视图 2（第二幕）：点开新卡进入完整无损详情页 ---------- */
+    .view-detail { background: #ffffff; }
+    .sp-head {
+      flex: none; padding: 13px 14px 11px;
+      border-bottom: 1px solid #eceef3;
+      background: #ffffff;
+    }
+    .sp-title-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sp-title-l {
+      display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+      font-size: 14.5px; font-weight: 700; color: #111827; letter-spacing: -.015em;
+    }
+    .sp-back-btn {
+      border: 0; background: transparent; padding: 0; width: 26px; height: 26px; border-radius: 7px;
+      display: inline-flex; align-items: center; justify-content: center; flex: none;
+      color: #3b82f6; cursor: pointer; transition: background 150ms ease, transform 150ms ease;
+    }
+    .sp-back-btn:hover { background: #eef2ff; transform: scale(1.06); }
+    .sp-title-l span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp-title-acts { display: inline-flex; align-items: center; gap: 9px; flex: none; color: #6b7280; }
+
+    .sp-meta-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #4b5563; }
+    .sp-meta-l { display: inline-flex; align-items: center; gap: 10px; }
+    .sp-plat-badge {
+      padding: 2px 8px; border-radius: 5px; font-weight: 600; font-size: 11px;
+      background: #e6f7f2; color: #0f9d7a; line-height: 1.3;
+    }
+    .sp-count { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #4b5563; font-variant-numeric: tabular-nums; }
+    .sp-count svg { color: #9ca3af; }
+    .sp-time { display: inline-flex; align-items: center; gap: 4px; color: #4b5563; }
+    .sp-time svg { color: #71798a; }
+
+    .sp-cards {
+      flex: 1; min-height: 0; padding: 12px 12px 10px;
+      display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+    }
+    .sp-card {
+      border-radius: 12px; padding: 11px 12px;
+      border: 1px solid transparent; background: #f7f8fa;
+      font-size: 11.6px; line-height: 1.52; color: #1f2937;
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 240ms cubic-bezier(.22, 1, .36, 1), transform 240ms cubic-bezier(.22, 1, .36, 1), border-color 360ms ease, box-shadow 360ms ease;
+    }
+    .sp-card.is-user { background: #eef2ff; }
+    .sp-card.is-in { opacity: 1; transform: translateY(0); }
+    .sp-card.is-fresh { border-color: rgba(100, 128, 234, 0.36); box-shadow: 0 6px 16px -10px rgba(76, 100, 203, 0.24); }
+    .sp-chunk { display: none; }
+    .sp-chunk.is-in {
+      display: block;
+      animation: streamFadeIn 200ms cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .sp-card-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 11px; color: #717990; }
+    .sp-card-hd b { font-size: 11.8px; font-weight: 700; color: #374151; }
+    .sp-card.is-user .sp-card-hd b { color: #4c64cb; }
+    .sp-card img.lake-sm {
+      width: 100%; aspect-ratio: 605 / 329; object-fit: cover;
+      border-radius: 7px; display: block; margin-bottom: 8px;
+    }
+    .sp-card p { margin: 0 0 6px; color: #1f2937; }
+    .sp-card p:last-child { margin-bottom: 0; }
+    .sp-math {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: "Times New Roman", Georgia, serif; font-size: 13px; color: #111827;
+      margin: 2px 0 8px; line-height: 1.08;
+    }
+    .sp-table { width: 100%; border-collapse: collapse; font-size: 10.6px; background: #ffffff; border: 1px solid #e5e7eb; }
+    .sp-table th, .sp-table td { padding: 4.5px 6px; border: 1px solid #e5e7eb; }
+    .sp-table th { background: #f4f5f7; color: #111827; font-weight: 700; text-align: center; }
+    .sp-table td { color: #1f2937; text-align: left; }
+    .sp-table code { display: inline-block; padding: 1px 4.5px; border-radius: 4px; background: #efeff2; color: #1f2937; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+
+    /* ---------- 视图 3（第三幕）：连接与 10+ 平台开关 ---------- */
+    .conn-scroll {
+      flex: 1; min-height: 0; padding: 12px;
+      display: flex; flex-direction: column; gap: 11px; overflow: hidden;
+    }
+    .conn-card { background: #ffffff; border-radius: 12px; padding: 12px; box-shadow: var(--shadow-sm); }
+    .conn-hd { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #1a1a1a; }
+    .conn-hd svg { color: #6e6e6e; flex: none; }
+    .conn-desk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .conn-desk-status { font-size: 12.2px; color: #1a1a1a; font-weight: 500; margin: 0; }
+    .conn-desk-sub { font-size: 10.8px; color: #6e6e6e; margin: 3px 0 0; font-variant-numeric: tabular-nums; }
+    .conn-sync-btn {
+      flex: none; height: 28px; padding: 0 12px; border: 0; border-radius: 999px;
+      background: #1a1a1a; color: #ffffff; font-size: 11.5px; font-weight: 500; cursor: pointer;
+    }
+    .conn-desc { margin: 0 0 10px; font-size: 11.2px; color: #6e6e6e; }
+
+    .plat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .plat-opt {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 9px; border-radius: 10px; border: 1px solid transparent;
+      background: #f7f8fc; box-shadow: inset 0 0 0 .5px rgb(30 40 70 / 4%);
+      cursor: pointer; transition: background 150ms ease, border-color 150ms ease;
+    }
+    .plat-opt:hover { background: #f0f3ff; border-color: #c9d2f0; }
+    .plat-opt.is-off { background: #f1f2f5; }
+    .plat-opt-l { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+    .plat-opt-l img { width: 15px; height: 15px; object-fit: contain; flex: none; }
+    .plat-opt-l span { font-size: 11.5px; color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .plat-sw { position: relative; width: 26px; height: 14px; flex: none; }
+    .plat-sw::before {
+      content: ''; position: absolute; inset: 0; border-radius: 999px;
+      background: #d5dcf4; transition: background 160ms ease;
+    }
+    .plat-sw::after {
+      content: ''; position: absolute; top: 2px; left: 14px; width: 10px; height: 10px;
+      border-radius: 50%; background: #6480ea; transition: transform 160ms ease, background 160ms ease;
+    }
+    .plat-opt.is-off .plat-sw::before { background: #d0d0d0; }
+    .plat-opt.is-off .plat-sw::after { transform: translateX(-12px); background: #929292; }
+
+    /* ---------- 右侧 54px 真实 v2.2.0 竖向导航轨 ---------- */
+    .sp-rail {
+      flex: none; width: 54px; padding: 14px 0 16px;
+      background: #fcfcfe;
+      border-left: 1px solid #e9ebf1;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    }
+    .sp-rail-top { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .sp-ric {
+      width: 38px; height: 38px; border-radius: 999px; border: 0; background: transparent;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #777777; cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+    }
+    .sp-ric:hover { background: #f7f7f7; color: #1a1a1a; }
+    .sp-ric .ic-solid { display: none; }
+    .sp-ric.is-on .ic-outline { display: none; }
+    .sp-ric.is-on .ic-solid { display: inline-flex; }
+    .sp-ric.is-on {
+      color: #4c64cb;
+      background: rgb(100 128 234 / 7%);
+      -webkit-backdrop-filter: blur(3px) saturate(160%);
+      backdrop-filter: blur(3px) saturate(160%);
+      box-shadow:
+        0 5px 12px rgb(70 85 140 / 5%),
+        0 0 0 .5px rgb(100 128 234 / 18%),
+        1.25px 0 0 -.75px rgb(100 128 234 / 20%),
+        -1.25px 0 0 -.75px rgb(100 128 234 / 20%),
+        inset 0 40px 30px -40px rgb(100 128 234 / 9%),
+        inset 0 40px 10px -40px rgb(255 255 255 / 90%),
+        inset 0 -40px 10px -40px rgb(255 255 255 / 65%);
+    }
+    .sp-ric-foot { color: #8a90a0; cursor: default; }
+  </style>
+</head>
+<body>
+  <div class="browser-shell">
+    <!-- 顶部 Chrome 浏览器栏 -->
+    <div class="chrome-bar">
+      <div class="mac-dots" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+      <div class="chrome-tab">
+        <img src="/resource/icons/claude-icon.png" alt="">
+        <span>Claude</span>
+      </div>
+      <div class="omnibox" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>claude.ai/chat/alpine-lake-hike</span>
+      </div>
+      <div class="chrome-tools">
+        <div class="ext-pin" id="ext-pin" title="Chat Memo 浏览器插件">
+          <img src="/resource/icons/logo.png" alt="Chat Memo">
+          <span class="ext-pin-dot"></span>
+        </div>
+        <div class="sidepanel-ico" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主体工作区：左侧真实 Claude 网页 + 右侧 1:1 真实 v2.2.0 Chat Memo 插件 -->
+    <div class="workspace">
+      <div class="web-pane is-home" id="web-pane">
+        <div class="web-head">
+          <div class="web-head-l">
+            <img src="/resource/icons/claude-icon.png" alt="">
+            <span class="web-head-title">雪山湖泊徒步耗时与装备</span>
+          </div>
+        </div>
+
+        <!-- Claude 居中欢迎首页（开场即充满真实产品质感，输入发送后顺滑过渡到对话线程） -->
+        <div class="claude-home" id="claude-home">
+          <h2 class="claude-greet">
+            <img src="/resource/icons/claude-icon.png" alt="">
+            <span>今天想聊点什么？</span>
+          </h2>
+          <div class="claude-home-box">
+            <div class="claude-attach-chip" id="home-attach-chip">
+              <img src="/resource/home-prism/lake-photo.jpg" alt="">
+              <span>雪山湖面倒影.jpg</span>
+            </div>
+            <div class="claude-home-input is-placeholder" id="home-input-wrap">
+              <span id="composer-text">向 Claude 提问，或拖入照片…</span><span class="composer-cursor" id="composer-cursor"></span>
+            </div>
+            <div class="claude-home-foot">
+              <div class="claude-home-tools" aria-hidden="true">
+                <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+                <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              </div>
+              <span class="composer-send" id="composer-send" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="web-chat">
+          <div class="msg-user" id="u-msg">
+            <img class="lake" src="/resource/home-prism/lake-photo.jpg" alt="秋日雪山湖面倒影">
+            <p>周末想去走这条高山湖线，单程 8km 爬升 600m，大概要走多久？</p>
+          </div>
+          <div class="msg-ai" id="a-msg">
+            <span class="ai-av"><img src="/resource/icons/claude-icon.png" alt=""></span>
+            <div class="ai-body">
+              <p class="ai-intro-line" id="a-intro"></p>
+              <div class="ai-stream-block" id="a-math">
+                <div class="math-box">
+                  <i>t</i> = <span class="math-frac"><span class="num"><i>d</i></span><span class="den">5</span></span> + <span class="math-frac"><span class="num">Δ<i>h</i></span><span class="den">600</span></span> ≈ 2.6 h
+                </div>
+              </div>
+              <div class="ai-stream-block" id="a-tbl-wrap">
+                <table class="md-table" id="a-table">
+                  <thead><tr id="a-tr-0"><th>项目</th><th>建议</th><th>说明</th></tr></thead>
+                  <tbody>
+                    <tr id="a-tr-1"><td>总耗时</td><td><code>往返 5.5 h</code></td><td>单程 2.6h + 湖边拍照休息</td></tr>
+                    <tr id="a-tr-2"><td>出发时间</td><td><code>08:30 前</code></td><td>避开午后山谷起雾与逆光</td></tr>
+                    <tr id="a-tr-3"><td>随身装备</td><td><code>1.5L 水 · 冲锋衣</code></td><td>3800m 降温快、沿途无补给</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="web-composer">
+          <div class="composer-pill">
+            <span>向 Claude 继续提问…</span>
+            <span class="composer-send" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧 1:1 真实 v2.2.0 Chat Memo Chrome 侧边栏（还原老线上自然同步流节奏） -->
+      <aside class="cm-sidepanel" id="cm-sidepanel" aria-label="Chat Memo 浏览器插件侧边栏">
+        <div class="sp-top">
+          <div class="sp-brand">
+            <img src="/resource/icons/logo.png" alt="">
+            <span>Chat Memo</span>
+          </div>
+          <span class="sp-close" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </span>
+        </div>
+
+        <div class="sp-body">
+          <div class="sp-views">
+            <!-- 幕 1：插件首页（真实状态：已有 147 条跨平台历史，左侧边聊右侧自然新增置顶 + 数字跳动） -->
+            <section class="sp-view is-active" id="view-home">
+              <div class="home-stats">
+                <div class="stat-tile is-total">
+                  <span>总对话数</span>
+                  <strong id="home-total">147</strong>
+                </div>
+                <div class="stat-tile">
+                  <span>今日新增</span>
+                  <strong id="home-today">11</strong>
+                </div>
+              </div>
+              <div class="home-body">
+                <div class="home-search">
+                  <span class="home-search-l">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span>搜索对话标题或内容...</span>
+                  </span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" opacity=".55"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                </div>
+
+                <div class="mem-list-viewport">
+                  <div class="mem-list-track">
+                    <div class="mem-new-slot" id="mem-new-slot">
+                      <article class="mem-card is-current" id="open-cur-detail">
+                        <h4>雪山湖泊徒步耗时与装备</h4>
+                        <p id="new-card-snippet">周末想去走这条高山湖线，单程 8km 爬升 600m，大概要走多久？</p>
+                        <div class="mem-foot">
+                          <span class="mem-foot-l"><span class="mem-tag">Claude</span><span id="new-card-count">1</span></span>
+                          <span>刚刚</span>
+                        </div>
+                      </article>
+                    </div>
+                    <article class="mem-card">
+                      <h4>书店开业的空间与氛围清单</h4>
+                      <p>按「空间定调 → 选书陈列 → 邻里试营业」三周推进，阅读区保持 3000K 暖光色温并预留落地窗吧台位…</p>
+                      <div class="mem-foot">
+                        <span class="mem-foot-l"><span class="mem-tag">ChatGPT</span><span>6</span></span>
+                        <span>14分钟前</span>
+                      </div>
+                    </article>
+                    <article class="mem-card">
+                      <h4>三年营收 CAGR 与 2026 测算</h4>
+                      <p>2022–2025 营收从 100 万增长至 268 万，三年复合年增长率 CAGR ≈ 38.9%，保守按 35% 测算约 ¥362 万…</p>
+                      <div class="mem-foot">
+                        <span class="mem-foot-l"><span class="mem-tag is-blue">DeepSeek</span><span>4</span></span>
+                        <span>今天 11:20</span>
+                      </div>
+                    </article>
+                    <article class="mem-card">
+                      <h4>京都三天慢游路线与咖啡店</h4>
+                      <p>避开人流高峰，把哲学之道、鸭川晨跑与三家小众烘焙咖啡店按东西向顺路串联，附电车换乘备忘…</p>
+                      <div class="mem-foot">
+                        <span class="mem-foot-l"><span class="mem-tag is-violet">Gemini</span><span>8</span></span>
+                        <span>昨天</span>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 幕 2：点开刚存好的新对话，进入完整无损详情页（图片 + LaTeX 公式 + 表格原样保留） -->
+            <section class="sp-view view-detail" id="view-detail">
+              <div class="sp-head">
+                <div class="sp-title-row">
+                  <div class="sp-title-l">
+                    <button type="button" class="sp-back-btn" id="btn-back-home" title="返回记忆列表" aria-label="返回记忆列表">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                    </button>
+                    <span>雪山湖泊徒步耗时与装备</span>
+                  </div>
+                  <div class="sp-title-acts" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+                  </div>
+                </div>
+                <div class="sp-meta-row">
+                  <div class="sp-meta-l">
+                    <span class="sp-plat-badge">Claude</span>
+                    <span class="sp-count">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
+                      <span id="sp-num">2</span>
+                    </span>
+                  </div>
+                  <span class="sp-time">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>刚刚</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="sp-cards">
+                <div class="sp-card is-user" id="sp-u">
+                  <div class="sp-card-hd"><b>用户</b><span>2026/12/08 15:38</span></div>
+                  <img class="lake-sm" src="/resource/home-prism/lake-photo.jpg" alt="">
+                  <p>周末想去走这条高山湖线，单程 8km 爬升 600m，大概要走多久？</p>
+                </div>
+                <div class="sp-card" id="sp-a">
+                  <div class="sp-card-hd"><b>AI</b><span>2026/12/08 15:38</span></div>
+                  <p class="sp-intro-line" id="sp-intro"></p>
+                  <div class="sp-chunk" id="sp-math">
+                    <div class="sp-math">
+                      <i>t</i> = <span class="math-frac"><span class="num"><i>d</i></span><span class="den">5</span></span> + <span class="math-frac"><span class="num">Δ<i>h</i></span><span class="den">600</span></span> ≈ 2.6 h
+                    </div>
+                  </div>
+                  <div class="sp-chunk" id="sp-tbl-wrap">
+                    <table class="sp-table" id="sp-table">
+                      <thead><tr id="sp-tr-0"><th>项目</th><th>建议</th><th>说明</th></tr></thead>
+                      <tbody>
+                        <tr id="sp-tr-1"><td>耗时</td><td><code>往返 5.5 h</code></td><td>单程 2.6h 含休息</td></tr>
+                        <tr id="sp-tr-2"><td>装备</td><td><code>1.5L 水 · 冲锋衣</code></td><td>3800m 风大降温</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 幕 3：连接页（桌面端连接 + 10+ 平台一键开关） -->
+            <section class="sp-view" id="view-connect">
+              <div class="conn-scroll">
+                <div class="conn-card">
+                  <h3 class="conn-hd">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    <span>桌面端连接</span>
+                  </h3>
+                  <div class="conn-desk-row">
+                    <div>
+                      <p class="conn-desk-status">已连接到 Chat Memo 桌面端</p>
+                      <p class="conn-desk-sub">已同步 148 条对话 · 自动保持一致</p>
+                    </div>
+                    <button type="button" class="conn-sync-btn">同步</button>
+                  </div>
+                </div>
+
+                <div class="conn-card">
+                  <h3 class="conn-hd">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    <span>平台配置</span>
+                  </h3>
+                  <p class="conn-desc">选择要自动保存的平台</p>
+                  <div class="plat-grid" id="plat-grid">
+                    <button type="button" class="plat-opt"><span class="plat-opt-l"><img src="/resource/icons/chatgpt_icon.png" alt=""><span>ChatGPT</span></span><span class="plat-sw"></span></button>
+                    <button type="button" class="plat-opt"><span class="plat-opt-l"><img src="/resource/icons/claude-icon.png" alt=""><span>Claude</span></span><span class="plat-sw"></span></button>
+                    <button type="button" class="plat-opt"><span class="plat-opt-l"><img src="/resource/icons/gemini_icon.png" alt=""><span>Gemini</span></span><span class="plat-sw"></span></button>
+                    <button type="button" class="plat-opt"><span class="plat-opt-l"><img src="/resource/icons/deepseek_icon.png" alt=""><span>DeepSeek</span></span><span class="plat-sw"></span></button>
+                    <button type="button" class="plat-opt"><span class="plat-opt-l"><img src="/resource/icons/doubao-icon.png" alt=""><span>豆包</span></span><span class="plat-sw"></span></button>
+                    <button type="button" class="plat-opt"><span class="plat-opt-l"><img src="/resource/icons/kimi-icon.png" alt=""><span>Kimi</span></span><span class="plat-sw"></span></button>
+                    <button type="button" class="plat-opt"><span class="plat-opt-l"><img src="/resource/icons/qianwen-icon.png" alt=""><span>千问</span></span><span class="plat-sw"></span></button>
+                    <button type="button" class="plat-opt"><span class="plat-opt-l"><img src="/resource/icons/yuanbao_icon.png" alt=""><span>腾讯元宝</span></span><span class="plat-sw"></span></button>
+                    <button type="button" class="plat-opt"><span class="plat-opt-l"><img src="/resource/icons/platforms/manus.svg" alt=""><span>Manus</span></span><span class="plat-sw"></span></button>
+                    <button type="button" class="plat-opt"><span class="plat-opt-l"><img src="/resource/icons/platforms/grok-bot.png" alt=""><span>Grok</span></span><span class="plat-sw"></span></button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- 右侧 54px 真实导航轨 -->
+          <div class="sp-rail">
+            <div class="sp-rail-top">
+              <button type="button" class="sp-ric is-on" id="nav-memories" title="记忆库" aria-label="记忆库">
+                <span class="ic-outline">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>
+                </span>
+                <span class="ic-solid">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 3C7.9 3 6.6 4.1 6.3 5.6 4.8 6 3.7 7.4 3.7 9c0 1 .4 1.9 1.1 2.5-.5.7-.8 1.5-.8 2.4 0 1.8 1.2 3.3 2.9 3.7.3 1.4 1.5 2.4 3 2.4.7 0 1.1-.4 1.1-1.1V4.1C11 3.4 10.3 3 9.5 3zm5 0c-.8 0-1.5.4-1.5 1.1v14.8c0 .7.4 1.1 1.1 1.1 1.5 0 2.7-1 3-2.4 1.7-.4 2.9-1.9 2.9-3.7 0-.9-.3-1.7-.8-2.4.7-.6 1.1-1.5 1.1-2.5 0-1.6-1.1-3-2.6-3.4C17.4 4.1 16.1 3 14.5 3z"/></svg>
+                </span>
+              </button>
+              <button type="button" class="sp-ric" id="nav-connect" title="连接与平台配置" aria-label="连接与平台配置">
+                <span class="ic-outline">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M12 7.2V12m0 0-4.6 4.3M12 12l4.6 4.3"/></svg>
+                </span>
+                <span class="ic-solid">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5V12m0 0-4.6 4.3M12 12l4.6 4.3" fill="none"/></svg>
+                </span>
+              </button>
+              <span class="sp-ric" aria-hidden="true" style="cursor:default;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </span>
+            </div>
+            <span class="sp-ric sp-ric-foot" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            </span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const shotMode = new URLSearchParams(location.search).get('shot') === 'sidebar';
+      if (shotMode) document.body.classList.add('is-shot-sidebar');
+
+      const sidepanel = document.getElementById('cm-sidepanel');
+      const viewHome = document.getElementById('view-home');
+      const viewDetail = document.getElementById('view-detail');
+      const viewConnect = document.getElementById('view-connect');
+      const navMemories = document.getElementById('nav-memories');
+      const navConnect = document.getElementById('nav-connect');
+      const btnBackHome = document.getElementById('btn-back-home');
+      const openCurDetail = document.getElementById('open-cur-detail');
+
+      const memNewSlot = document.getElementById('mem-new-slot');
+      const homeTotal = document.getElementById('home-total');
+      const homeToday = document.getElementById('home-today');
+      const newCardCount = document.getElementById('new-card-count');
+      const newCardSnippet = document.getElementById('new-card-snippet');
+
+      const webPane = document.getElementById('web-pane');
+      const homeAttachChip = document.getElementById('home-attach-chip');
+      const homeInputWrap = document.getElementById('home-input-wrap');
+      const uMsg = document.getElementById('u-msg');
+      const aMsg = document.getElementById('a-msg');
+      const aIntro = document.getElementById('a-intro');
+      const aMath = document.getElementById('a-math');
+      const aTblWrap = document.getElementById('a-tbl-wrap');
+      const aRows = [0, 1, 2, 3].map(i => document.getElementById(`a-tr-${i}`));
+      const spU = document.getElementById('sp-u');
+      const spA = document.getElementById('sp-a');
+      const spIntro = document.getElementById('sp-intro');
+      const spMath = document.getElementById('sp-math');
+      const spTblWrap = document.getElementById('sp-tbl-wrap');
+      const spRows = [0, 1, 2].map(i => document.getElementById(`sp-tr-${i}`));
+      const spNum = document.getElementById('sp-num');
+      const extPin = document.getElementById('ext-pin');
+      const composerText = document.getElementById('composer-text');
+      const composerCursor = document.getElementById('composer-cursor');
+      const composerSend = document.getElementById('composer-send');
+
+      const isEnLocale = new URLSearchParams(location.search).get('locale') === 'en';
+      const PROMPT_FULL = isEnLocale ? 'Planning this alpine lake trail this weekend — 8 km one-way with 600 m climb. How long will it take?' : '周末想去走这条高山湖线，单程 8km 爬升 600m，大概要走多久？';
+      const AI_INTRO_WEB = isEnLocale ? 'Estimated one-way hike time via Naismith’s Rule:' : '按户外通用奈史密斯法则估算单程耗时：';
+      const AI_INTRO_SP = isEnLocale ? 'Naismith’s Rule hiking estimate:' : '按奈史密斯徒步法则估算耗时：';
+      const SUMMARY_SAVED = isEnLocale ? 'By Naismith’s Rule t = d/5 + Δh/600 ≈ 2.6h, ~5.5h round trip with breaks. Start before 08:30…' : '按奈史密斯法则 t = d/5 + Δh/600 ≈ 2.6h，含湖边休息拍照往返约 5.5h，建议 08:30 前出发…';
+      let playing = !shotMode;
+      let userPausedAuto = false;
+      let hoverPaused = false;
+      let stepIndex = 0;
+      let stepTimer = null;
+      let activeIntervals = [];
+      let runId = 0;
+
+      function clearStepTimer() {
+        if (stepTimer) { clearTimeout(stepTimer); stepTimer = null; }
+        activeIntervals.forEach(clearInterval);
+        activeIntervals = [];
+      }
+      function streamChars(el, fullText, msPerChar, myId, onDone) {
+        el.textContent = '';
+        let i = 0;
+        const iv = setInterval(() => {
+          if (myId !== runId || !playing || userPausedAuto) {
+            clearInterval(iv);
+            return;
+          }
+          i += 1;
+          el.textContent = fullText.slice(0, i);
+          if (i >= fullText.length) {
+            clearInterval(iv);
+            onDone?.();
+          }
+        }, msPerChar);
+        activeIntervals.push(iv);
+      }
+      function setView(name) {
+        viewHome.classList.toggle('is-active', name === 'home');
+        viewDetail.classList.toggle('is-active', name === 'detail');
+        viewConnect.classList.toggle('is-active', name === 'connect');
+        const isConn = name === 'connect';
+        navMemories.classList.toggle('is-on', !isConn);
+        navConnect.classList.toggle('is-on', isConn);
+      }
+      function setFullCompleteState() {
+        webPane.classList.remove('is-home');
+        homeAttachChip.classList.add('is-in');
+        aIntro.textContent = AI_INTRO_WEB;
+        spIntro.textContent = AI_INTRO_SP;
+        [uMsg, aMsg, aMath, aTblWrap, spU, spA, spMath, spTblWrap, ...aRows, ...spRows].forEach(el => el.classList.add('is-in'));
+        [spU, spA].forEach(el => el.classList.remove('is-fresh'));
+        memNewSlot.classList.add('is-shown');
+        homeTotal.textContent = '148';
+        homeToday.textContent = '12';
+        newCardCount.textContent = '2';
+        spNum.textContent = '2';
+        newCardSnippet.textContent = SUMMARY_SAVED;
+        composerText.textContent = isEnLocale ? 'Ask Claude anything, or drop a photo…' : '向 Claude 提问，或拖入照片…';
+        homeInputWrap.classList.add('is-placeholder');
+        composerCursor.classList.remove('is-on');
+        extPin.classList.remove('is-syncing');
+        openCurDetail.classList.remove('is-clicking');
+      }
+
+      // 丝滑连贯的真实流式节奏（整轮约 12.2 秒）：
+      // 1) Claude 首页贴图后紧接连贯逐字打字（36ms/字，绝不整段贴入）→ 短顿轻点发送
+      // 2) 发送瞬间左侧进对话线程、右侧自动进详情页；AI 开场白逐字流式 + 紧接超焦距公式 → 极速过渡到表格逐行流式，两侧 70ms 同频同步
+      // 3) 同步完静置 3.8s 从容细看 → 自动回更新后的首页（148 / 12 新卡置顶）停 3.6s → 平滑循环
+      const STEPS = [
+        // 0.55s：外框展开落定，雪山照片附件滑入
+        {
+          wait: 550,
+          fn: () => {
+            homeAttachChip.classList.add('is-in');
+          },
+        },
+        // 贴完图 140ms 后立刻连贯逐字键入（1 字 36ms，30 字约 1.08s）
+        {
+          wait: 140,
+          fn: () => {
+            homeInputWrap.classList.remove('is-placeholder');
+            composerCursor.classList.add('is-on');
+            streamChars(composerText, PROMPT_FULL, 36, runId);
+          },
+        },
+        // 打完稍停 240ms 即轻按发送按钮，连贯自然（29 字 × 36ms ≈ 1.05s）
+        {
+          wait: 1290,
+          fn: () => {
+            composerText.textContent = PROMPT_FULL;
+            composerSend.classList.add('is-tap');
+          },
+        },
+        // 发送瞬间：左侧进对话线程与右侧进详情页严格同帧切换，零错位
+        {
+          wait: 150,
+          fn: () => {
+            composerSend.classList.remove('is-tap');
+            composerCursor.classList.remove('is-on');
+            webPane.classList.remove('is-home');
+            uMsg.classList.add('is-in');
+            extPin.classList.add('is-syncing');
+            memNewSlot.classList.add('is-shown');
+            homeTotal.textContent = '148';
+            homeToday.textContent = '12';
+            setView('detail');
+          },
+        },
+        // 220ms 后用户照片卡柔顺落盘进详情页
+        {
+          wait: 220,
+          fn: () => {
+            spU.classList.add('is-in', 'is-fresh');
+            spNum.textContent = '1';
+          },
+        },
+        // 停 660ms 模拟 Claude 起笔，随后左侧逐字流式输出 AI 开场白（26ms/字）
+        {
+          wait: 660,
+          fn: () => {
+            spU.classList.remove('is-fresh');
+            aMsg.classList.add('is-in');
+            streamChars(aIntro, AI_INTRO_WEB, 26, runId);
+          },
+        },
+        // 70ms 后右侧同步开卡并逐字流式同步 AI 开场白
+        {
+          wait: 70,
+          fn: () => {
+            spA.classList.add('is-in', 'is-fresh');
+            spNum.textContent = '2';
+            streamChars(spIntro, AI_INTRO_SP, 26, runId);
+          },
+        },
+        // 开场白刚流完，超焦距/徒步公式在左侧出现
+        {
+          wait: 600,
+          fn: () => {
+            aIntro.textContent = AI_INTRO_WEB;
+            aMath.classList.add('is-in');
+          },
+        },
+        // 75ms 同频同步公式到右侧
+        {
+          wait: 75,
+          fn: () => {
+            spIntro.textContent = AI_INTRO_SP;
+            spMath.classList.add('is-in');
+          },
+        },
+        // 公式→表格紧接呈现（230ms）：左侧表格表头与第 1 行顺滑出现
+        {
+          wait: 230,
+          fn: () => {
+            aTblWrap.classList.add('is-in');
+            aRows[0].classList.add('is-in');
+            aRows[1].classList.add('is-in');
+          },
+        },
+        // 75ms 同频同步表格表头与第 1 行到右侧
+        {
+          wait: 75,
+          fn: () => {
+            spTblWrap.classList.add('is-in');
+            spRows[0].classList.add('is-in');
+            spRows[1].classList.add('is-in');
+          },
+        },
+        // 125ms 后左侧补齐第 2、3 行
+        {
+          wait: 125,
+          fn: () => {
+            aRows[2].classList.add('is-in');
+            aRows[3].classList.add('is-in');
+          },
+        },
+        // 75ms 后右侧补齐第 2 行，同步完毕
+        {
+          wait: 75,
+          fn: () => {
+            spRows[2].classList.add('is-in');
+            newCardCount.textContent = '2';
+            newCardSnippet.textContent = SUMMARY_SAVED;
+            extPin.classList.remove('is-syncing');
+          },
+        },
+        {
+          wait: 420,
+          fn: () => {
+            spA.classList.remove('is-fresh');
+          },
+        },
+        // 同步完成后共静置 1.1s，利落切回更新后的首页
+        {
+          wait: 680,
+          holdOnHover: true,
+          fn: () => {
+            setView('home');
+          },
+        },
+        // 首页停留 1.8s 看清「148 / 12 + 新卡置顶 + 多平台历史」→ 自动切到连接页
+        {
+          wait: 1800,
+          holdOnHover: true,
+          fn: () => {
+            setView('connect');
+          },
+        },
+        // 连接页展示「已连接到桌面端 + 10+ 平台开关」停留 1.9s → 平滑回到开场循环（整轮约 8.6s）
+        {
+          wait: 1900,
+          holdOnHover: true,
+          fn: () => {
+            startCycle();
+          },
+        },
+      ];
+
+      function runNext(myId) {
+        if (stepTimer) { clearTimeout(stepTimer); stepTimer = null; }
+        if (myId !== runId || !playing || userPausedAuto) return;
+        const step = STEPS[stepIndex];
+        if (!step) return;
+        stepTimer = setTimeout(() => {
+          if (myId !== runId || !playing || userPausedAuto) return;
+          if (step.holdOnHover && hoverPaused) return;
+          stepIndex++;
+          step.fn();
+          if (myId === runId && stepIndex < STEPS.length) {
+            runNext(myId);
+          }
+        }, step.wait);
+      }
+
+      function startCycle() {
+        clearStepTimer();
+        if (shotMode) {
+          setFullCompleteState();
+          setView('detail');
+          return;
+        }
+        userPausedAuto = false;
+        stepIndex = 0;
+        const myId = ++runId;
+
+        webPane.classList.add('is-home');
+        homeAttachChip.classList.remove('is-in');
+        homeInputWrap.classList.add('is-placeholder');
+        composerText.textContent = isEnLocale ? 'Ask Claude anything, or drop a photo…' : '向 Claude 提问，或拖入照片…';
+        composerCursor.classList.remove('is-on');
+        composerSend.classList.remove('is-tap');
+
+        setView('home');
+        extPin.classList.remove('is-syncing');
+        memNewSlot.classList.remove('is-shown');
+        openCurDetail.classList.remove('is-clicking');
+        homeTotal.textContent = '147';
+        homeToday.textContent = '11';
+        newCardCount.textContent = '1';
+        spNum.textContent = '0';
+        aIntro.textContent = '';
+        spIntro.textContent = '';
+        newCardSnippet.textContent = PROMPT_FULL;
+        [uMsg, aMsg, aMath, aTblWrap, spU, spA, spMath, spTblWrap, ...aRows, ...spRows].forEach(el => el.classList.remove('is-in', 'is-fresh'));
+
+        runNext(myId);
+      }
+
+      // 悬停在插件侧栏内时温和暂停切页，移出后无缝续播
+      sidepanel.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch') return;
+        hoverPaused = true;
+      });
+      sidepanel.addEventListener('pointerleave', () => {
+        if (!hoverPaused) return;
+        hoverPaused = false;
+        if (playing && !userPausedAuto && stepIndex < STEPS.length) {
+          const cur = STEPS[stepIndex];
+          if (cur?.holdOnHover) {
+            clearStepTimer();
+            const myId = runId;
+            stepTimer = setTimeout(() => {
+              if (myId !== runId || !playing || userPausedAuto || hoverPaused) return;
+              stepIndex++;
+              cur.fn();
+              if (myId === runId && stepIndex < STEPS.length) runNext(myId);
+            }, 650);
+          }
+        }
+      });
+
+      function manualShow(viewName) {
+        userPausedAuto = true;
+        clearStepTimer();
+        setFullCompleteState();
+        setView(viewName);
+      }
+      btnBackHome.addEventListener('click', () => manualShow('home'));
+      openCurDetail?.addEventListener('click', () => manualShow('detail'));
+      navMemories.addEventListener('click', () => manualShow('home'));
+      navConnect.addEventListener('click', () => manualShow('connect'));
+      document.querySelectorAll('#plat-grid .plat-opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+          userPausedAuto = true;
+          clearStepTimer();
+          opt.classList.toggle('is-off');
+        });
+      });
+
+      window.addEventListener('message', (e) => {
+        if (e.data?.type !== 'chatmemo:ext:playback') return;
+        playing = Boolean(e.data.playing);
+        if (!playing) {
+          clearStepTimer();
+        } else {
+          startCycle();
+        }
+      });
+
+      if (isEnLocale) {
+        document.documentElement.lang = 'en';
+        document.title = 'Chat Memo Browser Extension Live Sync Demo';
+        const mapText = (sel, txt) => { const el = document.querySelector(sel); if (el) el.textContent = txt; };
+        const mapAttr = (sel, attr, val) => { const el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
+        mapAttr('#ext-pin', 'title', 'Chat Memo Browser Extension');
+        mapAttr('#cm-sidepanel', 'aria-label', 'Chat Memo browser extension sidebar');
+        mapAttr('#u-msg img.lake', 'alt', 'Alpine lake reflection in autumn');
+        mapAttr('#btn-back-home', 'title', 'Back to memories');
+        mapAttr('#btn-back-home', 'aria-label', 'Back to memories');
+        mapAttr('#nav-memories', 'title', 'Memories');
+        mapAttr('#nav-memories', 'aria-label', 'Memories');
+        mapAttr('#nav-connect', 'title', 'Connections & platforms');
+        mapAttr('#nav-connect', 'aria-label', 'Connections & platforms');
+        mapText('.web-head-title', 'Alpine Lake Hike Time & Gear');
+        mapText('.claude-greet span', 'What would you like to discuss?');
+        mapText('.claude-attach-chip span', 'alpine-lake.jpg');
+        mapText('#composer-text', 'Ask Claude anything, or drop a photo…');
+        mapText('#u-msg p', 'Planning this alpine lake trail this weekend — 8 km one-way with 600 m climb. How long will it take?');
+        mapText('.composer-pill > span:first-child', 'Reply to Claude…');
+        mapText('#a-tr-0 th:nth-child(1)', 'Item');
+        mapText('#a-tr-0 th:nth-child(2)', 'Estimate');
+        mapText('#a-tr-0 th:nth-child(3)', 'Notes');
+        mapText('#a-tr-1 td:nth-child(1)', 'Duration');
+        mapText('#a-tr-1 td:nth-child(2) code', '~5.5 h round trip');
+        mapText('#a-tr-1 td:nth-child(3)', '2.6 h ascent + breaks');
+        mapText('#a-tr-2 td:nth-child(1)', 'Best start');
+        mapText('#a-tr-2 td:nth-child(2) code', 'Before 08:30');
+        mapText('#a-tr-2 td:nth-child(3)', 'Clearer views before noon');
+        mapText('#a-tr-3 td:nth-child(1)', 'Key gear');
+        mapText('#a-tr-3 td:nth-child(2) code', '1.5L water · Shell');
+        mapText('#a-tr-3 td:nth-child(3)', 'Wind chill at 3,800 m');
+        const statLabels = document.querySelectorAll('.home-stats .stat-tile span');
+        if (statLabels[0]) statLabels[0].textContent = 'Total chats';
+        if (statLabels[1]) statLabels[1].textContent = 'Saved today';
+        mapText('.home-search-l span', 'Search titles or messages...');
+        const memCards = document.querySelectorAll('#view-home .mem-card');
+        if (memCards[0]) {
+          memCards[0].querySelector('h4').textContent = 'Alpine Lake Hike Time & Gear';
+          memCards[0].querySelector('p').textContent = 'Planning this alpine lake trail this weekend — 8 km one-way with 600 m climb. How long will it take?';
+          memCards[0].querySelector('.mem-foot > span:last-child').textContent = 'Just now';
+        }
+        if (memCards[1]) {
+          memCards[1].querySelector('h4').textContent = 'Bookshop Opening Layout & Lighting';
+          memCards[1].querySelector('p').textContent = 'Plan a 3-week rollout from space tone and curation to neighborhood preview with 3000K warm lighting…';
+          memCards[1].querySelector('.mem-foot > span:last-child').textContent = '14m ago';
+        }
+        if (memCards[2]) {
+          memCards[2].querySelector('h4').textContent = '3-Year Revenue CAGR & 2026 Forecast';
+          memCards[2].querySelector('p').textContent = 'Revenue grew from $1.0M to $2.68M (2022–2025), 3-yr CAGR ≈ 38.9%, conservative 2026 est. ~$3.62M…';
+          memCards[2].querySelector('.mem-foot > span:last-child').textContent = 'Today 11:20';
+        }
+        if (memCards[3]) {
+          memCards[3].querySelector('h4').textContent = 'Kyoto 3-Day Slow Route & Cafes';
+          memCards[3].querySelector('p').textContent = 'Avoid peak crowds by pairing Philosopher’s Path, Kamogawa run, and 3 indie roasters east-to-west…';
+          memCards[3].querySelector('.mem-foot > span:last-child').textContent = 'Yesterday';
+        }
+        mapText('.sp-title-l span', 'Alpine Lake Hike Time & Gear');
+        mapText('.sp-time span', 'Just now');
+        mapText('#sp-u .sp-card-hd b', 'You');
+        mapText('#sp-u p', 'Planning this alpine lake trail this weekend — 8 km one-way with 600 m climb. How long will it take?');
+        mapText('#sp-tr-0 th:nth-child(1)', 'Item');
+        mapText('#sp-tr-0 th:nth-child(2)', 'Tip');
+        mapText('#sp-tr-0 th:nth-child(3)', 'Notes');
+        mapText('#sp-tr-1 td:nth-child(1)', 'Time');
+        mapText('#sp-tr-1 td:nth-child(2) code', '5.5 h RT');
+        mapText('#sp-tr-1 td:nth-child(3)', '2.6h one-way + rest');
+        mapText('#sp-tr-2 td:nth-child(1)', 'Gear');
+        mapText('#sp-tr-2 td:nth-child(2) code', '1.5L · Shell');
+        mapText('#sp-tr-2 td:nth-child(3)', 'Cold wind at 3,800m');
+        const connHds = document.querySelectorAll('.conn-hd span');
+        if (connHds[0]) connHds[0].textContent = 'Desktop Connection';
+        if (connHds[1]) connHds[1].textContent = 'Platforms';
+        mapText('.conn-desk-status', 'Connected to Chat Memo Desktop');
+        mapText('.conn-desk-sub', '148 chats synced · Always up to date');
+        mapText('.conn-sync-btn', 'Sync');
+        mapText('.conn-desc', 'Choose platforms to auto-save');
+        const platNames = document.querySelectorAll('#plat-grid .plat-opt-l span');
+        const enPlats = ['ChatGPT', 'Claude', 'Gemini', 'DeepSeek', 'Doubao', 'Kimi', 'Qwen', 'Yuanbao', 'Manus', 'Grok'];
+        platNames.forEach((s, idx) => { if (enPlats[idx]) s.textContent = enPlats[idx]; });
+      }
+
+      startCycle();
+      window.parent?.postMessage({ type: 'chatmemo:ext:ready' }, location.origin);
+    })();
+  </script>
+</body>
+</html>

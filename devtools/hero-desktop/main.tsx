@@ -15,12 +15,34 @@ const tabs = ['home', 'chats', 'connect'] as const
 const duration = { home: 3600, chats: 8750, connect: 4800 }
 // 入页先留两秒看默认列表；输入后的每个阶段仍保持原有节奏。
 const stepAt = (tab: Tab, elapsed: number): number => tab === 'home' ? elapsed < 850 ? 0 : elapsed < 2300 ? 1 : 2 : tab === 'chats' ? elapsed < 2000 ? 0 : elapsed < 2300 ? 1 : elapsed < 2850 ? 2 : elapsed < 4450 ? 3 : elapsed < 4800 ? 4 : elapsed < 8150 ? 5 : 6 : elapsed < 900 ? 0 : elapsed < 2800 ? 1 : 2
-// 官网只呈现能力效果，按钮文案与正式 App 的付费入口分开拥有。
+// 官网只呈现能力效果，按钮文案与对比标签和正式 App 的付费入口分开拥有。
 const heroCatalogs: MessageCatalogs = {
   'zh-CN': { ...messageCatalogs['zh-CN'], workspace: { ...messageCatalogs['zh-CN'].workspace,
-    proValue: value => ({ ...messageCatalogs['zh-CN'].workspace.proValue(value), actionLabel: '与另一个 AI 接着聊' }) } },
+    proValue: value => {
+      const base = messageCatalogs['zh-CN'].workspace.proValue(value)
+      return {
+        ...base,
+        actionLabel: '与另一个 AI 接着聊',
+        example: {
+          ...base.example,
+          before: { ...base.example.before, label: '使用 Chat Memo 前' },
+          after: { ...base.example.after, label: '使用 Chat Memo 后' },
+        },
+      }
+    } } },
   en: { ...messageCatalogs.en, workspace: { ...messageCatalogs.en.workspace,
-    proValue: value => ({ ...messageCatalogs.en.workspace.proValue(value), actionLabel: 'Continue with another AI' }) } },
+    proValue: value => {
+      const base = messageCatalogs.en.workspace.proValue(value)
+      return {
+        ...base,
+        actionLabel: 'Continue with another AI',
+        example: {
+          ...base.example,
+          before: { ...base.example.before, label: 'Before Chat Memo' },
+          after: { ...base.example.after, label: 'After Chat Memo' },
+        },
+      }
+    } } },
 }
 const noop = (): void => {}
 document.documentElement.dataset.platform = 'mac'

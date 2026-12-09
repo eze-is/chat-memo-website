@@ -2,30 +2,23 @@
 @font-face { font-family: MiSans; src: url('/resource/fonts/MiSans-pricing.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 :root { --pricing-ink: #191919; --pricing-secondary: #555; --pricing-muted: #737373; --pricing-brand: #5163cb; }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--pricing-ink); background: #fff; font: 400 16px/1.65 MiSans, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { position: relative; margin: 0; color: var(--pricing-ink); background: #fff; font: 400 16px/1.65 MiSans, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 [hidden] { display: none !important; }
-#navbar-container header { background: rgb(255 255 255 / 94%); }
-#navbar-container header > div, #footer-container footer > div { max-width: 1200px; }
-#navbar-container header span.text-xl { font-weight: 500; }
-#footer-container .space-x-4 { flex-shrink: 0; }
-#footer-container a[title] { flex-shrink: 0; }
-#footer-container .group > .absolute { display: none; }
-#footer-container .group:hover > .absolute, #footer-container .group:focus-within > .absolute { display: block; opacity: 1; }
-.pricing-main { width: min(100%, 948px); margin: 0 auto; padding: 128px 24px 72px; }
+.pricing-main { position: relative; z-index: 1; width: min(100%, 948px); margin: 0 auto; padding: 128px 24px 72px; }
 .pricing-heading { margin: 0 auto 16px; text-align: center; max-width: 680px; }
 .pricing-heading h1 { margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -.02em; line-height: 1.4; }
 .pricing-heading p { margin: 12px 0 0; color: var(--pricing-secondary); font-size: 16px; line-height: 1.8; text-wrap: pretty; }
 /* 沿用桌面端方案页标题下的分段切换：圆角矩形，不用胶囊或玻璃。 */
 .payment-channels-wrap { display: flex; justify-content: center; margin: 0 auto 28px; }
-.payment-channels { display: inline-flex; gap: 3px; padding: 3px; border-radius: 10px; background: #f3f4f6; }
-.payment-channels button { padding: 7px 14px; border: 0; border-radius: 7px; background: transparent; color: var(--pricing-muted); font: 400 13.5px/1.5 MiSans, system-ui, sans-serif; cursor: pointer; white-space: nowrap; transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease; }
+.payment-channels { display: inline-flex; gap: 3px; padding: 3px; border-radius: 11px; background: rgb(255 255 255 / 46%); box-shadow: inset 0 1px 2px rgb(22 20 51 / 5%), 0 0 0 1px rgb(255 255 255 / 68%); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
+.payment-channels button { padding: 7px 14px; border: 0; border-radius: 8px; background: transparent; color: #4a4f6b; font: 400 13.5px/1.5 MiSans, system-ui, sans-serif; cursor: pointer; white-space: nowrap; transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease; }
 .payment-channels button:hover { color: var(--pricing-ink); }
-.payment-channels button[aria-pressed="true"] { background: #fff; color: var(--pricing-ink); box-shadow: 0 1px 3px rgb(0 0 0 / 8%); }
+.payment-channels button[aria-pressed="true"] { background: rgb(255 255 255 / 94%); color: var(--pricing-ink); box-shadow: 0 2px 8px -2px rgb(22 20 51 / 14%), 0 0 0 .5px rgb(22 20 51 / 6%); }
 .payment-channels button:focus-visible { outline: 2px solid var(--pricing-brand); outline-offset: 2px; }
 .plan-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
 .plan-card { position: relative; min-width: 0; padding: 30px; border-radius: 24px; }
-.plan-free { background: #f8f9fc; }
-.plan-pro { background: radial-gradient(ellipse at 12% 0%, rgb(173 205 255 / 7%), transparent 65%), radial-gradient(ellipse at 90% 15%, rgb(214 194 255 / 6%), transparent 60%), rgb(255 255 255 / 78%); box-shadow: 0 8px 15px rgb(0 0 0 / 2%), 0 0 0 .5px rgb(0 0 0 / 9%), inset 0 11px 14px -11px rgb(0 0 0 / 9%), inset 0 -1px 1px rgb(255 255 255 / 90%); backdrop-filter: blur(3px) saturate(160%); }
+.plan-free { background: rgb(255 255 255 / 50%); box-shadow: 0 12px 30px -22px rgb(22 20 51 / 16%), 0 0 0 1px rgb(255 255 255 / 74%), inset 0 1.2px 0 rgb(255 255 255 / 92%); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); }
+.plan-pro { background: radial-gradient(ellipse at 14% 0%, rgb(165 196 255 / 14%), transparent 62%), radial-gradient(ellipse at 88% 12%, rgb(206 184 255 / 12%), transparent 58%), rgb(255 255 255 / 66%); box-shadow: 0 18px 42px -24px rgb(46 53 118 / 22%), 0 0 0 1px rgb(99 102 241 / 16%), inset 0 1.5px 0 rgb(255 255 255 / 98%), inset 0 -1px 1px rgb(255 255 255 / 72%); -webkit-backdrop-filter: blur(22px) saturate(185%); backdrop-filter: blur(22px) saturate(185%); }
 .plan-card h2 { margin: 0; font-size: 21px; font-weight: 500; line-height: 1.5; }
 .plan-pro h2 { color: var(--pricing-brand); }
 .plan-description { margin: 6px 0 0; min-height: 26px; color: var(--pricing-muted); font-size: 15px; line-height: 1.7; }
@@ -58,11 +51,6 @@ body { margin: 0; color: var(--pricing-ink); background: #fff; font: 400 16px/1.
 :focus-visible { outline: 2px solid var(--pricing-brand); outline-offset: 4px; }
 @media (min-width: 641px) and (max-width: 850px) { .plan-description { min-height: 52px; } }
 @media (max-width: 640px) {
-    #footer-container .space-x-4 { position: relative; }
-    #footer-container .space-x-4 .group { position: static; }
-    #footer-container .group > .absolute { left: 0; right: auto; width: 240px; max-width: calc(100vw - 48px); }
-    #footer-container .group > .absolute > div { max-width: 100%; }
-    #footer-container .group > .absolute p { white-space: normal; }
     .pricing-main { padding: 108px 20px 44px; }
     .pricing-heading { text-align: left; margin-bottom: 14px; }
     .pricing-heading h1 { font-size: 26px; }
@@ -76,7 +64,7 @@ body { margin: 0; color: var(--pricing-ink); background: #fff; font: 400 16px/1.
     .purchase-notes { margin: 30px 4px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .payment-channels button { transition: none; } }
-@media (prefers-reduced-transparency: reduce) { .plan-pro { background: #fff; backdrop-filter: none; } }
+@media (prefers-reduced-transparency: reduce) { .plan-free, .plan-pro, .payment-channels { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (forced-colors: active) { .plan-card, .payment-channels button[aria-pressed="true"] { border: 1px solid CanvasText; } }
 
 @media (max-width: 359px) { .price-amount { font-size: 36px; } .early-bird { padding-inline: 6px; font-size: 12px; } }

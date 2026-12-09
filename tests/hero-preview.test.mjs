@@ -6,6 +6,8 @@ import fs from 'node:fs'
 const source = fs.readFileSync(new URL('../hero-preview.js', import.meta.url), 'utf8')
 class Element {
   listeners = new Map(); dataset = {}; attributes = new Map(); children = []; hidden = true
+  classList = { set: new Set(), toggle(k, v) { if (v) this.set.add(k); else this.set.delete(k) }, add(k) { this.set.add(k) }, remove(k) { this.set.delete(k) } }
+  style = { props: new Map(), setProperty(k, v) { this.props.set(k, v) } }
   addEventListener(type, fn) { this.listeners.set(type, [...(this.listeners.get(type) ?? []), fn]) }
   fire(type, event = {}) { for (const fn of this.listeners.get(type) ?? []) fn({ target: this, preventDefault() {}, ...event }) }
   setAttribute(key, value) { this.attributes.set(key, value) }
@@ -13,8 +15,10 @@ class Element {
   contains(target) { return target === this || this.children.some(child => child.contains(target)) }
   focus() { this.focused = true }
 }
-function harness(locale = 'zh-CN') {
-  const root = new Element(), frame = new Element(), video = new Element(), desktop = new Element(), plugin = new Element(), trigger = new Element(), menu = new Element(), desktopLayer = new Element(), pluginLayer = new Element(), pluginPoster = new Element()
+function harness(locale = 'zh-CN', innerWidth = 1440) {
+  const root = new Element(), frame = new Element(), extFrame = new Element(), extMobileImg = new Element()
+  const desktop = new Element(), plugin = new Element(), trigger = new Element(), menu = new Element()
+  const winExt = new Element(), focusDesktop = new Element()
   const doc = new Element(), win = new Element(), reduced = new Element()
   doc.documentElement = { lang: locale }; doc.hidden = false; reduced.matches = false
   plugin.children = [trigger, menu]
@@ -22,25 +26,48 @@ function harness(locale = 'zh-CN') {
   cta.children = [ctaTrigger, ctaMenu]
   plugin.querySelector = selector => ({ '.hero-extension-trigger': trigger, '.hero-extension-menu': menu }[selector])
   cta.querySelector = selector => ({ '.hero-extension-trigger': ctaTrigger, '.hero-extension-menu': ctaMenu }[selector])
-  doc.querySelectorAll = () => [plugin, cta]
-  root.querySelector = selector => ({ iframe: frame, video, '[data-preview-desktop]': desktopLayer, '[data-preview-plugin]': pluginLayer, '[data-plugin-poster]': pluginPoster }[selector])
+  doc.querySelectorAll = selector => selector === '.hero-actions .download-dropdown' ? [plugin, cta] : []
+  root.querySelector = selector => ({
+    'iframe[data-hero-desktop]': frame,
+    iframe: frame,
+    'iframe[data-hero-ext]': extFrame,
+    '[data-ext-mobile-img]': extMobileImg,
+  }[selector])
   doc.querySelector = selector => ({ '[data-hero-preview]': root, '.hero-action-secondary .download-dropdown': plugin }[selector])
-  doc.getElementById = id => ({ 'hero-desktop-download-btn': desktop, 'hero-download-btn': trigger, 'hero-extension-menu': menu }[id])
+  doc.getElementById = id => ({
+    'hero-desktop-download-btn': desktop,
+    'hero-download-btn': trigger,
+    'hero-extension-menu': menu,
+    'l-win-ext': winExt,
+    'l-focus-desktop': focusDesktop,
+  }[id])
   const messages = []
+  const extMessages = []
   frame.contentWindow = { postMessage: message => messages.push(message) }
+  extFrame.contentWindow = { postMessage: message => extMessages.push(message) }
   frame.dataset.src = '/resource/hero-desktop/index.html'
-  Object.defineProperty(frame, 'src', { get: () => frame.attributes.get('src'), set: value => frame.attributes.set('src', value) })
-  pluginPoster.dataset.src = '/resource/images/video_cover.jpg'
-  Object.defineProperty(pluginPoster, 'src', { get: () => pluginPoster.attributes.get('src'), set: value => pluginPoster.attributes.set('src', value) })
-  video.paused = true; video.playCount = 0
-  video.pause = () => { video.paused = true }
-  video.play = () => { video.playCount++; video.paused = false; return Promise.resolve() }
+  extFrame.dataset.src = '/resource/hero-extension-demo.html'
+  extMobileImg.dataset.src = '/resource/home-prism/all-platforms-full-format.webp'
+  for (const el of [frame, extFrame, extMobileImg]) {
+    Object.defineProperty(el, 'src', { get: () => el.attributes.get('src'), set: value => el.attributes.set('src', value) })
+  }
   let observer
-  class Observer { constructor(callback) { this.callback = callback; observer = this } observe() {} disconnect() { this.disconnected = true } fire(ratio) { this.callback([{ intersectionRatio: ratio }]) } }
-  vm.runInNewContext(source, { document: doc, location: { href: 'https://chatmemo.ai/zh-CN/', origin: 'https://chatmemo.ai' }, URL, matchMedia: () => reduced, IntersectionObserver: Observer, addEventListener: win.addEventListener.bind(win) })
+  class Observer { constructor(callback) { this.callback = callback; if (!observer) observer = this } observe() {} disconnect() { this.disconnected = true } fire(ratio) { this.callback([{ intersectionRatio: ratio, isIntersecting: ratio > 0 }]) } }
+  vm.runInNewContext(source, {
+    window: { innerWidth, scrollY: 0, addEventListener: win.addEventListener.bind(win) },
+    document: doc,
+    location: { href: 'https://chatmemo.ai/zh-CN/', origin: 'https://chatmemo.ai' },
+    URL,
+    matchMedia: () => reduced,
+    IntersectionObserver: Observer,
+    requestAnimationFrame: fn => fn(0),
+    addEventListener: win.addEventListener.bind(win),
+  })
   const ready = event => win.fire('message', { origin: 'https://chatmemo.ai', source: frame.contentWindow, data: { type: 'chatmemo:hero:ready' }, ...event })
-  return { root, frame, video, desktop, plugin, trigger, menu, cta, ctaTrigger, ctaMenu, doc, win, reduced, messages, observer, ready, pluginPoster }
+  const extReady = event => win.fire('message', { origin: 'https://chatmemo.ai', source: extFrame.contentWindow, data: { type: 'chatmemo:ext:ready' }, ...event })
+  return { root, frame, extFrame, extMobileImg, desktop, plugin, trigger, menu, cta, ctaTrigger, ctaMenu, winExt, focusDesktop, doc, win, reduced, messages, extMessages, observer, ready, extReady }
 }
+
 test('默认桌面端，进入可见区域才加载；只接受自己frame的就绪消息', () => {
   const h = harness()
   assert.equal(h.root.dataset.preview, 'desktop'); assert.equal(h.frame.src, undefined)
@@ -50,25 +77,48 @@ test('默认桌面端，进入可见区域才加载；只接受自己frame的就
   assert.equal(h.messages.length, 0)
   h.ready(); assert.equal(h.messages.at(-1).playing, true)
 })
+
 test('首页不在演示下方生成第二组可见Tab', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')
   assert.equal(html.includes('data-hero-tab-controls'), false)
   assert.equal(html.includes('hero-preview-tabs'), false)
 })
-test('悬停或键盘聚焦切换预览；下载点击没有被脚本接管', () => {
+
+test('首屏双窗通过点击后窗切换，两颗 CTA 按钮不劫持舞台且不接管下载点击', () => {
   const h = harness(); h.observer.fire(1); h.ready()
-  assert.equal(h.pluginPoster.src, undefined)
+  assert.equal(h.extFrame.src, undefined)
+  // 悬停或聚焦首屏 CTA 按钮不切换舞台
   h.plugin.fire('pointerenter', { pointerType: 'mouse' })
-  assert.equal(h.root.dataset.preview, 'plugin'); assert.equal(h.video.paused, false); assert.equal(h.messages.at(-1).playing, false)
-  assert.equal(h.pluginPoster.src, '/resource/images/video_cover.jpg')
-  assert.equal(h.root.dataset.pluginReady, undefined)
-  h.pluginPoster.fire('load')
-  assert.equal(h.root.dataset.pluginReady, 'true')
-  h.desktop.fire('focus')
-  assert.equal(h.root.dataset.preview, 'desktop'); assert.equal(h.video.paused, true); assert.equal(h.messages.at(-1).playing, true)
+  assert.equal(h.root.dataset.preview, 'desktop'); assert.equal(h.root.dataset.active, 'desktop')
+  h.plugin.fire('focusin')
+  assert.equal(h.root.dataset.preview, 'desktop')
   assert.equal(h.desktop.listeners.has('click'), false)
-  h.plugin.fire('focusin'); assert.equal(h.root.dataset.preview, 'plugin')
+  // 点击后方插件窗切到插件态并懒加载 live iframe
+  h.winExt.fire('click')
+  assert.equal(h.root.dataset.preview, 'plugin'); assert.equal(h.root.dataset.active, 'ext')
+  assert.equal(new URL(h.extFrame.src).searchParams.get('locale'), 'zh-CN')
+  assert.equal(h.messages.at(-1).playing, false)
+  h.extReady()
+  assert.equal(h.extMessages.at(-1).playing, true)
+  // 点击桌面窗或悬停桌面按钮都不会误触发
+  h.desktop.fire('focus')
+  assert.equal(h.root.dataset.preview, 'plugin')
+  h.focusDesktop.fire('click')
+  assert.equal(h.root.dataset.preview, 'desktop'); assert.equal(h.root.dataset.active, 'desktop')
+  assert.equal(h.messages.at(-1).playing, true); assert.equal(h.extMessages.at(-1).playing, false)
 })
+
+test('手机端切到插件态按需懒加载插件动画 iframe，并以静态高清图兜底首帧', () => {
+  const h = harness('en', 390); h.observer.fire(1); h.ready()
+  assert.equal(h.extFrame.src, undefined); assert.equal(h.extMobileImg.src, undefined)
+  h.winExt.fire('click')
+  assert.equal(h.root.dataset.active, 'ext')
+  assert.equal(h.extMobileImg.src, '/resource/home-prism/all-platforms-full-format.webp')
+  assert.equal(new URL(h.extFrame.src).searchParams.get('locale'), 'en')
+  h.extReady()
+  assert.equal(h.extMessages.at(-1).playing, true)
+})
+
 test('下拉支持悬停、点击、Escape和外部关闭，触摸不会被hover提前打开', () => {
   const h = harness()
   h.plugin.fire('pointerenter', { pointerType: 'touch' }); assert.equal(h.menu.hidden, true)
@@ -77,6 +127,7 @@ test('下拉支持悬停、点击、Escape和外部关闭，触摸不会被hover
   h.plugin.fire('pointerenter', { pointerType: 'mouse' }); assert.equal(h.menu.hidden, false)
   h.doc.fire('click', { target: new Element() }); assert.equal(h.menu.hidden, true)
 })
+
 test('离屏、后台及减少动态暂停；BFCcache恢复后继续，不重建桌面窗口', () => {
   const h = harness('ja'); h.observer.fire(1); h.ready()
   const initialSource = h.frame.src
@@ -86,14 +137,6 @@ test('离屏、后台及减少动态暂停；BFCcache恢复后继续，不重建
   h.doc.hidden = false; h.reduced.matches = true; h.reduced.fire('change'); assert.equal(h.messages.at(-1).playing, false)
   h.reduced.matches = false; h.win.fire('pagehide'); assert.equal(h.messages.at(-1).playing, false)
   h.win.fire('pageshow', { persisted: true }); assert.equal(h.frame.src, initialSource); assert.equal(h.messages.at(-1).playing, true)
-})
-test('退出或切换后，迟到的视频play结果不能重新开始播放', async () => {
-  const h = harness(); h.observer.fire(1); h.ready()
-  let finish
-  h.video.play = () => new Promise(resolve => { finish = () => { h.video.paused = false; resolve() } })
-  h.plugin.fire('focusin'); h.win.fire('pagehide'); finish()
-  await Promise.resolve(); await Promise.resolve()
-  assert.equal(h.video.paused, true)
 })
 
 test('页尾菜单可独立操作，不切换首屏预览，点击另一组时关闭原菜单', () => {

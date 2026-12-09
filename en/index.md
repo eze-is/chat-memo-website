@@ -7,9 +7,10 @@
 - Pricing: https://chatmemo.ai/en/pricing (Free / Pro: US$49 / year · CNY 99 / year, early bird)
 - Updates: https://chatmemo.ai/en/updates
 
-## Auto-save every AI chat. Continue with any AI.
+## Back up every AI chat.
+ Let every AI remember you
 
-Chat Memo saves your chats from ChatGPT, Claude, DeepSeek and more in real time as your private, searchable memory. Keep your conversations and pick up with another AI, anytime.
+Chat Memo automatically backs up your chats across ChatGPT, Claude, DeepSeek, Codex, and more into private, searchable local memory. Pick up in any AI, review past work, and uncover insights anytime.
 
 ## Your next idea comes from all your past ideas
 
@@ -53,20 +54,20 @@ I deeply understand how precious the sparks of inspiration in AI conversations a
 
 Chat Memo's goal is to help everyone build an "AI Memory Hub," truly transforming our interactions with AI into a durable and evolving knowledge base. I look forward to you joining this journey of progress with AI.
 
-## Still have questions?
+## FAQ
 
-### Is my data safe?
+### How does Chat Memo compare with the built-in memory in ChatGPT or Claude?
 
-Absolutely safe. All data is stored on your computer by default. We never touch or analyze any of your conversation content. Your data belongs only to you.
+Built-in AI memory only keeps brief preference summaries locked to one platform and one account. Chat Memo connects 18+ leading AI tools and stores your complete conversations, code, equations, and images locally on your computer. Search them offline in seconds, or pick up with a different model or account.
 
-### Is Chat Memo free?
+### Do I need to remind AI to use Chat Memo when switching tools?
 
-Saving, reading and keyword search are free. Pro lets you pick up a conversation in another AI app. See [Pricing](https://chatmemo.ai/pricing) for the current plans, prices and billing terms.
+No. Connect in one click and chat as usual. Whenever your question touches past chats or personal context, your AI can look them up on its own. If it doesn’t trigger automatically, simply start with “Use Chat Memo to recall this.”
 
-### What new platforms will be supported in the future?
+### Where are my conversations stored? Are they private?
 
-Claude is already supported. You can see all supported services in the extension's Platform settings. For another AI service, tell us through [Feedback](https://chatmemo.ai/feedback); requests help us set priorities.
+Every saved chat, code block, and image stays 100% locally on your own computer. Chat Memo never uploads them to servers, collects them, or uses them to train models, and you can read and search them offline anytime.
 
 ## Start Building Your AI Memory Assets
 
-It’s free and ready in seconds. Add Chat Memo to your computer or browser now and instantly start turning every AI conversation into a lasting asset.
+Install Chat Memo on your computer or in your browser in seconds, and turn every AI chat into lasting knowledge

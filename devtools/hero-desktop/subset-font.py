@@ -2,8 +2,7 @@
 from pathlib import Path
 from fontTools import subset
 root = Path(__file__).resolve().parent
-website = root.parents[1]
-desktop = website.parent / 'desktop'
+desktop = next((p / 'desktop' for p in root.parents if (p / 'desktop' / 'package.json').is_file()), root.parents[2] / 'desktop')
 characters = ''.join(chr(code) for code in range(32, 127))
 files = list(root.glob('*.tsx')) + list((desktop / 'src/renderer/src/i18n').rglob('*.ts'))
 characters += ''.join(p.read_text() for p in files)

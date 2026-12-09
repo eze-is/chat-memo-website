@@ -371,6 +371,37 @@ function localizeAttributesAndText(document, page, locale, dictionary) {
                 if (!Object.hasOwn(dictionary, labelKey)) throw new Error(`Missing ${locale}.${page}.${labelKey}`);
                 setAttr(node, 'aria-label', dictionary[labelKey]);
             }
+            for (const [keyAttr, targetAttr] of [
+                ['data-copy-key', 'data-copy-text'],
+                ['data-copied-label-key', 'data-copied-label'],
+                ['data-before-eyebrow-key', 'data-before-eyebrow'],
+                ['data-after-eyebrow-key', 'data-after-eyebrow'],
+                ['data-before-num-key', 'data-before-num'],
+                ['data-after-num-key', 'data-after-num']
+            ]) {
+                const k = attr(node, keyAttr);
+                if (k) {
+                    if (!Object.hasOwn(dictionary, k)) throw new Error(`Missing ${locale}.${page}.${k}`);
+                    setAttr(node, targetAttr, dictionary[k]);
+                }
+            }
+            const zhSrc = attr(node, 'data-zh-src');
+            const enSrc = attr(node, 'data-en-src');
+            if (zhSrc && enSrc) setAttr(node, 'src', locale === 'zh-CN' ? zhSrc : enSrc);
+            const zhLazy = attr(node, 'data-zh-lazy-src');
+            const enLazy = attr(node, 'data-en-lazy-src');
+            if (zhLazy && enLazy) setAttr(node, 'data-lazy-src', locale === 'zh-CN' ? zhLazy : enLazy);
+            const zhDataSrc = attr(node, 'data-zh-data-src');
+            const enDataSrc = attr(node, 'data-en-data-src');
+            if (zhDataSrc && enDataSrc) setAttr(node, 'data-src', locale === 'zh-CN' ? zhDataSrc : enDataSrc);
+            const zhSrcset = attr(node, 'data-zh-srcset');
+            const enSrcset = attr(node, 'data-en-srcset');
+            if (zhSrcset && enSrcset) setAttr(node, 'srcset', locale === 'zh-CN' ? zhSrcset : enSrcset);
+            const navPage = attr(node, 'data-nav-page');
+            if (navPage !== undefined) {
+                if (navPage === page) setAttr(node, 'aria-current', 'page');
+                else removeAttr(node, 'aria-current');
+            }
             if (node.tagName === 'button' && attr(node, 'data-site-locale-option') !== undefined) {
                 if (attr(node, 'data-site-locale-option') === locale) setAttr(node, 'aria-current', 'true');
                 else removeAttr(node, 'aria-current');
@@ -403,7 +434,7 @@ function render(page, locale, neutral = false) {
     head.childNodes = head.childNodes.filter(node => !(
         (node.tagName === 'link' && attr(node, 'rel') === 'stylesheet' &&
             attr(node, 'href')?.split('?')[0] === '/resource/marketing-utilities.css') ||
-        (node.tagName === 'link' && attr(node, 'rel') === 'stylesheet' && ['/download-dialog.css', '/resource/download-page/dialog.css'].includes(attr(node, 'href')?.split('?')[0])) ||
+        (node.tagName === 'link' && attr(node, 'rel') === 'stylesheet' && ['/download-dialog.css', '/resource/download-page/dialog.css', '/resource/site-chrome.css'].includes(attr(node, 'href')?.split('?')[0])) ||
         node.tagName === 'script' && (
             attr(node, 'src')?.split('?')[0] === '/site-download.js' ||
             attr(node, 'data-early-language-route') !== undefined ||
@@ -419,7 +450,7 @@ function render(page, locale, neutral = false) {
         head.childNodes.splice(nav, 0, ...parseFragment('<script src="/site-i18n.js"></script>').childNodes);
         appendMarkup(head, analyticsScript(page));
     }
-    appendMarkup(head, '<link rel="stylesheet" href="/resource/download-page/dialog.css"><script src="/site-download.js" defer></script>');
+    appendMarkup(head, '<link rel="stylesheet" href="/resource/site-chrome.css"><link rel="stylesheet" href="/resource/download-page/dialog.css"><script src="/site-download.js" defer></script>');
     // 旧 CDN 将工具类插在 head 末尾，保持它与手写样式的覆盖顺序。
     appendMarkup(head, '<link rel="stylesheet" href="/resource/marketing-utilities.css">');
     const catalog = catalogs[locale];
@@ -434,6 +465,7 @@ function render(page, locale, neutral = false) {
     setHtml(byId(document, 'footer-container'), components.footer);
     let body = null;
     visit(document, node => { if (node.tagName === 'body') body = node; });
+    setAttr(body, 'data-page', page);
     body.childNodes = body.childNodes.filter(node => attr(node, 'id') !== 'download-dialog');
     while (body.childNodes.at(-1)?.nodeName === '#text' && !body.childNodes.at(-1).value.trim()) body.childNodes.pop();
     appendMarkup(body, components['download-dialog'].trim());
@@ -463,20 +495,35 @@ function render(page, locale, neutral = false) {
             else removeAttr(filmVideo, 'data-film-fallback');
         }
     }
+    localizeAttributesAndText(document, page, locale, dictionary);
     {
-        const assets = ['/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/download-page/dialog.css'];
-        if (page === 'downloads') assets.push('/resource/download-page/page.css');
-        if (page === 'pricing') assets.push('/pricing.css', '/pricing-region.js');
-        if (page === 'home') assets.push(
-            '/hero-preview.js', '/hero-preview.css', '/resource/download-effects.css',
-            '/resource/videos/video.mp4', '/resource/videos/frame_2_demo.mp4', '/resource/videos/frame_3_demo.mp4',
-            '/resource/icons/dmg/openai-logo.png', '/resource/icons/dmg/gemini-logo.png',
-            '/resource/icons/dmg/claude-logo.png', '/resource/icons/dmg/deepseek-logo.png',
-            '/resource/icons/dmg/green-bubble.png', '/resource/icons/dmg/blue-bubble.png',
-            '/resource/icons/dmg/orange-bubble.png', '/resource/icons/dmg/purple-bubble.png'
-        );
+        const assets = ['/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/site-chrome.css', '/resource/download-page/dialog.css'];
+        if (page === 'downloads') assets.push('/resource/download-page/page.css', '/resource/refraction-bg.js');
+        if (page === 'pricing') assets.push('/pricing.css', '/pricing-region.js', '/resource/refraction-bg.js');
+        if (page === 'home') {
+            assets.push(
+                '/hero-preview.js', '/hero-preview.css', '/resource/download-effects.css', '/resource/refraction-bg.js',
+                '/resource/hero-desktop/poster.webp',
+                '/resource/icons/dmg/openai-logo.png', '/resource/icons/dmg/gemini-logo.png',
+                '/resource/icons/dmg/claude-logo.png', '/resource/icons/dmg/deepseek-logo.png',
+                '/resource/icons/dmg/green-bubble.png', '/resource/icons/dmg/blue-bubble.png',
+                '/resource/icons/dmg/orange-bubble.png', '/resource/icons/dmg/purple-bubble.png'
+            );
+            const prismDir = path.join(root, 'resource', 'home-prism');
+            if (fs.existsSync(prismDir)) {
+                for (const file of fs.readdirSync(prismDir)) {
+                    if (/\.(webp|jpg|png)$/.test(file)) assets.push(`/resource/home-prism/${file}`);
+                }
+            }
+            const prismDmgDir = path.join(prismDir, 'dmg');
+            if (fs.existsSync(prismDmgDir)) {
+                for (const file of fs.readdirSync(prismDmgDir)) {
+                    if (/\.(webp|png)$/.test(file)) assets.push(`/resource/home-prism/dmg/${file}`);
+                }
+            }
+        }
         visit(document, node => {
-            for (const name of ['src', 'href']) {
+            for (const name of ['src', 'srcset', 'href', 'poster', 'data-poster', 'data-lazy-src', 'data-src']) {
                 const value = attr(node, name)?.split('?')[0];
                 if (!assets.includes(value)) continue;
                 const hash = createHash('sha256').update(fs.readFileSync(path.join(root, value))).digest('hex').slice(0, 12);
@@ -484,7 +531,6 @@ function render(page, locale, neutral = false) {
             }
         });
     }
-    localizeAttributesAndText(document, page, locale, dictionary);
     updateHead(document, page, locale, dictionary);
     // parse5 会把 </html> 后的换行重新归入 body；不保留末尾换行可保证二次生成字节稳定。
     const html = serialize(document).replace(/[ \t]+(?=\n)/g, '').trimEnd();

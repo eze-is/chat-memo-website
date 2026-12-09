@@ -1,71 +1,72 @@
-<!-- Navigation Component -->
-<header class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-sm border-b border-gray-200">
-    <div class="container mx-auto px-6 py-4">
-        <div class="flex justify-between items-center">
-            <div class="flex shrink-0 items-center space-x-3 whitespace-nowrap">
-                <img src="resource/icons/logo.png" alt="Chat Memo" class="h-8 w-8">
-                <span class="text-xl font-bold text-gray-900">Chat Memo</span>
-            </div>
-            <nav class="hidden lg:flex space-x-4 xl:space-x-8 whitespace-nowrap">
-                <a href="/" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center min-h-[40px]" data-key="nav-overview">概览</a>
-                <a href="/welcome.html" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center min-h-[40px]" data-key="nav-guide">入门指南</a>
-                <a href="/updates.html" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center min-h-[40px]" data-key="nav-updates">更新日志</a>
-                <a href="/pricing" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center min-h-[40px]" data-key="nav-pricing">定价</a>
-                <a href="/get" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center min-h-[40px]" data-key="nav-downloads">下载</a>
-                <a href="/feedback" target="_blank" rel="noopener noreferrer" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center min-h-[40px]" data-key="nav-feedback">反馈</a>
-            </nav>
-            <div class="flex shrink-0 items-center gap-3">
-                <div data-site-locale-menu class="relative shrink-0">
-                    <button type="button" data-site-locale-trigger aria-label="Language" data-aria-label-key="language-label" aria-expanded="false" aria-controls="site-locale-options" class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 aria-expanded:border-blue-300 aria-expanded:bg-blue-50 aria-expanded:text-blue-700">
-                        <!-- Lucide Languages (ISC): Copyright (c) 2026 Lucide Icons and Contributors.
-                             Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that this copyright and permission notice appear in all copies. -->
-                        <svg aria-hidden="true" focusable="false" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                            <path d="m5 8 6 6"></path>
-                            <path d="m4 14 6-6 2-3"></path>
-                            <path d="M2 5h12"></path>
-                            <path d="M7 2h1"></path>
-                            <path d="m22 22-5-10-5 10"></path>
-                            <path d="M14 18h6"></path>
-                        </svg>
-                    </button>
-                    <div id="site-locale-options" data-site-locale-options hidden class="absolute right-0 top-full z-[60] mt-2 w-40 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl shadow-gray-900/10">
-                        <button type="button" data-site-locale-option="zh-CN" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 aria-[current=true]:bg-blue-50 aria-[current=true]:text-blue-700">
-                            <span>简体中文</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
-                        </button>
-                        <button type="button" data-site-locale-option="en" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 aria-[current=true]:bg-blue-50 aria-[current=true]:text-blue-700">
-                            <span>English</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
-                        </button>
-                        <button type="button" data-site-locale-option="ja" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 aria-[current=true]:bg-blue-50 aria-[current=true]:text-blue-700">
-                            <span>日本語</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
-                        </button>
-                        <button type="button" data-site-locale-option="es" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 aria-[current=true]:bg-blue-50 aria-[current=true]:text-blue-700">
-                            <span>Español</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
-                        </button>
-                    </div>
-                </div>
-                <a href="/get" data-desktop-download-primary class="hidden lg:flex items-center justify-center bg-gray-900 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition text-sm min-h-[40px] whitespace-nowrap">
-                    <span class="text-center" data-key="nav-desktop">下载 Chat Memo</span>
-                </a>
-                <button type="button" id="mobile-menu-button" aria-label="Menu" data-aria-label-key="nav-menu" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 aria-expanded:border-blue-300 aria-expanded:bg-blue-50 aria-expanded:text-blue-700">
-                    <svg aria-hidden="true" focusable="false" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+<!-- Navigation Component (Prism Shared Chrome) -->
+<header class="cm-site-nav fixed top-0 left-0 right-0 z-50">
+    <div class="cm-nav-canopy" aria-hidden="true">
+        <div class="cm-nav-frost"></div>
+        <div class="cm-nav-prism" id="l-nav-prism" data-prism-bg data-prism-mode="canopy" data-prism-particles="false" data-prism-sleep="1"></div>
+    </div>
+    <div class="cm-nav-in">
+        <a href="/" class="cm-nav-brand flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+            <img src="resource/icons/logo.png" alt="Chat Memo" width="28" height="28" class="h-7 w-7 block">
+            <span>Chat Memo</span>
+        </a>
+        <nav class="cm-nav-links hidden lg:flex items-center whitespace-nowrap">
+            <a href="/" class="cm-nav-link" data-nav-page="home" data-key="nav-overview">概览</a>
+            <a href="/updates.html" class="cm-nav-link" data-nav-page="updates" data-key="nav-updates">更新日志</a>
+            <a href="/pricing" class="cm-nav-link" data-nav-page="pricing" data-key="nav-pricing">定价</a>
+            <a href="/get" class="cm-nav-link" data-nav-page="downloads" data-key="nav-downloads">下载</a>
+            <a href="/feedback" target="_blank" rel="noopener noreferrer" class="cm-nav-link" data-key="nav-feedback">反馈</a>
+        </nav>
+        <div class="cm-nav-right flex shrink-0 items-center gap-2.5">
+            <div data-site-locale-menu class="relative shrink-0">
+                <button type="button" data-site-locale-trigger aria-label="Language" data-aria-label-key="language-label" aria-expanded="false" aria-controls="site-locale-options" class="cm-lang-btn flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                    <!-- Lucide Languages (ISC): Copyright (c) 2026 Lucide Icons and Contributors. -->
+                    <svg aria-hidden="true" focusable="false" class="h-[17px] w-[17px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="m5 8 6 6"></path>
+                        <path d="m4 14 6-6 2-3"></path>
+                        <path d="M2 5h12"></path>
+                        <path d="M7 2h1"></path>
+                        <path d="m22 22-5-10-5 10"></path>
+                        <path d="M14 18h6"></path>
                     </svg>
                 </button>
+                <div id="site-locale-options" data-site-locale-options hidden class="cm-lang-menu absolute right-0 top-full z-[60] mt-2 w-40 rounded-2xl p-1.5">
+                    <button type="button" data-site-locale-option="zh-CN" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                        <span>简体中文</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
+                    </button>
+                    <button type="button" data-site-locale-option="en" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                        <span>English</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
+                    </button>
+                    <button type="button" data-site-locale-option="ja" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                        <span>日本語</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
+                    </button>
+                    <button type="button" data-site-locale-option="es" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                        <span>Español</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
+                    </button>
+                </div>
             </div>
+            <a href="/get" data-desktop-download-primary class="hidden lg:flex cm-nav-dl items-center justify-center font-semibold transition text-sm whitespace-nowrap">
+                <span class="text-center" data-key="nav-desktop">下载 Chat Memo</span>
+            </a>
+            <button type="button" id="mobile-menu-button" aria-label="Menu" data-aria-label-key="nav-menu" aria-expanded="false" aria-controls="mobile-menu" class="cm-lang-btn lg:hidden flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                <svg aria-hidden="true" focusable="false" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
         </div>
-        <!-- 移动端导航菜单 -->
-        <div id="mobile-menu" class="hidden lg:hidden mt-4 pb-4 border-t border-gray-200">
-            <nav class="flex flex-col space-y-3 pt-4">
-                <a href="/" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center py-3 px-4 rounded-lg hover:bg-gray-50 min-h-[48px]" data-key="nav-overview">概览</a>
-                <a href="/welcome.html" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center py-3 px-4 rounded-lg hover:bg-gray-50 min-h-[48px]" data-key="nav-guide">入门指南</a>
-                <a href="/updates.html" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center py-3 px-4 rounded-lg hover:bg-gray-50 min-h-[48px]" data-key="nav-updates">更新日志</a>
-                <a href="/pricing" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center py-3 px-4 rounded-lg hover:bg-gray-50 min-h-[48px]" data-key="nav-pricing">定价</a>
-                <a href="/get" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center py-3 px-4 rounded-lg hover:bg-gray-50 min-h-[48px]" data-key="nav-downloads">下载</a>
-                <a href="/feedback" target="_blank" rel="noopener noreferrer" class="text-gray-600 hover:text-gray-900 transition flex items-center justify-center py-3 px-4 rounded-lg hover:bg-gray-50 min-h-[48px]" data-key="nav-feedback">反馈</a>
-                <a href="/get" data-desktop-download-primary class="bg-gray-900 hover:bg-gray-700 text-white font-semibold py-3 px-4 rounded-lg transition text-sm min-h-[48px] flex items-center justify-center">
+    </div>
+    <!-- 移动端导航菜单 -->
+    <div id="mobile-menu" class="cm-mobile-menu hidden lg:hidden">
+        <nav class="flex flex-col space-y-1.5 px-5 py-4">
+            <a href="/" class="cm-mobile-link" data-nav-page="home" data-key="nav-overview">概览</a>
+            <a href="/updates.html" class="cm-mobile-link" data-nav-page="updates" data-key="nav-updates">更新日志</a>
+            <a href="/pricing" class="cm-mobile-link" data-nav-page="pricing" data-key="nav-pricing">定价</a>
+            <a href="/get" class="cm-mobile-link" data-nav-page="downloads" data-key="nav-downloads">下载</a>
+            <a href="/feedback" target="_blank" rel="noopener noreferrer" class="cm-mobile-link" data-key="nav-feedback">反馈</a>
+            <div class="pt-2">
+                <a href="/get" data-desktop-download-primary class="cm-nav-dl cm-nav-dl--mobile flex w-full items-center justify-center font-semibold transition text-sm min-h-[46px]">
                     <span data-key="nav-desktop-mobile">下载 Chat Memo</span>
                 </a>
-            </nav>
-        </div>
+            </div>
+        </nav>
     </div>
 </header>
