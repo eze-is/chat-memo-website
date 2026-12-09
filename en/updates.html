@@ -264,6 +264,40 @@
         }
     };
 
+    // 统一出口转化追踪：只记稳定语义动作（插件商店、桌面安装包、反馈），不依赖翻译文案，不干扰导航或下载弹窗。
+    const DESKTOP_OS = { mac: true, 'mac-intel': true, win: true };
+    const GATEWAY_HOSTS = ['chatmemo.ai', 'www.chatmemo.ai', 'localhost', '127.0.0.1', '[::1]'];
+    function resolveDownloadOs(anchor, target) {
+        const attrOs = anchor.getAttribute?.('data-download-os');
+        if (attrOs && DESKTOP_OS[attrOs]) return attrOs;
+        if (GATEWAY_HOSTS.includes(target.hostname) && target.search === '?link=website') {
+            const match = /^\/desktop\/download\/(mac|mac-intel|win)\/?$/.exec(target.pathname);
+            if (match) return match[1];
+        }
+        return null;
+    }
+
+    document.addEventListener?.('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const anchor = event.target?.closest?.('a[href]');
+        if (!anchor) return;
+        const href = anchor.getAttribute?.('href');
+        if (!href || href.startsWith('#')) return;
+        let target;
+        try { target = new URL(href, window.location.href); } catch { return; }
+        const uiLanguage = document.documentElement?.lang || window.SiteI18n?.getLocale?.() || 'en';
+        const os = resolveDownloadOs(anchor, target);
+        if (os) {
+            window.SiteAnalytics.track('desktop_download_click', { event_category: 'conversion', os, page, ui_language: uiLanguage });
+        } else if (target.hostname === 'chromewebstore.google.com' && target.pathname.startsWith('/detail/')) {
+            window.SiteAnalytics.track('add_to_chrome', { event_category: 'conversion', store: 'chrome', page, ui_language: uiLanguage });
+        } else if (target.hostname === 'microsoftedge.microsoft.com' && target.pathname.startsWith('/addons/detail/')) {
+            window.SiteAnalytics.track('add_to_edge', { event_category: 'conversion', store: 'edge', page, ui_language: uiLanguage });
+        } else if (target.origin === window.location.origin && target.pathname === '/feedback') {
+            window.SiteAnalytics.track('feedback_click', { event_category: 'engagement', page, ui_language: uiLanguage });
+        }
+    });
+
     function start() {
         window.dataLayer ||= [];
         window.gtag = gtag;

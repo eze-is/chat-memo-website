@@ -257,30 +257,6 @@ SiteI18n.redirectToCanonical("home");</script>
 
     <script src="/site-nav.js?v=58b85aba016e"></script>
     <script>
-        function trackButtonClick(buttonName, buttonType, destination) {
-            const target = new URL(destination, window.location.href);
-            let eventName = 'button_click';
-            let eventCategory = 'engagement';
-            if (target.hostname === 'chromewebstore.google.com' && target.pathname.startsWith('/detail/')) {
-                eventName = 'add_to_chrome';
-                eventCategory = 'conversion';
-            } else if (target.origin === window.location.origin && target.pathname === '/feedback') {
-                eventName = 'feedback_click';
-            } else if (target.origin === window.location.origin && (target.pathname !== window.location.pathname || target.hash.length > 1)) {
-                eventName = 'navigation_click';
-                eventCategory = 'navigation';
-            }
-            window.SiteAnalytics?.track(eventName, {
-                event_category: eventCategory,
-                event_label: buttonName,
-                button_type: buttonType,
-                destination,
-                button_text: buttonName,
-                link_url: destination,
-                ui_language: SiteI18n.getLocale()
-            });
-        }
-
         async function loadNavbar() {
             const container = document.getElementById('navbar-container');
             if (!container || container.hasChildNodes()) return;
@@ -297,16 +273,6 @@ SiteI18n.redirectToCanonical("home");</script>
             const i18nReady = SiteI18n.init('home');
             SiteNav.init();
             await i18nReady;
-
-            document.addEventListener('click', function (e) {
-                const link = e.target.closest('a');
-                if (!link) return;
-                const href = link.getAttribute('href');
-                const text = link.textContent.trim();
-                if (href && href.startsWith('http')) trackButtonClick(text, 'external_link', href);
-                else if (href && href.startsWith('#')) trackButtonClick(text, 'internal_link', href);
-                else trackButtonClick(text, 'other_link', href || 'no_href');
-            });
         });
     </script>
 <meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="twitter:image:alt" content="Chat Memo: real-time backup and context across AIs. A Claude Code conversation with Continue in another AI."><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://chatmemo.ai/#organization","name":"Chat Memo","url":"https://chatmemo.ai","description":"Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.","sameAs":["https://github.com/eze-is/Chat-Memo","https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici","https://discord.gg/hWU7DpvyUw"],"logo":{"@type":"ImageObject","url":"https://chatmemo.ai/resource/icons/logo.png"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Chat Memo launch film","description":"Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.","thumbnailUrl":"https://chatmemo.ai/resource/home-prism/launch-film-cover.webp","uploadDate":"2026-12-07T12:16:20Z","duration":"PT1M21S","contentUrl":"https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4","embedUrl":"https://chatmemo.ai/en/","inLanguage":"en","publisher":{"@id":"https://chatmemo.ai/#organization"}}</script><link rel="stylesheet" href="/resource/site-chrome.css?v=f591698f6643"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=ff9fa65e67a1"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=2140c487ce33"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/en/index.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>

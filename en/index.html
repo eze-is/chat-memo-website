@@ -52,30 +52,6 @@
 
     <script src="/site-i18n.js?v=8706229817b7"></script><script src="/site-nav.js?v=58b85aba016e"></script>
     <script>
-        function trackButtonClick(buttonName, buttonType, destination) {
-            const target = new URL(destination, window.location.href);
-            let eventName = 'button_click';
-            let eventCategory = 'engagement';
-            if (target.hostname === 'chromewebstore.google.com' && target.pathname.startsWith('/detail/')) {
-                eventName = 'add_to_chrome';
-                eventCategory = 'conversion';
-            } else if (target.origin === window.location.origin && target.pathname === '/feedback') {
-                eventName = 'feedback_click';
-            } else if (target.origin === window.location.origin && (target.pathname !== window.location.pathname || target.hash.length > 1)) {
-                eventName = 'navigation_click';
-                eventCategory = 'navigation';
-            }
-            window.SiteAnalytics?.track(eventName, {
-                event_category: eventCategory,
-                event_label: buttonName,
-                button_type: buttonType,
-                destination,
-                button_text: buttonName,
-                link_url: destination,
-                ui_language: SiteI18n.getLocale()
-            });
-        }
-
         async function loadNavbar() {
             const container = document.getElementById('navbar-container');
             if (!container || container.hasChildNodes()) return;
@@ -92,16 +68,6 @@
             const i18nReady = SiteI18n.init('home');
             SiteNav.init();
             await i18nReady;
-
-            document.addEventListener('click', function (e) {
-                const link = e.target.closest('a');
-                if (!link) return;
-                const href = link.getAttribute('href');
-                const text = link.textContent.trim();
-                if (href && href.startsWith('http')) trackButtonClick(text, 'external_link', href);
-                else if (href && href.startsWith('#')) trackButtonClick(text, 'internal_link', href);
-                else trackButtonClick(text, 'other_link', href || 'no_href');
-            });
         });
     </script>
 <meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="twitter:image:alt" content="Chat Memo: real-time backup and context across AIs. A Claude Code conversation with Continue in another AI."><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://chatmemo.ai/#organization","name":"Chat Memo","url":"https://chatmemo.ai","description":"Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.","sameAs":["https://github.com/eze-is/Chat-Memo","https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici","https://discord.gg/hWU7DpvyUw"],"logo":{"@type":"ImageObject","url":"https://chatmemo.ai/resource/icons/logo.png"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Chat Memo launch film","description":"Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.","thumbnailUrl":"https://chatmemo.ai/resource/home-prism/launch-film-cover.webp","uploadDate":"2026-12-07T12:16:20Z","duration":"PT1M21S","contentUrl":"https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4","embedUrl":"https://chatmemo.ai/en/","inLanguage":"en","publisher":{"@id":"https://chatmemo.ai/#organization"}}</script><script data-site-analytics="home">// 统计只消费已发生的事件；SDK 下载与失败不参与页面初始化或交互。
@@ -141,6 +107,40 @@
             }
         }
     };
+
+    // 统一出口转化追踪：只记稳定语义动作（插件商店、桌面安装包、反馈），不依赖翻译文案，不干扰导航或下载弹窗。
+    const DESKTOP_OS = { mac: true, 'mac-intel': true, win: true };
+    const GATEWAY_HOSTS = ['chatmemo.ai', 'www.chatmemo.ai', 'localhost', '127.0.0.1', '[::1]'];
+    function resolveDownloadOs(anchor, target) {
+        const attrOs = anchor.getAttribute?.('data-download-os');
+        if (attrOs && DESKTOP_OS[attrOs]) return attrOs;
+        if (GATEWAY_HOSTS.includes(target.hostname) && target.search === '?link=website') {
+            const match = /^\/desktop\/download\/(mac|mac-intel|win)\/?$/.exec(target.pathname);
+            if (match) return match[1];
+        }
+        return null;
+    }
+
+    document.addEventListener?.('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const anchor = event.target?.closest?.('a[href]');
+        if (!anchor) return;
+        const href = anchor.getAttribute?.('href');
+        if (!href || href.startsWith('#')) return;
+        let target;
+        try { target = new URL(href, window.location.href); } catch { return; }
+        const uiLanguage = document.documentElement?.lang || window.SiteI18n?.getLocale?.() || 'en';
+        const os = resolveDownloadOs(anchor, target);
+        if (os) {
+            window.SiteAnalytics.track('desktop_download_click', { event_category: 'conversion', os, page, ui_language: uiLanguage });
+        } else if (target.hostname === 'chromewebstore.google.com' && target.pathname.startsWith('/detail/')) {
+            window.SiteAnalytics.track('add_to_chrome', { event_category: 'conversion', store: 'chrome', page, ui_language: uiLanguage });
+        } else if (target.hostname === 'microsoftedge.microsoft.com' && target.pathname.startsWith('/addons/detail/')) {
+            window.SiteAnalytics.track('add_to_edge', { event_category: 'conversion', store: 'edge', page, ui_language: uiLanguage });
+        } else if (target.origin === window.location.origin && target.pathname === '/feedback') {
+            window.SiteAnalytics.track('feedback_click', { event_category: 'engagement', page, ui_language: uiLanguage });
+        }
+    });
 
     function start() {
         window.dataLayer ||= [];

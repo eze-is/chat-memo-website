@@ -753,17 +753,6 @@ SiteI18n.redirectToCanonical("welcome");</script>
 
     <!-- JavaScript for interactions -->
     <script>
-        // 按钮点击追踪
-        function trackButtonClick(buttonName, buttonType, destination) {
-            window.SiteAnalytics?.track('button_click', {
-                'event_category': 'engagement',
-                'event_label': buttonName,
-                'button_type': buttonType,
-                'destination': destination,
-                'page': 'welcome'
-            });
-        }
-
         // 动态加载Footer组件
         async function loadFooter() {
             if (document.getElementById('footer-container').hasChildNodes()) return;
@@ -862,22 +851,6 @@ SiteI18n.redirectToCanonical("welcome");</script>
 
             // 启动英雄区动画
             startHeroAnimation();
-
-            const buttons = document.querySelectorAll('a[href], button');
-            buttons.forEach(button => {
-                button.addEventListener('click', function() {
-                    const text = this.textContent.trim();
-                    const href = this.getAttribute('href');
-
-                    if (href && href.includes('chromewebstore.google.com')) {
-                        trackButtonClick(text, 'chrome_install', href);
-                    } else if (href && href.startsWith('http')) {
-                        trackButtonClick(text, 'external_link', href);
-                    } else if (href && href.startsWith('/')) {
-                        trackButtonClick(text, 'internal_link', href);
-                    }
-                });
-            });
         });
 
         // 页面完全加载后的额外保障
