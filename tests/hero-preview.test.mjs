@@ -175,7 +175,7 @@ test('Block 2 深入场景点击打开极简动画弹窗，支持复制完整提
   cell0.dataset.caseOpen = '0'; cell0.dataset.copyText = '完整提示词 0'
   cell0.querySelector = s => s === 'h3' ? cell0H3 : null
   const cell1 = new Element(), cell1H3 = new Element()
-  cell1H3.textContent = '额度用完换号救场'
+  cell1H3.textContent = '账号被封救回对话'
   cell1.dataset.caseOpen = '1'; cell1.dataset.copyText = '完整提示词 1'
   cell1.querySelector = s => s === 'h3' ? cell1H3 : null
   const panel0 = new Element(); panel0.dataset.casePanel = '0'
@@ -208,7 +208,7 @@ test('Block 2 深入场景点击打开极简动画弹窗，支持复制完整提
   })
   cell1.fire('click')
   assert.equal(caseModal.hidden, false)
-  assert.equal(caseTitle.textContent, '额度用完换号救场')
+  assert.equal(caseTitle.textContent, '账号被封救回对话')
   assert.equal(panel0.hidden, true)
   assert.equal(panel1.hidden, false)
   assert.equal(caseStage.classList.set.has('is-play'), true)

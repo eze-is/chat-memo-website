@@ -55,7 +55,7 @@ Switching between AI tools all day? Ask once to build a clean chronological time
 Summarize 4,280 messages across 8 agents over 30 days into key wins, blockers, and practical next-month collaboration tips
 
 - **Get another AI’s take on a plan**: Use Chat Memo to review my pricing plan—call out assumptions, blind spots, and fixes.
-- **Hit a limit? Switch accounts**: Just switched windows—use Chat Memo to pick up my Kyoto trip right where I left off.
+- **Account banned? Recover chats**: Just switched windows—use Chat Memo to pick up my Kyoto trip right where I left off.
 - **Weekly report in 30 seconds**: Use Chat Memo to turn this week’s AI chats into a crisp report by project.
 - **Hand off coding between agents**: Use Chat Memo to continue my index recovery work from Codex—handoff first, then code.
 - **Find ideas for your next article**: Use Chat Memo to pull my best notes on AI memory from the last 3 months with sources.

@@ -55,7 +55,7 @@ Empieza una idea en la web y pásala directo a Codex o Claude Code sin repetir e
 Reúne 4,280 mensajes de 8 agentes para resumir logros, bloqueos y mejoras para el próximo mes
 
 - **Contrasta planes entre IA**: Usa Chat Memo para revisar mi plan de precios: puntos ciegos y mejoras, sin rodeos.
-- **¿Llegaste al límite? Cambia en 3 segundos**: Cambié de ventana: usa Chat Memo para retomar mi viaje a Kioto justo donde lo dejé.
+- **¿Cuenta bloqueada? Rescata tus chats**: Cambié de ventana: usa Chat Memo para retomar mi viaje a Kioto justo donde lo dejé.
 - **Informe semanal en 30 segundos**: Usa Chat Memo para resumir mis chats de esta semana en un informe por proyecto.
 - **Continúa el código entre agentes**: Usa Chat Memo para continuar el avance de recuperación de índice en Codex antes de editar.
 - **Recupera ideas para escribir**: Usa Chat Memo para reunir mis frases sobre memoria IA de los últimos 3 meses con fuente.
