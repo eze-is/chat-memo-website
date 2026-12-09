@@ -849,7 +849,9 @@
 
   <script>
     (() => {
-      const shotMode = new URLSearchParams(location.search).get('shot') === 'sidebar';
+      const shotParam = new URLSearchParams(location.search).get('shot');
+      const shotMode = shotParam === 'sidebar';
+      const shotFirst = shotParam === 'first';
       if (shotMode) document.body.classList.add('is-shot-sidebar');
 
       const sidepanel = document.getElementById('cm-sidepanel');
@@ -893,7 +895,7 @@
       const AI_INTRO_WEB = isEnLocale ? 'Estimated one-way hike time via Naismith’s Rule:' : '按户外通用奈史密斯法则估算单程耗时：';
       const AI_INTRO_SP = isEnLocale ? 'Naismith’s Rule hiking estimate:' : '按奈史密斯徒步法则估算耗时：';
       const SUMMARY_SAVED = isEnLocale ? 'By Naismith’s Rule t = d/5 + Δh/600 ≈ 2.6h, ~5.5h round trip with breaks. Start before 08:30…' : '按奈史密斯法则 t = d/5 + Δh/600 ≈ 2.6h，含湖边休息拍照往返约 5.5h，建议 08:30 前出发…';
-      let playing = !shotMode;
+      let playing = !shotMode && !shotFirst;
       let userPausedAuto = false;
       let hoverPaused = false;
       let stepIndex = 0;
@@ -1152,6 +1154,7 @@
         newCardSnippet.textContent = PROMPT_FULL;
         [uMsg, aMsg, aMath, aTblWrap, spU, spA, spMath, spTblWrap, ...aRows, ...spRows].forEach(el => el.classList.remove('is-in', 'is-fresh'));
 
+        if (shotFirst) return;
         runNext(myId);
       }
 

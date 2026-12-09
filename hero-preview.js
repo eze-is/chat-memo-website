@@ -587,21 +587,16 @@
         });
     }
 
-    // 10) 窄屏等比缩放：外层缩放首屏 1120×720 桌面/插件演示 iframe 与 Block 1 同步剧场
+    // 10) 全尺寸统一 1120×720 等比缩放：让桌面/插件 live iframe 与 2240×1440 静态第 1 帧海报在任何屏宽 1:1 像素对齐，零跳变
     function syncResponsiveStages() {
         if (heroStageEl && heroStageEl.clientWidth > 0) {
             const w = heroStageEl.clientWidth;
-            if (w < 640) {
-                heroStageEl.classList.add('is-scaled-iframe');
-                heroStageEl.style.setProperty('--desk-scale', (w / 1120).toFixed(5));
-            } else {
-                heroStageEl.classList.remove('is-scaled-iframe');
-                heroStageEl.style.removeProperty('--desk-scale');
-            }
+            heroStageEl.classList.add('is-scaled-iframe');
+            heroStageEl.style.setProperty('--desk-scale', (w / 1120).toFixed(5));
         }
         if (winExt && winExt.clientWidth > 0) {
             const w = winExt.clientWidth;
-            if (isMobileViewport() && selected === 'plugin') {
+            if (selected === 'plugin') {
                 winExt.classList.add('is-scaled-iframe');
                 winExt.style.setProperty('--ext-scale', (w / 1120).toFixed(5));
             } else {

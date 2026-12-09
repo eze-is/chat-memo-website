@@ -12,9 +12,9 @@ import './stage.css'
 const locale = new URLSearchParams(location.search).get('locale') === 'en' ? 'en' : 'zh-CN'
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const tabs = ['home', 'chats', 'connect'] as const
-const duration = { home: 2200, chats: 8750, connect: 4800 }
-// 入页短暂停留后迅速切入记录检索，避免手机端首屏长时间看似静态。
-const stepAt = (tab: Tab, elapsed: number): number => tab === 'home' ? elapsed < 650 ? 0 : elapsed < 1400 ? 1 : 2 : tab === 'chats' ? elapsed < 2000 ? 0 : elapsed < 2300 ? 1 : elapsed < 2850 ? 2 : elapsed < 4450 ? 3 : elapsed < 4800 ? 4 : elapsed < 8150 ? 5 : 6 : elapsed < 900 ? 0 : elapsed < 2800 ? 1 : 2
+const duration = { home: 3000, chats: 8750, connect: 4800 }
+// 首屏首页从容停留 3 秒（0.9s / 1.9s 递进），再切入记录检索，兼顾可读性与节奏。
+const stepAt = (tab: Tab, elapsed: number): number => tab === 'home' ? elapsed < 900 ? 0 : elapsed < 1900 ? 1 : 2 : tab === 'chats' ? elapsed < 2000 ? 0 : elapsed < 2300 ? 1 : elapsed < 2850 ? 2 : elapsed < 4450 ? 3 : elapsed < 4800 ? 4 : elapsed < 8150 ? 5 : 6 : elapsed < 900 ? 0 : elapsed < 2800 ? 1 : 2
 // 官网只呈现能力效果，按钮文案与对比标签和正式 App 的付费入口分开拥有。
 const heroCatalogs: MessageCatalogs = {
   'zh-CN': { ...messageCatalogs['zh-CN'], workspace: { ...messageCatalogs['zh-CN'].workspace,

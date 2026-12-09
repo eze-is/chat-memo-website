@@ -47,7 +47,7 @@ function harness(locale = 'zh-CN', innerWidth = 1440) {
   extFrame.contentWindow = { postMessage: message => extMessages.push(message) }
   frame.dataset.src = '/resource/hero-desktop/index.html'
   extFrame.dataset.src = '/resource/hero-extension-demo.html'
-  extMobileImg.dataset.src = '/resource/home-prism/all-platforms-full-format.webp'
+  extMobileImg.dataset.src = '/resource/home-prism/ext-demo-poster-zh.webp'
   for (const el of [frame, extFrame, extMobileImg]) {
     Object.defineProperty(el, 'src', { get: () => el.attributes.get('src'), set: value => el.attributes.set('src', value) })
   }
@@ -113,7 +113,7 @@ test('手机端切到插件态按需懒加载插件动画 iframe，并以静态�
   assert.equal(h.extFrame.src, undefined); assert.equal(h.extMobileImg.src, undefined)
   h.winExt.fire('click')
   assert.equal(h.root.dataset.active, 'ext')
-  assert.equal(h.extMobileImg.src, '/resource/home-prism/all-platforms-full-format.webp')
+  assert.equal(h.extMobileImg.src, '/resource/home-prism/ext-demo-poster-zh.webp')
   assert.equal(new URL(h.extFrame.src).searchParams.get('locale'), 'en')
   h.extReady()
   assert.equal(h.extMessages.at(-1).playing, true)
