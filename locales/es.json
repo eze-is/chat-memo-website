@@ -180,7 +180,7 @@
     "prism-grid4-p": "Usa Chat Memo para buscar mis conversaciones recientes en Codex, Claude Code y herramientas similares sobre [requisito, cambio o módulo] (o la última tarea si lo dejo en blanco). Resume objetivos, restricciones, avances e hipótesis descartadas. Para continuar, indica el siguiente paso mínimo y cómo verificarlo; para revisar, señala riesgos y puntos ciegos. No inventes detalles y espera mi confirmación antes de editar código.",
     "prism-grid5-t": "Recupera ideas para escribir",
     "prism-grid5-d": "Reúne tres meses de ideas y metáforas de ChatGPT, Claude y Manus en un esquema con tu propia voz",
-    "prism-grid5-p": "Voy a escribir un artículo sobre [tema]. Usa Chat Memo para recuperar mis ideas, metáforas, ejemplos y contraejemplos de los últimos meses en todas las IA, agrupados por tema con plataforma y fecha aproximada. Conserva mi voz original y señala contradicciones o cambios en mi forma de pensar.",
+    "prism-grid5-p": "Voy a escribir un artículo sobre [tema]. Usa Chat Memo para recuperar mis ideas, metáforas, ejemplos y contraejemplos de los últimos meses en todas las IA, agrupados por tema. Conserva mi voz original y señala contradicciones o cambios en mi forma de pensar.",
     "prism-grid6-t": "Detecta tus puntos ciegos",
     "prism-grid6-d": "Pide a la IA revisar un mes de tus preguntas como un socio directo y señalarte puntos ciegos y mejoras concretas",
     "prism-grid6-p": "Usa Chat Memo para revisar mis conversaciones de los últimos 30 días en todas las IA como un socio franco: 1) Puntos ciegos recurrentes en mi forma de preguntar, pensar o colaborar entre herramientas (con citas concretas); 2) Hábitos prácticos que pueda aplicar. Sé directo y evita relleno.",
