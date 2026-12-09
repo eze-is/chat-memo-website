@@ -55,8 +55,8 @@ Switching between AI tools all day? Ask once to build a clean chronological time
 Summarize 4,280 messages across 8 agents over 30 days into key wins, blockers, and practical next-month collaboration tips
 
 - **Get another AI’s take on a plan**: Draft a plan in ChatGPT, then have Claude review the full thread to spot blind spots and explore better options
-- **Account banned? Recover chats**: Hit a limit, lose access to an account, or get stuck in a chat? Open a new window and pick up in 3 seconds
-- **Weekly report in 30 seconds**: Before Friday wraps up, turn the week’s AI project chats into a crisp report of progress, blockers, and next week’s priorities
+- **Account banned? Recover chats**: Old account suddenly banned? Switch to a new one and pull your past chats right back
+- **Hit a limit? Switch AI**: Hit a rate limit or stuck mid-chat? Open another AI window and pick up right where you left off
 - **Hand off coding between agents**: Pick up unfinished changes between Codex and Claude Code, or have one cross-review the other’s code and approach
 - **Find ideas for your next article**: Gather three months of ideas, metaphors, and examples from ChatGPT, Claude, and Manus into one clear outline
 - **Spot your thinking blind spots**: Ask AI to review a month of your cross-platform prompts like a candid partner and point out concrete ways to improve
