@@ -169,7 +169,7 @@
     "prism-grid1-t": "Contrasta planes entre IA",
     "prism-grid1-d": "Esboza un plan en ChatGPT y haz que Claude revise todo el hilo para detectar puntos ciegos y mejorar el plan",
     "prism-grid1-p": "Usa Chat Memo para recuperar mi discusión reciente sobre [plan o tema] en otra IA (si lo dejo en blanco, usa la última) y evalúala con criterio independiente: 1) Supuestos clave y puntos débiles; 2) Puntos ciegos al ejecutar; 3) Mejoras concretas por prioridad. Basa cada punto en la conversación real y sé directo.",
-    "prism-grid2-t": "¿Llegaste al límite? Cambia en 3 segundos",
+    "prism-grid2-t": "¿Cuenta bloqueada? Rescata tus chats",
     "prism-grid2-d": "Si llegas al límite, suspenden tu cuenta o se bloquea el chat, abre otra ventana y retoma tus planes en 3 segundos",
     "prism-grid2-p": "Acabo de cambiar de ventana. Usa Chat Memo para recuperar mi hilo pendiente en otra IA o cuenta sobre [tema] (o el más reciente si lo dejo en blanco). Resume brevemente el avance, las restricciones acordadas y lo que ya descarté, y continúa sin pedirme repetir contexto ni volver a ideas descartadas.",
     "prism-grid3-t": "Informe semanal en 30 segundos",

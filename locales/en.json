@@ -147,7 +147,7 @@
     "prism-grid1-t": "Get another AI’s take on a plan",
     "prism-grid1-d": "Draft a plan in ChatGPT, then have Claude review the full thread to spot blind spots and explore better options",
     "prism-grid1-p": "Use Chat Memo to find my discussion of [plan or topic] in another AI. If I leave it blank, use my latest planning discussion. Review it independently:\n1. Core assumptions and weakest points\n2. Blind spots likely to matter in execution\n3. Prioritized concrete changes or alternatives\nBase every point strictly on the actual chat, cite the evidence, and be direct.",
-    "prism-grid2-t": "Hit a limit? Switch accounts",
+    "prism-grid2-t": "Account banned? Recover chats",
     "prism-grid2-d": "Hit a limit, lose access to an account, or get stuck in a chat? Open a new window and pick up in 3 seconds",
     "prism-grid2-p": "I just switched windows. Use Chat Memo to find my unfinished chat about [topic] in another AI or account. If I leave it blank, use the latest chat. Briefly list where I left off, the agreed constraints, and what was already tested or ruled out, then continue without making me repeat context or revisiting rejected ideas.",
     "prism-grid3-t": "Weekly report in 30 seconds",

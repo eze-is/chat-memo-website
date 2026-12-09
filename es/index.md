@@ -55,7 +55,7 @@ Empieza una idea en la web y pásala directo a Codex o Claude Code sin repetir e
 Reúne 4,280 mensajes de 8 agentes para resumir logros, bloqueos y mejoras para el próximo mes
 
 - **Contrasta planes entre IA**: Esboza un plan en ChatGPT y haz que Claude revise todo el hilo para detectar puntos ciegos y mejorar el plan
-- **¿Llegaste al límite? Cambia en 3 segundos**: Si llegas al límite, suspenden tu cuenta o se bloquea el chat, abre otra ventana y retoma tus planes en 3 segundos
+- **¿Cuenta bloqueada? Rescata tus chats**: Si llegas al límite, suspenden tu cuenta o se bloquea el chat, abre otra ventana y retoma tus planes en 3 segundos
 - **Informe semanal en 30 segundos**: El viernes reúne las conversaciones de tus proyectos de la semana y resume avances, bloqueos y prioridades de la próxima semana
 - **Continúa el código entre agentes**: Retoma en Claude Code un cambio empezado en Codex, o revisa el código y enfoque entre ambos sin repetir contexto
 - **Recupera ideas para escribir**: Reúne tres meses de ideas y metáforas de ChatGPT, Claude y Manus en un esquema con tu propia voz
