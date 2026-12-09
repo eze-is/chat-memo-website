@@ -52,7 +52,7 @@ function harness(locale = 'zh-CN', innerWidth = 1440) {
     Object.defineProperty(el, 'src', { get: () => el.attributes.get('src'), set: value => el.attributes.set('src', value) })
   }
   let observer
-  class Observer { constructor(callback) { this.callback = callback; if (!observer) observer = this } observe() {} disconnect() { this.disconnected = true } fire(ratio) { this.callback([{ intersectionRatio: ratio, isIntersecting: ratio > 0 }]) } }
+  class Observer { constructor(callback) { this.callback = callback; if (!observer) observer = this } observe() {} disconnect() { this.disconnected = true } fire(ratio) { this.callback([{ intersectionRatio: ratio, isIntersecting: ratio > 0 }]) } fireBatch(ratios) { this.callback(ratios.map(ratio => ({ intersectionRatio: ratio, isIntersecting: ratio > 0 }))) } }
   vm.runInNewContext(source, {
     window: { innerWidth, scrollY: 0, addEventListener: win.addEventListener.bind(win) },
     document: doc,
@@ -137,6 +137,18 @@ test('离屏、后台及减少动态暂停；BFCcache恢复后继续，不重建
   h.doc.hidden = false; h.reduced.matches = true; h.reduced.fire('change'); assert.equal(h.messages.at(-1).playing, false)
   h.reduced.matches = false; h.win.fire('pagehide'); assert.equal(h.messages.at(-1).playing, false)
   h.win.fire('pageshow', { persisted: true }); assert.equal(h.frame.src, initialSource); assert.equal(h.messages.at(-1).playing, true)
+})
+
+test('手机端低露出率、批量 IntersectionObserver 回调与切回桌面都能启动桌面演示', () => {
+  const h = harness('zh-CN', 390)
+  h.observer.fireBatch([0, 0.08])
+  assert.equal(new URL(h.frame.src).searchParams.get('locale'), 'zh-CN')
+  h.ready()
+  assert.equal(h.messages.at(-1).playing, true)
+  h.winExt.fire('click')
+  assert.equal(h.messages.at(-1).playing, false)
+  h.focusDesktop.fire('click')
+  assert.equal(h.messages.at(-1).playing, true)
 })
 
 test('页尾菜单可独立操作，不切换首屏预览，点击另一组时关闭原菜单', () => {

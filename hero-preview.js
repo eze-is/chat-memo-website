@@ -12,6 +12,8 @@
     const pluginDropdown = document.querySelector('.hero-action-secondary .download-dropdown');
     const winExt = document.getElementById('l-win-ext');
     const focusDesktop = document.getElementById('l-focus-desktop');
+    const heroStageEl = document.querySelector('.cm-hero-stage');
+    const featStageEl = document.getElementById('l-feat-stage');
     const stageTabs = Array.from(document.querySelectorAll('[data-stage-tab]'));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const isZh = () => document.documentElement.lang === 'zh-CN';
@@ -64,8 +66,8 @@
         if (visible) loadDesktop();
         if (selected === 'plugin') {
             loadExtension();
-            if (typeof syncResponsiveStages === 'function') requestAnimationFrame(syncResponsiveStages);
         }
+        if (typeof syncResponsiveStages === 'function') requestAnimationFrame(syncResponsiveStages);
         if (desktopReady && desktopFrame?.contentWindow) {
             desktopFrame.contentWindow.postMessage({ type: 'chatmemo:hero:playback', playing: active && selected === 'desktop' }, location.origin);
         }
@@ -82,6 +84,7 @@
         const next = value === 'ext' || value === 'plugin' ? 'plugin' : 'desktop';
         const changed = next !== selected;
         selected = next;
+        if (next === 'desktop') loadDesktop();
         sync(changed && next === 'plugin');
     }
 
@@ -110,9 +113,11 @@
     document.addEventListener('visibilitychange', () => sync());
     reduced.addEventListener('change', () => sync());
     const heroObserver = new IntersectionObserver(entries => {
-        visible = entries[0].intersectionRatio >= .2;
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        visible = Boolean(entry.isIntersecting && entry.intersectionRatio >= .05);
         sync();
-    }, { threshold: [0, .2] });
+    }, { threshold: [0, .05, .2] });
     heroObserver.observe(root);
     addEventListener('pagehide', () => {
         closed = true;
@@ -583,8 +588,6 @@
     }
 
     // 10) 窄屏等比缩放：外层缩放首屏 1120×720 桌面/插件演示 iframe 与 Block 1 同步剧场
-    const heroStageEl = document.querySelector('.cm-hero-stage');
-    const featStageEl = document.getElementById('l-feat-stage');
     function syncResponsiveStages() {
         if (heroStageEl && heroStageEl.clientWidth > 0) {
             const w = heroStageEl.clientWidth;

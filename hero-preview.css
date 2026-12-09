@@ -942,7 +942,10 @@ img[src$="/manus.svg"] { transform: scale(1.36); }
   .l-layered-deck { min-height: 0; }
   .l-win-desktop, .l-win-ext { width: 100% !important; position: relative !important; bottom: 0 !important; transform: none !important; opacity: 1 !important; }
   .l-layered-deck[data-active="desktop"] .l-win-ext { display: none; }
-  .l-layered-deck[data-active="ext"] .l-win-desktop { display: none; }
+  /* 手机端切去插件时保活桌面 iframe（避免 WebKit display:none 冻住 rAF），同时完全移出视觉与交互层 */
+  .l-layered-deck[data-active="ext"] .l-win-desktop {
+    position: absolute !important; inset: 0 auto auto 0; visibility: hidden; pointer-events: none; z-index: 0;
+  }
   .l-layered-deck[data-active="ext"] .l-win-ext { aspect-ratio: 14 / 9; }
   .l-layered-deck[data-active="ext"] .l-win-ext .img-sidebar { opacity: 0; }
   .l-layered-deck[data-active="ext"] .l-win-ext .img-full { opacity: 1; }

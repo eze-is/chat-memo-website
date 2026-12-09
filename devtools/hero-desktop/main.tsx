@@ -12,9 +12,9 @@ import './stage.css'
 const locale = new URLSearchParams(location.search).get('locale') === 'en' ? 'en' : 'zh-CN'
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const tabs = ['home', 'chats', 'connect'] as const
-const duration = { home: 3600, chats: 8750, connect: 4800 }
-// 入页先留两秒看默认列表；输入后的每个阶段仍保持原有节奏。
-const stepAt = (tab: Tab, elapsed: number): number => tab === 'home' ? elapsed < 850 ? 0 : elapsed < 2300 ? 1 : 2 : tab === 'chats' ? elapsed < 2000 ? 0 : elapsed < 2300 ? 1 : elapsed < 2850 ? 2 : elapsed < 4450 ? 3 : elapsed < 4800 ? 4 : elapsed < 8150 ? 5 : 6 : elapsed < 900 ? 0 : elapsed < 2800 ? 1 : 2
+const duration = { home: 2200, chats: 8750, connect: 4800 }
+// 入页短暂停留后迅速切入记录检索，避免手机端首屏长时间看似静态。
+const stepAt = (tab: Tab, elapsed: number): number => tab === 'home' ? elapsed < 650 ? 0 : elapsed < 1400 ? 1 : 2 : tab === 'chats' ? elapsed < 2000 ? 0 : elapsed < 2300 ? 1 : elapsed < 2850 ? 2 : elapsed < 4450 ? 3 : elapsed < 4800 ? 4 : elapsed < 8150 ? 5 : 6 : elapsed < 900 ? 0 : elapsed < 2800 ? 1 : 2
 // 官网只呈现能力效果，按钮文案与对比标签和正式 App 的付费入口分开拥有。
 const heroCatalogs: MessageCatalogs = {
   'zh-CN': { ...messageCatalogs['zh-CN'], workspace: { ...messageCatalogs['zh-CN'].workspace,
@@ -55,6 +55,7 @@ function Projection(): React.JSX.Element {
   const [savingEnabled, setSavingEnabled] = useState(false)
   const [touchTargets, setTouchTargets] = useState<TouchTargets>({})
   const outsideFocus = useRef<HTMLElement | null>(null)
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
   const [scene, setScene] = useState<{ tab: 'home' | 'chats' | 'connect'; step: number; run: number }>({ tab: 'home', step: 0, run: 0 })
   const clock = useRef({ tab: 'home' as 'home' | 'chats' | 'connect', elapsed: 0, previous: 0, playing: false, frame: 0, step: 0, run: 0, pinned: false, automatic: false, inspecting: false, comparisonSeen: false })
   const english = locale === 'en'
@@ -147,8 +148,16 @@ function Projection(): React.JSX.Element {
     const resize = (): void => setViewport({ width: innerWidth, height: innerHeight })
     addEventListener('message', receive); addEventListener('resize', resize)
     document.addEventListener('visibilitychange', visibility); reduced.addEventListener('change', visibility)
-    void document.fonts.ready.then(() => parent.postMessage({ type: 'chatmemo:hero:ready' }, location.origin))
-    return () => { stop(); removeEventListener('message', receive); removeEventListener('resize', resize); document.removeEventListener('visibilitychange', visibility); reduced.removeEventListener('change', visibility) }
+    // CSS 已配 font-display: swap；最多等 250ms 即派发就绪，防止弱网字体阻塞手机端开播。
+    let readySent = false
+    const notifyReady = (): void => {
+      if (readySent) return
+      readySent = true
+      parent.postMessage({ type: 'chatmemo:hero:ready' }, location.origin)
+    }
+    const readyTimer = setTimeout(notifyReady, 250)
+    void document.fonts.ready.then(notifyReady)
+    return () => { clearTimeout(readyTimer); stop(); removeEventListener('message', receive); removeEventListener('resize', resize); document.removeEventListener('visibilitychange', visibility); reduced.removeEventListener('change', visibility) }
   }, [])
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -212,16 +221,32 @@ function Projection(): React.JSX.Element {
         onConnectionPresence={noop} onTab={changeTab} nPill="apple-lens" width={canvasWidth} height={canvasHeight} initialTab="home" guide={null} tryOnce={null} recentActivityLayout="content" /></div>
     </div>
     <div className="hero-touch-targets" aria-hidden="true">
-      {touchTargets.tabs && <div className="hero-touch-target is-tabs" style={touchTargets.tabs} onTouchStart={(event) => {
-        event.preventDefault()
-        const rect = event.currentTarget.getBoundingClientRect()
-        const index = Math.min(tabs.length - 1, Math.max(0, Math.floor((event.touches[0].clientX - rect.left) / rect.width * tabs.length)))
-        selectTab(tabs[index])
-      }} />}
-      {touchTargets.action && <div className="hero-touch-target is-action" style={touchTargets.action} onTouchStart={(event) => {
-        event.preventDefault()
-        openComparison(true)
-      }} />}
+      {touchTargets.tabs && <div className="hero-touch-target is-tabs" style={touchTargets.tabs}
+        onTouchStart={(event) => {
+          const t = event.touches[0]
+          touchStart.current = t ? { x: t.clientX, y: t.clientY } : null
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStart.current
+          touchStart.current = null
+          const t = event.changedTouches[0]
+          if (!start || !t || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) return
+          const rect = event.currentTarget.getBoundingClientRect()
+          const index = Math.min(tabs.length - 1, Math.max(0, Math.floor((t.clientX - rect.left) / rect.width * tabs.length)))
+          selectTab(tabs[index])
+        }} />}
+      {touchTargets.action && <div className="hero-touch-target is-action" style={touchTargets.action}
+        onTouchStart={(event) => {
+          const t = event.touches[0]
+          touchStart.current = t ? { x: t.clientX, y: t.clientY } : null
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStart.current
+          touchStart.current = null
+          const t = event.changedTouches[0]
+          if (!start || !t || Math.hypot(t.clientX - start.x, t.clientY - start.y) > 10) return
+          openComparison(true)
+        }} />}
     </div>
   </>
 }
