@@ -241,7 +241,7 @@ function renderDownloadsMarkdown(locale, metadata, dictionary, canonical) {
         `## ${dictionary['download-extension']}`,
         '',
         `- ${dictionary['download-chrome-store-name']} (${dictionary['download-chrome-badge']}): https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici`,
-        `- ${dictionary['download-edge-store-name']}: https://microsoftedge.microsoft.com/addons/detail/chat-memo-auto-save-ai-/dgdcbbfhldjhkllhllkhgkhlhglgghlg`,
+        `- ${dictionary['download-edge-store-name']}: https://microsoftedge.microsoft.com/addons/detail/cfmmkmfimmmfikomegalpmgookideojo`,
         '',
         ({
             'zh-CN': '浏览器插件支持所有 Chromium 内核浏览器（Chrome、Microsoft Edge、Arc、Brave 等）。',

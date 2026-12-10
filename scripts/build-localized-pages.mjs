@@ -18,16 +18,25 @@ const { render: renderUpdates } = require(path.join(root, 'updates-renderer.js')
 const locales = ['en', 'zh-CN', 'ja', 'es'];
 const pages = { home: 'index.html', welcome: 'welcome.html', updates: 'updates.html', pricing: 'pricing.html', downloads: 'downloads.html' };
 const origin = 'https://chatmemo.ai';
-// /download* 由旧产品 Worker 持有，中立下载页使用不冲突的路径。
-const neutralPath = page => page === 'home' ? '/' : page === 'downloads' ? '/get' : `/${page}`;
+// 旧 Agent /download* Worker 退役后，下载页中立入口统一为 /downloads（仍保留 get.html 兼容历史外链）。
+const neutralPath = page => page === 'home' ? '/' : `/${page}`;
 // 桌面安装包提供 Windows 与 macOS；浏览器插件支持所有 Chromium 内核浏览器。
 const operatingSystem = 'Windows, macOS';
 const browserRequirements = 'Chromium browsers (Chrome, Microsoft Edge, Arc, Brave, and more)';
 const organizationSameAs = [
     'https://github.com/eze-is/Chat-Memo',
     'https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici',
-    'https://discord.gg/hWU7DpvyUw'
+    'https://microsoftedge.microsoft.com/addons/detail/cfmmkmfimmmfikomegalpmgookideojo',
+    'https://discord.gg/hWU7DpvyUw',
+    'https://x.com/eze_is_1'
 ];
+// 各页面最近一次实质内容更新日期（用于 sitemap <lastmod>，避免构建时伪造当天时间戳；updates 页优先自动取 updates-data.json 最新日期）。
+const pageLastModified = {
+    home: '2026-12-10',
+    downloads: '2026-12-10',
+    pricing: '2026-12-07',
+    welcome: '2026-11-26'
+};
 // 这些面向真实搜索词的短语只写入中英首页 JSON-LD，严格遵循新首页可见事实，不进入可见正文，也不写入 meta description。
 const homeSoftwareCopy = {
     en: {
@@ -643,12 +652,29 @@ function render(page, locale, neutral = false) {
     return { html, markdown };
 }
 
+function parseZhDate(raw) {
+    const match = String(raw || '').match(/^(\d{4})年(\d{1,2})月(\d{1,2})日$/);
+    if (!match) return null;
+    return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
+}
+
+function latestUpdatesDate() {
+    const dates = [
+        ...(updates.desktopUpdates || []),
+        ...(updates.updates || [])
+    ].map((item) => parseZhDate(item?.date?.['zh-CN'])).filter(Boolean).sort();
+    return dates.at(-1) || '2026-12-04';
+}
+
 function sitemap() {
+    const lastmodByPage = { ...pageLastModified, updates: latestUpdatesDate() };
     const urls = Object.keys(pages).flatMap((page) => locales.map((locale) => {
         const alternates = locales.map((alternate) => `        <xhtml:link rel="alternate" hreflang="${alternate}" href="${origin}${pathFor(alternate, page)}"/>`);
         const defaultPath = neutralPath(page);
         alternates.push(`        <xhtml:link rel="alternate" hreflang="x-default" href="${origin}${defaultPath}"/>`);
-        return `    <url>\n        <loc>${origin}${pathFor(locale, page)}</loc>\n${alternates.join('\n')}\n    </url>`;
+        const lastmod = lastmodByPage[page];
+        const lastmodLine = lastmod ? `\n        <lastmod>${lastmod}</lastmod>` : '';
+        return `    <url>\n        <loc>${origin}${pathFor(locale, page)}</loc>${lastmodLine}\n${alternates.join('\n')}\n    </url>`;
     }));
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 }

@@ -13,6 +13,6 @@
 ## 浏览器插件
 
 - Chrome 商店 (推荐·更新快): https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici
-- Microsoft Edge 商店: https://microsoftedge.microsoft.com/addons/detail/chat-memo-auto-save-ai-/dgdcbbfhldjhkllhllkhgkhlhglgghlg
+- Microsoft Edge 商店: https://microsoftedge.microsoft.com/addons/detail/cfmmkmfimmmfikomegalpmgookideojo
 
 浏览器插件支持所有 Chromium 内核浏览器（Chrome、Microsoft Edge、Arc、Brave 等）。

@@ -35,7 +35,7 @@ function route(locale, page) {
     return page === 'home' ? `${prefix}/` : `${prefix}/${page}`;
 }
 
-const neutralRoute = page => page === 'home' ? '/' : page === 'downloads' ? '/get' : `/${page}`;
+const neutralRoute = page => page === 'home' ? '/' : `/${page}`;
 
 function each(node, visitor) {
     visitor(node);
@@ -189,6 +189,7 @@ test('sitemap 只列 20 个 canonical，并带与页面一致的 hreflang', () =
     assert.deepEqual(locations, expected);
     for (const [index, block] of blocks.entries()) {
         const page = Object.keys(pages)[Math.floor(index / locales.length)];
+        assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, `${page} lastmod`);
         const links = [...block.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((match) => [match[1], match[2]]);
         assert.deepEqual(links, [
             ...locales.map((locale) => [locale, `${origin}${route(locale, page)}`]),
@@ -313,7 +314,9 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
             assert.equal(organization.name, 'Chat Memo');
             assert.equal(organization.url, origin);
             assert.equal(organization.description, copy[locale].description);
-            assert.ok(Array.isArray(organization.sameAs) && organization.sameAs.length >= 3);
+            assert.ok(Array.isArray(organization.sameAs) && organization.sameAs.length >= 5);
+            assert.ok(organization.sameAs.includes('https://x.com/eze_is_1'));
+            assert.ok(organization.sameAs.includes('https://microsoftedge.microsoft.com/addons/detail/cfmmkmfimmmfikomegalpmgookideojo'));
             const questions = all(document, (node) => attribute(node, 'data-key')?.match(/^faq[1-6]-q$/));
             assert.equal(questions.length, 6, `${file} visible FAQ count`);
             assert.equal(faq.mainEntity.length, questions.length);

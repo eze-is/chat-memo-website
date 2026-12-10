@@ -164,6 +164,7 @@ test('llms.txt 与全部静态 .md 文件存在且无空标题，HTML head 声�
         assert.doesNotMatch(homeMd, /96\.2%|30 MB|A Letter from the Developer|一封来自开发者的信/, `${locale}/index.md no legacy drift`);
         assert.doesNotMatch(homeMd, /^## [^\n]+\n[ \t]*[^#\-\n|>]/m, `${locale}/index.md single-line h2 headings`);
         assert.doesNotMatch(homeMd, /\(https:\/\/chatmemo\.ai\/pricing\)/, `${locale}/index.md pricing link must be locale-prefixed`);
+        assert.match(downloadsMd, /https:\/\/microsoftedge\.microsoft\.com\/addons\/detail\/cfmmkmfimmmfikomegalpmgookideojo/, `${locale}/downloads.md real Edge store URL`);
         if (locale === 'ja' || locale === 'es') {
             assert.doesNotMatch(homeMd, /Supported platforms include/, `${locale}/index.md no English platform fallback`);
             assert.doesNotMatch(downloadsMd, /The browser extension works on all Chromium-based browsers/, `${locale}/downloads.md no English fallback`);
@@ -205,7 +206,7 @@ test('llms.txt 与全部静态 .md 文件存在且无空标题，HTML head 声�
     assert.doesNotMatch(sitemap, /\.md<\/loc>|llms\.txt/);
 });
 
-test('pricing/downloads/welcome 结构化数据完整，_redirects 兜底 AI 常猜路径且不碰 /download*', () => {
+test('pricing/downloads/welcome 结构化数据完整，_redirects 兜底 AI 常猜路径并将退役 /download* 301 至 /downloads', () => {
     for (const locale of locales) {
         for (const page of ['pricing', 'downloads']) {
             const html = fs.readFileSync(path.join(root, locale, `${page}.html`), 'utf8');
@@ -227,8 +228,7 @@ test('pricing/downloads/welcome 结构化数据完整，_redirects 兜底 AI 常
 
     const redirects = fs.readFileSync(path.join(root, '_redirects'), 'utf8');
     assert.match(redirects, /^\/feedback\s+https:\/\/chatmemo\.feishu\.cn\/.*\s+302$/m);
-    for (const [from, to] of [['/price', '/pricing'], ['/plans', '/pricing'], ['/pro', '/pricing'], ['/changelog', '/updates'], ['/releases', '/updates'], ['/guide', '/welcome'], ['/docs', '/welcome']]) {
+    for (const [from, to] of [['/price', '/pricing'], ['/plans', '/pricing'], ['/pro', '/pricing'], ['/changelog', '/updates'], ['/releases', '/updates'], ['/guide', '/welcome'], ['/docs', '/welcome'], ['/download', '/downloads'], ['/download/', '/downloads'], ['/download/\\*', '/downloads']]) {
         assert.match(redirects, new RegExp(`^${from}\\s+${to}\\s+301$`, 'm'));
     }
-    assert.doesNotMatch(redirects, /^\/download/m);
 });

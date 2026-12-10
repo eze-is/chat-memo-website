@@ -13,6 +13,6 @@
 ## ブラウザ拡張機能
 
 - Chrome ウェブストア (おすすめ・更新が早い): https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici
-- Microsoft Edge アドオン: https://microsoftedge.microsoft.com/addons/detail/chat-memo-auto-save-ai-/dgdcbbfhldjhkllhllkhgkhlhglgghlg
+- Microsoft Edge アドオン: https://microsoftedge.microsoft.com/addons/detail/cfmmkmfimmmfikomegalpmgookideojo
 
 ブラウザー拡張機能はすべての Chromium 系ブラウザー（Chrome、Microsoft Edge、Arc、Brave など）で利用できます。
