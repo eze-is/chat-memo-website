@@ -45,23 +45,22 @@ if (!errors.length) {
     return module.exports
   }
   const { SOURCES } = load(join(desktop, 'src/renderer/src/product/v1-data.ts'))
-  const { fixture } = load(join(root, 'fixture.tsx'))
-  const initial = fixture(false, false, false), saved = fixture(false, true, false)
+  const { fixture, HOME_INCOMING_COUNT, localSourceIds } = load(join(root, 'fixture.tsx'))
+  const initial = fixture(false), initialEn = fixture(true)
   // 官网演示范围由 HERO-PRODUCT-PREVIEW.md「当前确认」拥有；新增正式来源不自动进入已确认示例。
   const expected = SOURCES.filter(source => !['antigravity', 'google-ai-mode', 'grok-bot'].includes(source.id)).map(source => source.id).sort()
   assert.deepEqual([...new Set(initial.recordList.map(item => item.source))].sort(), [...expected])
   for (const id of expected) assert.equal(initial.recordList.filter(item => item.source === id).length, 3, id)
-  for (const data of [initial, saved]) {
-    assert.equal(data.conversations[0].source, 'claude', 'Default reading source is Claude')
-    assert.deepEqual([...data.recordList.slice(0, 5).map(item => item.source)], ['claude', 'chatgpt', 'workbuddy', 'doubao', 'deepseek-harness'])
+  for (const data of [initial, initialEn]) {
+    assert.equal(data.conversations[0].source, 'claude-code', 'Default reading source is local Claude Code (Claude icon, no browser extension badge)')
+    assert.deepEqual([...data.recordList.slice(0, 5).map(item => item.source)], ['claude-code', 'chatgpt', 'workbuddy', 'doubao', 'gemini'])
+    assert.equal(data.sources.reduce((sum, item) => sum + item.saved, 0), data.home.savedToday)
+    assert.ok(data.home.activities.length > HOME_INCOMING_COUNT)
+    assert.ok(data.home.activities.every(item => item.turns > 0))
   }
-  assert.equal(initial.sources.reduce((sum, item) => sum + item.saved, 0), initial.home.savedToday)
-  assert.equal(saved.sources.reduce((sum, item) => sum + item.saved, 0), saved.home.savedToday)
-  assert.equal(saved.home.savedToday - initial.home.savedToday, 2)
-  assert.equal(saved.storage.reduce((sum, item) => sum + item.messages, 0) - initial.storage.reduce((sum, item) => sum + item.messages, 0), 2)
-  assert.ok(saved.home.activities.every(item => item.turns > 0))
+  assert.equal(localSourceIds[0], 'codex')
   const formalLayout = fs.readFileSync(join(desktop, 'src/renderer/src/live/LibraryDesktop.tsx'), 'utf8').match(/recentActivityLayout="([^"]+)"/)[1]
   const heroLayout = fs.readFileSync(join(root, 'main.tsx'), 'utf8').match(/recentActivityLayout="([^"]+)"/)[1]
   assert.equal(heroLayout, formalLayout, 'Hero follows the current formal activity layout')
-  console.log(`Fixture checks passed: ${expected.length} sources, ${initial.recordList.length} conversations, consistent save increment, current activity layout.`)
+  console.log(`Fixture checks passed: ${expected.length} sources, ${initial.recordList.length} conversations, ${initial.home.activities.length} home activities, current activity layout.`)
 }

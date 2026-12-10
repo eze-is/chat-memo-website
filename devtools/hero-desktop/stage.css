@@ -12,6 +12,38 @@ html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; back
 /* 窄屏原生 dialog 在顶层，不继承画布变换；只在完整桌面窗口缩小时补同倍率。 */
 .hero-product-canvas .v1-window-modal { width: var(--hero-width); height: var(--hero-height); }
 .hero-product-canvas.is-scaled .v1-window-modal { transform: scale(var(--hero-scale)); transform-origin: top left; }
-html[data-scene="chats-4"] .memory-prompt.is-compact { animation: hero-cta-press 350ms ease-in-out; }
-@keyframes hero-cta-press { 50% { transform: scale(.96); } }
-@media (prefers-reduced-motion: reduce) { html[data-scene="chats-4"] .memory-prompt.is-compact { animation: none; } }
+
+/* 隐藏演示视口内的原生滚动条，避免滚动切换时闪出灰色条 */
+.hero-product-canvas .v1-scroll { scrollbar-width: none; overflow: hidden !important; }
+.hero-product-canvas .v1-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* 1. 首页最近活动：裁切顶部待到站条目，保留底部自然高度与原生排版比例不变 */
+.recent-activity-section .v1-acts { overflow: hidden; position: relative; }
+.recent-activity-section .v1-acts .v1-rec { will-change: transform, opacity; transform-origin: center top; }
+.v1-tile-num b, .v1-total-sum b { font-variant-numeric: tabular-nums; }
+
+/* 2. 搜索渐入焦环与不抢页面焦点的闪烁输入光标 */
+.v1-rec-search { position: relative; transition: box-shadow 200ms ease, border-color 200ms ease; }
+html[data-search-active="true"] .v1-rec-search { box-shadow: 0 0 0 3px rgb(100 128 234 / 20%); border-color: rgb(100 128 234 / 45%); }
+.demo-search-caret { position: absolute; top: 50%; left: 34px; width: 1.5px; height: 16px; margin-top: -8px; background: #4f67e8; border-radius: 1px; pointer-events: none; opacity: 0; }
+.demo-search-caret.is-on { opacity: 1; animation: hero-caret-blink 0.85s steps(1) infinite; }
+@keyframes hero-caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+/* 3. 无鼠标原生控件微反馈（不改原始组件尺寸与配色） */
+.memory-prompt.is-compact, .v1-allon button { transition: transform 160ms cubic-bezier(.22, 1, .36, 1), box-shadow 200ms ease, opacity 140ms ease; }
+html[data-press="nav-chats"] .v1-brow .v1-pills:not(.v1-gear-pills) button:nth-of-type(2),
+html[data-press="nav-connect"] .v1-brow .v1-pills:not(.v1-gear-pills) button:nth-of-type(3) { transform: scale(.91); background: rgb(0 0 0 / 5%); }
+html[data-hover="continue-cta"] .memory-prompt.is-compact { transform: translateY(-1px); box-shadow: 0 12px 28px -10px rgb(85 72 217 / 28%), 0 0 0 2px rgb(100 128 234 / 16%); }
+html[data-press="continue-cta"] .memory-prompt.is-compact { transform: scale(.95); box-shadow: 0 10px 26px -8px rgb(85 72 217 / 36%), 0 0 0 3px rgb(100 128 234 / 22%); }
+html[data-hover="enable-all"] .v1-allon button:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.25px; }
+html[data-press="enable-all"] .v1-allon button:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.25px; opacity: .42; transform: scale(.96); }
+/* 官网演示简化：未配对态隐藏「去安装 / 配对」按钮，仅保留干净状态签 */
+.v1-cn-row.is-plugin .v1-cn-acts:has(.v1-next-go) { display: none; }
+
+/* 4. 连接页预提升 GPU 合成层（滚动前已完成光栅化，彻底消除首帧抽帧与主线程卡顿） */
+.v1-connect { will-change: transform; transform: translate3d(0, 0, 0); backface-visibility: hidden; contain: layout style; }
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-search-caret.is-on { animation: none; }
+  .memory-prompt.is-compact, .v1-allon button, .v1-rec-search { transition: none; }
+}
