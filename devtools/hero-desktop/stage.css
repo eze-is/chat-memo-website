@@ -42,6 +42,11 @@ html[data-press="enable-all"] .v1-allon button:not(:disabled) { text-decoration:
 
 /* 4. 连接页预提升 GPU 合成层（滚动前已完成光栅化，彻底消除首帧抽帧与主线程卡顿） */
 .v1-connect { will-change: transform; transform: translate3d(0, 0, 0); backface-visibility: hidden; contain: layout style; }
+/* 顶栏 0–12px 彻底渐隐、12–60px 柔和羽化，杜绝 GPU 滚过顶栏最上沿时透出硬边残留 */
+.hero-product-canvas .v1-scroll {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0px, transparent 12px, #000 60px);
+  mask-image: linear-gradient(180deg, transparent 0px, transparent 12px, #000 60px);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .demo-search-caret.is-on { animation: none; }

@@ -198,8 +198,6 @@ function Projection(): React.JSX.Element {
     previous: 0,
     playing: false,
     frame: 0,
-    pinned: false,
-    automatic: false,
     inspecting: false,
     comparisonSeen: false,
     searchStep: 0,
@@ -294,12 +292,10 @@ function Projection(): React.JSX.Element {
     if (!tabs.includes(tab as HeroTab)) return
     const next = tab as HeroTab
     const state = clock.current
-    if (!state.automatic) state.pinned = true
     closeComparison()
     state.tab = next
     resetTabPlayback(next)
     setActiveTab(next)
-    document.documentElement.dataset.manual = String(state.pinned)
     document.documentElement.dataset.scene = `${next}-0`
     if (parent !== window) {
       parent.postMessage({ type: 'chatmemo:hero:tab', tab: next }, location.origin)
@@ -307,14 +303,31 @@ function Projection(): React.JSX.Element {
   }
 
   function selectTab(tab: HeroTab): void {
-    navButtons()[tabs.indexOf(tab)]?.click()
+    const idx = tabs.indexOf(tab)
+    if (idx >= 0 && clock.current.tab === tab) {
+      closeComparison()
+      resetTabPlayback(tab)
+      return
+    }
+    navButtons()[idx]?.click()
   }
 
   function userClick(event: MouseEvent): void {
     const target = event.target as Element
     // 允许编排清空搜索后以原生 onSelect 重置右侧正文高亮，用户手动点击列表项仍拦住。
     if (!event.isTrusted && target.closest('.v1-chats-rows [data-record-id]')) return
-    if (target.closest('.v1-brow .v1-pills:not(.v1-gear-pills) button')) return
+    const navBtn = target.closest<HTMLButtonElement>('.v1-brow .v1-pills:not(.v1-gear-pills) button')
+    if (navBtn) {
+      // 用户点击当前已激活的 Tab 时也从该 Tab 开头重播并继续整套循环。
+      if (event.isTrusted) {
+        const idx = navButtons().indexOf(navBtn)
+        if (idx >= 0 && tabs[idx] === clock.current.tab) {
+          closeComparison()
+          resetTabPlayback(clock.current.tab)
+        }
+      }
+      return
+    }
     if (target.closest('.v1-sheet-x')) return
     event.preventDefault()
     event.stopPropagation()
@@ -405,7 +418,7 @@ function Projection(): React.JSX.Element {
       if (dom.todayTakeBar) dom.todayTakeBar.style.height = `${takeBarPct}%`
     }
 
-    setDatasetKey('press', !state.pinned && elapsedMs >= 5650 && elapsedMs <= 5830 ? 'nav-chats' : null)
+    setDatasetKey('press', elapsedMs >= 5650 && elapsedMs <= 5830 ? 'nav-chats' : null)
   }
 
   function renderChatsFrame(elapsedMs: number): void {
@@ -465,7 +478,7 @@ function Projection(): React.JSX.Element {
       if (!state.inspecting) closeComparison()
     }
     setDatasetKey('hover', null)
-    setDatasetKey('press', !state.pinned && elapsedMs >= 8280 && elapsedMs <= 8460 ? 'nav-connect' : null)
+    setDatasetKey('press', elapsedMs >= 8280 && elapsedMs <= 8460 ? 'nav-connect' : null)
   }
 
   function measureConnectDom(): ConnectDomCache | null {
@@ -537,7 +550,6 @@ function Projection(): React.JSX.Element {
   // 首次挂载与切页时同步定格首帧（useLayoutEffect 避免首帧出现 16ms 跳动）
   useLayoutEffect(() => {
     document.documentElement.dataset.scene = `${activeTab}-0`
-    document.documentElement.dataset.manual = String(clock.current.pinned)
     clock.current.homeDom = null
     clock.current.connectDom = null
     if (activeTab === 'home') {
@@ -585,13 +597,7 @@ function Projection(): React.JSX.Element {
       state.previous = now
 
       if (state.elapsed >= DURATION[state.tab]) {
-        if (state.pinned) {
-          resetTabPlayback(state.tab)
-        } else {
-          state.automatic = true
-          navButtons()[(tabs.indexOf(state.tab) + 1) % tabs.length]?.click()
-          state.automatic = false
-        }
+        navButtons()[(tabs.indexOf(state.tab) + 1) % tabs.length]?.click()
       }
 
       if (state.tab === 'home') renderHomeFrame(state.elapsed)
