@@ -583,7 +583,7 @@ function render(page, locale, neutral = false) {
     }
     localizeAttributesAndText(document, page, locale, dictionary);
     {
-        const assets = ['/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/site-chrome.css', '/resource/download-page/dialog.css'];
+        const assets = ['/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/site-chrome.css', '/resource/download-page/dialog.css', '/resource/images/author-wechat.png'];
         if (page === 'downloads') assets.push(
             '/resource/download-page/page.css', '/resource/refraction-bg.js',
             '/resource/download-page/dl-desk-zh.webp', '/resource/download-page/dl-desk-en.webp',

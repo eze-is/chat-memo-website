@@ -155,31 +155,32 @@ img[src$="/manus.svg"] { transform: scale(1.36); }
 }
 
 .hero-extension-menu {
-  position: absolute; z-index: 80; right: 0; top: calc(100% + 10px);
-  width: 308px; padding: 6px; border-radius: 18px; text-align: left;
-  background: rgb(255 255 255 / 96%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  backdrop-filter: blur(24px) saturate(170%);
-  box-shadow: 0 14px 36px rgb(15 23 42 / 12%), 0 2px 8px rgb(15 23 42 / 5%), 0 0 0 .5px rgb(0 0 0 / 8%);
+  position: absolute; z-index: 80; left: 50%; top: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content; min-width: 216px; max-width: min(312px, calc(100vw - 32px));
+  padding: 6px; border: 1px solid rgb(0 0 0 / 7%); border-radius: 16px; text-align: left;
+  background: #ffffff;
+  box-shadow: 0 16px 40px rgb(27 33 55 / 14%);
 }
-.hero-extension-menu::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 10px; }
+.hero-extension-menu::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 9px; }
 .hero-extension-menu[hidden] { display: none; }
 .hero-extension-menu a {
-  display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px;
+  display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: 10px;
   text-decoration: none; transition: background-color 140ms ease;
 }
-.hero-extension-menu a:hover { background: #f3f4f6; }
-.hero-extension-menu img { width: 24px; height: 24px; flex: none; display: block; }
+.hero-extension-menu a > div { flex: 1; min-width: 0; }
+.hero-extension-menu a:hover { background: #f5f6f9; }
+.hero-extension-menu img { width: 22px; height: 22px; flex: none; display: block; }
 .hero-extension-menu .ext-t {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  font-size: 14px; font-weight: 500; color: #18181b; margin: 0; line-height: 1.3;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 14px; font-weight: 600; color: #202126; margin: 0; line-height: 1.3;
 }
 .hero-extension-menu .ext-rec-pill {
-  display: inline-flex; align-items: center; padding: 1.5px 7px; border-radius: 999px;
-  font-size: 11px; font-weight: 600; line-height: 1.45; letter-spacing: 0.01em;
-  color: var(--l-brand); background: var(--l-brand-soft); white-space: nowrap;
+  flex: none; margin-left: auto; padding: 2px 6px; border-radius: 6px;
+  background: rgb(85 72 217 / 7%); color: #5a50c8;
+  font-size: 11px; font-weight: 500; line-height: 1.3; white-space: nowrap;
 }
-.hero-extension-menu .ext-s { font-size: 12px; color: #71717a; margin: 2px 0 0; line-height: 1.4; }
+.hero-extension-menu .ext-s { font-size: 12px; color: #777777; margin: 2px 0 0; line-height: 1.4; }
 
 /* ============================================================
    2) 首屏 Opening：浅紫折光光学背景 × 直出双窗舞台
@@ -934,7 +935,7 @@ img[src$="/manus.svg"] { transform: scale(1.36); }
   .hero-actions { flex-direction: column; gap: 12px; width: 100%; max-width: 300px; }
   .hero-action-primary, .hero-action-secondary { width: 100%; min-width: 0; }
   .hero-download-primary, .hero-extension-trigger { min-height: 52px; font-size: 16px; padding-inline: 20px; }
-  .hero-extension-menu { left: 0; right: 0; width: 100%; }
+  .hero-extension-menu { left: 0; right: 0; transform: none; width: 100%; min-width: 0; max-width: none; }
   .l-trust-row { gap: 14px 20px; }
   .l-trust-sep { display: none; }
   .l-trust-item.is-users { width: 100%; justify-content: center; text-align: center; }

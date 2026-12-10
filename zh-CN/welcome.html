@@ -30,7 +30,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/resource/icons/logo.png">
     <meta name="theme-color" content="#ffffff">
 
-    <link rel="preload" as="style" href="/resource/marketing-utilities.css?v=2140c487ce33">
+    <link rel="preload" as="style" href="/resource/marketing-utilities.css?v=a174cdb951b6">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
@@ -213,7 +213,7 @@
     const afterLoad = () => setTimeout(start, 0);
     if (document.readyState === 'complete') afterLoad();
     else window.addEventListener('load', afterLoad, { once: true });
-})();</script><link rel="stylesheet" href="/resource/site-chrome.css?v=f591698f6643"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=ff9fa65e67a1"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=2140c487ce33"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/welcome"><meta property="og:locale:alternate" content="en_US"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/welcome"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/welcome"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/welcome"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/welcome"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/zh-CN/welcome.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
+})();</script><link rel="stylesheet" href="/resource/site-chrome.css?v=b549a8b881ac"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=ca653e3a2ef5"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=a174cdb951b6"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/welcome"><meta property="og:locale:alternate" content="en_US"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/welcome"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/welcome"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/welcome"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/welcome"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/zh-CN/welcome.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
 <body class="bg-white text-gray-800 antialiased" data-page="welcome">
 
     <!-- Header -->
@@ -566,7 +566,7 @@
                             </a>
                             <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-3 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none z-50">
                                 <div class="bg-white rounded-xl shadow-xl border border-gray-100 p-6 backdrop-blur-sm flex flex-col items-center">
-                                    <img src="/resource/images/author-wechat.png" alt="一泽 Eze 的微信二维码" data-alt-key="wechat-qr-alt" class="w-40 h-40 rounded-lg mb-4" loading="lazy" decoding="async" fetchpriority="low">
+                                    <img src="/resource/images/author-wechat.png?v=0835588a83ea" alt="一泽 Eze 的微信二维码" data-alt-key="wechat-qr-alt" class="w-40 h-40 rounded-lg mb-4" loading="lazy" decoding="async" fetchpriority="low">
                                     <p class="text-sm text-gray-700 text-center whitespace-nowrap font-medium" data-key="footer-wechat-text">Chat Memo 作者公众号</p>
                                 </div>
                             </div>
@@ -602,13 +602,15 @@
                         </svg>
                     </a>
                     <div class="relative group cm-foot-wx">
-                        <a href="#" class="cm-foot-ico text-gray-400 hover:text-green-600 transition-all duration-200" title="WeChat" aria-label="WeChat">
+                        <a href="#" class="cm-foot-ico text-gray-400 hover:text-green-600 transition-all duration-200" aria-label="WeChat">
                             <img src="/resource/images/wechat.png" alt="WeChat" width="16" height="16" loading="lazy" decoding="async" class="w-4 h-4 filter grayscale hover:grayscale-0 transition-all duration-200">
                         </a>
-                        <div class="cm-foot-wx-pop absolute bottom-full left-0 mb-3 w-52 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
-                            <div class="bg-white rounded-xl shadow-xl border border-gray-100 p-5 flex w-full flex-col items-center">
-                                <img src="/resource/images/author-wechat.png" alt="一泽 Eze 的微信二维码" data-alt-key="wechat-qr-alt" width="160" height="160" loading="lazy" decoding="async" class="w-40 h-40 rounded-lg mb-3">
-                                <p class="text-sm text-gray-700 text-center font-medium" data-key="footer-wechat-text">Chat Memo 作者公众号</p>
+                        <div class="cm-foot-wx-pop absolute bottom-full opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-events-none z-50">
+                            <div class="cm-foot-wx-card flex w-full flex-col items-center">
+                                <div class="cm-foot-wx-plate">
+                                    <img src="/resource/images/author-wechat.png?v=0835588a83ea" alt="一泽 Eze 的微信二维码" data-alt-key="wechat-qr-alt" width="138" height="138" loading="lazy" decoding="async" class="cm-foot-wx-qr">
+                                </div>
+                                <p class="cm-foot-wx-title" data-key="footer-wechat-text">Chat Memo 作者公众号</p>
                             </div>
                         </div>
                     </div>

@@ -277,14 +277,64 @@ body[data-page="home"] #navbar-container .cm-lang-btn {
   height: 20px;
 }
 
+#footer-container .cm-foot-wx {
+  display: inline-flex;
+  align-items: center;
+}
+
 #footer-container .cm-foot-wx-pop {
   visibility: hidden;
+  left: 50%;
+  margin-bottom: 12px;
+  width: 176px;
+  z-index: 50;
+  transform: translateX(-50%) translateY(4px);
+  transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
 }
 
 #footer-container .cm-foot-wx:hover .cm-foot-wx-pop,
 #footer-container .cm-foot-wx:focus-within .cm-foot-wx-pop {
   visibility: visible;
   opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#footer-container .cm-foot-wx-card {
+  padding: 11px 11px 13px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 92%) 0%, rgb(246 247 255 / 90%) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgb(255 255 255 / 88%);
+  box-shadow:
+    0 18px 44px -10px rgb(46 54 128 / 18%),
+    0 0 0 0.5px rgb(22 20 51 / 8%),
+    inset 0 1px 0 #ffffff;
+}
+
+#footer-container .cm-foot-wx-plate {
+  padding: 6px;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px -4px rgb(22 20 51 / 8%);
+}
+
+#footer-container .cm-foot-wx-qr {
+  display: block;
+  width: 138px;
+  height: 138px;
+  border-radius: 6px;
+}
+
+#footer-container .cm-foot-wx-title {
+  margin: 10px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: #3b405c;
+  text-align: center;
+  text-wrap: balance;
 }
 
 #footer-container .cm-foot-copy {
@@ -350,8 +400,13 @@ body[data-page="home"] #navbar-container .cm-lang-btn {
   #footer-container .cm-foot-wx-pop {
     left: 0;
     right: auto;
-    width: 220px;
+    width: 184px;
     max-width: calc(100vw - 40px);
+    transform: translateY(4px);
+  }
+  #footer-container .cm-foot-wx:hover .cm-foot-wx-pop,
+  #footer-container .cm-foot-wx:focus-within .cm-foot-wx-pop {
+    transform: translateY(0);
   }
 }
 
@@ -377,7 +432,6 @@ body[data-page="pricing"] > .prism-hero-canvas {
 }
 #footer-container {
   position: relative;
-  z-index: 1;
 }
 @media (max-width: 639px) {
   body[data-page="home"] .prism-hero-canvas {
