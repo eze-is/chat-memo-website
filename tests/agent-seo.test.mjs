@@ -173,7 +173,12 @@ test('llms.txt 与全部静态 .md 文件存在且无空标题，HTML head 声�
         const faqHeadings = faqSection.split(/\n## /)[0].match(/^### /gm) || [];
         assert.equal(faqHeadings.length, 6, `${locale}/index.md should include all 6 FAQs`);
         const localeCatalog = JSON.parse(fs.readFileSync(path.join(root, 'locales', `${locale}.json`), 'utf8'));
-        const deadHomeKeys = Object.keys(localeCatalog.home).filter(key => !usedHomeKeys.has(key));
+        // 首页收起的功能和案例说明仍由 Markdown 页面使用，逐条检查实际输出。
+        const markdownOnly = ['prism-feat-sub', ...[1, 2, 3, 4].map(i => `prism-feat${i}-d`), ...[1, 2, 3].map(i => `prism-star${i}-d`)];
+        for (const key of markdownOnly) {
+            assert.ok(localeCatalog.home[key] && homeMd.includes(localeCatalog.home[key]), `${locale}/index.md missing ${key}`);
+        }
+        const deadHomeKeys = Object.keys(localeCatalog.home).filter(key => !usedHomeKeys.has(key) && !markdownOnly.includes(key));
         assert.deepEqual(deadHomeKeys, [], `${locale}.json should have no dead home keys`);
     }
 

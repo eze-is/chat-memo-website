@@ -1,4 +1,4 @@
-// 首页交互总控：首屏双窗切换、插件安装下拉、4K 发布片分流、顶栏折光收束、Block 1/2 轮播与 Block 3 动效。
+// 首页交互总控：首屏双窗切换、插件安装下拉、4K 发布片分流、顶栏折光收束、功能演示、案例轮播与 Block 3 动效。
 // 严格不接管主下载按钮 click 事件（下载逻辑 100% 由 site-download.js 拥有）。
 (function () {
     'use strict';
@@ -13,7 +13,6 @@
     const winExt = document.getElementById('l-win-ext');
     const focusDesktop = document.getElementById('l-focus-desktop');
     const heroStageEl = document.querySelector('.cm-hero-stage');
-    const featStageEl = document.getElementById('l-feat-stage');
     const stageTabs = Array.from(document.querySelectorAll('[data-stage-tab]'));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const isZh = () => document.documentElement.lang === 'zh-CN';
@@ -268,7 +267,7 @@
         syncFilmIcons();
     }
 
-    // 5) Block 1 & Block 2 统一顶层展示轮播（无 hover 暂停，14px 墨灰圆环静态内嵌避免被 SiteI18n.apply 覆盖，点击已激活项立即归零重播）
+    // 5) 案例轮播（无 hover 暂停，14px 墨灰圆环静态内嵌避免被 SiteI18n.apply 覆盖，点击已激活项立即归零重播）
     const createShowcaseCarousel = ({ section, tabs, panels, durations, onPlay, onStop }) => {
         if (!section || !tabs.length || !panels.length) return;
         let activeIdx = 0, secVisible = false, elapsed = 0, lastTick = 0, clockRaf = null;
@@ -312,7 +311,7 @@
         }, { threshold: 0.25 }).observe(section);
     };
 
-    // Block 1 四步实机演示 + 临近视口懒加载 2240×1440 无损 WebP（首屏 0 字节开销）
+    // Block 1 实机演示 + 临近视口懒加载 2240×1440 WebP（首屏 0 字节开销）
     const featSection = document.getElementById('features');
     if (featSection) {
         let framesHydrated = false;
@@ -320,13 +319,22 @@
             if (framesHydrated) return;
             framesHydrated = true;
             featSection.querySelectorAll('img[data-lazy-src]').forEach(img => {
+                if (img.id === 'imp-saved-img' || img.id === 'srch-res-img') {
+                    img.parentElement.style.setProperty('--source', 'url("' + img.dataset.lazySrc + '")');
+                }
                 img.src = img.dataset.lazySrc;
                 img.removeAttribute('data-lazy-src');
             });
         };
-        new IntersectionObserver((entries, obs) => {
-            if (entries[0]?.isIntersecting) { hydrateFeatFrames(); obs.disconnect(); }
-        }, { rootMargin: '420px 0px', threshold: 0.01 }).observe(featSection);
+        new IntersectionObserver(
+            (entries, obs) => {
+                if (entries[0]?.isIntersecting) {
+                    hydrateFeatFrames();
+                    obs.disconnect();
+                }
+            },
+            { rootMargin: '420px 0px', threshold: 0.01 }
+        ).observe(featSection);
 
         const $ = id => document.getElementById(id);
         const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -334,136 +342,190 @@
         const easeOut = t => 1 - Math.pow(1 - t, 3);
         const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
         const lerp = (a, b, t) => a + (b - a) * t;
-        let timers = [], rafIds = [], runToken = 0;
+        let syncFrame;
 
         const stopScenes = () => {
-            runToken += 1;
-            timers.forEach(clearTimeout); timers = [];
-            rafIds.forEach(cancelAnimationFrame); rafIds = [];
+            cancelAnimationFrame(syncFrame);
         };
-        const later = (ms, fn) => { const tok = runToken; timers.push(setTimeout(() => { if (tok === runToken) fn(); }, ms)); };
-        const snapStage = (stage, fn) => { stage?.classList.add('is-snap'); fn(); if (stage) void stage.offsetWidth; stage?.classList.remove('is-snap'); };
-        const placeCursor = (cur, x, y, instant = false) => {
-            if (!cur) return;
-            if (instant) cur.classList.add('is-instant');
-            cur.style.left = x + '%'; cur.style.top = y + '%';
-            if (instant) { void cur.offsetWidth; cur.classList.remove('is-instant'); }
-        };
-        const clickCursor = (cur, ring, x, y) => {
-            if (cur) { cur.classList.add('is-click'); later(170, () => cur.classList.remove('is-click')); }
-            if (ring) { ring.style.left = x + '%'; ring.style.top = y + '%'; ring.classList.remove('is-pop'); void ring.offsetWidth; ring.classList.add('is-pop'); }
-        };
-
-        const scenes = [
-            () => {
-                const clA = $('sync-cl-a'), cmU = $('sync-cm-u'), cmA = $('sync-cm-a');
-                const ribSvg = $('cm-ribbon-svg'), ribMask = $('cm-ribbon-mask'), ribSweep = $('cm-ribbon-sweep');
-                const applyFrame = t => {
-                    const rIn = easeOut(prog(t, 0.12, 0.58));
-                    if (clA) { clA.style.opacity = rIn.toFixed(3); clA.style.transform = `translateY(${lerp(10, 0, rIn).toFixed(2)}px)`; }
-                    ribMask?.setAttribute('x', lerp(-295, 0, easeOut(prog(t, 0.15, 1.35))).toFixed(1));
-                    if (ribSvg) ribSvg.style.opacity = easeOut(prog(t, 0.15, 0.55)).toFixed(3);
-                    ribSweep?.setAttribute('x', lerp(-160, 210, easeInOut(prog(t, 0.45, 2.25))).toFixed(1));
-                    const uIn = easeOut(prog(t, 0.68, 1.18));
-                    if (cmU) { cmU.style.opacity = uIn.toFixed(3); cmU.style.transform = `translateX(${lerp(-18, 0, uIn).toFixed(2)}px)`; }
-                    const aIn = easeOut(prog(t, 1.16, 1.74));
-                    if (cmA) { cmA.style.opacity = aIn.toFixed(3); cmA.style.transform = `translateX(${lerp(-18, 0, aIn).toFixed(2)}px)`; }
-                };
-                applyFrame(0);
-                const tok = runToken, t0 = performance.now();
-                const tick = now => {
-                    if (tok !== runToken) return;
-                    const t = (now - t0) / 1000;
-                    applyFrame(t);
-                    if (t < 2.6) rafIds.push(requestAnimationFrame(tick));
-                };
-                rafIds.push(requestAnimationFrame(tick));
-            },
-            () => {
-                hydrateFeatFrames();
-                const stage = $('cm-anim-connect'), onImg = $('conn-on-img'), cur = $('conn-cursor'), ring = $('conn-ring');
-                snapStage(stage, () => { onImg?.classList.remove('is-on'); ring?.classList.remove('is-pop'); cur?.classList.remove('is-show', 'is-click'); placeCursor(cur, 56, 36, true); });
-                later(300, () => { cur?.classList.add('is-show'); placeCursor(cur, 72.12, 19.44); });
-                later(980, () => clickCursor(cur, ring, 72.12, 19.44));
-                later(1120, () => onImg?.classList.add('is-on'));
-                later(1380, () => cur?.classList.remove('is-show'));
-            },
-            () => {
-                hydrateFeatFrames();
-                const stage = $('cm-anim-search'), res = $('srch-res-img'), pill = $('srch-pill-ring');
-                const pop = $('srch-popover'), typer = $('srch-typer'), txt = $('srch-text'), cur = $('srch-cursor'), ring = $('srch-ring');
-                const q1 = isZh() ? '书' : 'book';
-                const q2 = isZh() ? '书店' : 'bookshop';
-                snapStage(stage, () => {
-                    res?.classList.remove('is-on'); pill?.classList.remove('is-on'); pop?.classList.remove('is-open');
-                    typer?.classList.remove('is-on'); ring?.classList.remove('is-pop'); cur?.classList.remove('is-show', 'is-click');
-                    if (txt) txt.textContent = ''; if (pop) pop.scrollTop = 0; placeCursor(cur, 16, 28, true);
-                });
-                later(260, () => { cur?.classList.add('is-show'); placeCursor(cur, 6.4, 18.8); });
-                later(880, () => { clickCursor(cur, ring, 6.4, 18.8); pill?.classList.add('is-on'); pop?.classList.add('is-open'); });
-                later(1140, () => cur?.classList.remove('is-show'));
-                later(1320, () => {
-                    if (!pop) return;
-                    const max = pop.scrollHeight - pop.clientHeight; if (max <= 0) return;
-                    const tok = runToken, s0 = performance.now();
-                    const step = now => {
-                        if (tok !== runToken) return;
-                        const p = clamp01((now - s0) / 1520);
-                        pop.scrollTop = max * easeInOut(p);
-                        if (p < 1) rafIds.push(requestAnimationFrame(step));
-                    };
-                    rafIds.push(requestAnimationFrame(step));
-                });
-                later(3060, () => { placeCursor(cur, 17, 21, true); cur?.classList.add('is-show'); requestAnimationFrame(() => placeCursor(cur, 11.5, 12.6)); });
-                later(3620, () => { clickCursor(cur, ring, 11.5, 12.6); pop?.classList.remove('is-open'); pill?.classList.remove('is-on'); typer?.classList.add('is-on'); });
-                later(3860, () => { cur?.classList.remove('is-show'); if (txt) txt.textContent = q1; });
-                later(4120, () => { if (txt) txt.textContent = q2; });
-                later(4420, () => { typer?.classList.remove('is-on'); res?.classList.add('is-on'); });
-            },
-            () => {
-                hydrateFeatFrames();
-                const stage = $('cm-anim-import'), dlg = $('imp-dialog-img'), drg = $('imp-drag-img'), wrk = $('imp-working');
-                const wrkTxt = $('imp-work-txt'), done = $('imp-done-img'), saved = $('imp-saved-img'), zip = $('imp-zip-pill'), cur = $('imp-cursor'), ring = $('imp-ring');
-                const lang = (document.documentElement.lang || 'en').toLowerCase();
-                const fmtImp = (n) => lang.startsWith('zh') ? `正在导入 ${n} / 864 个会话`
-                    : lang.startsWith('ja') ? `会話をインポート中（${n} / 864 件）`
-                    : lang.startsWith('es') ? `Importando ${n} / 864 chats`
-                    : `Importing ${n} / 864 chats`;
-                const p1 = fmtImp(286);
-                const p2 = fmtImp(648);
-                snapStage(stage, () => {
-                    [dlg, drg, done, saved].forEach(el => el?.classList.remove('is-on'));
-                    wrk?.classList.remove('is-on'); ring?.classList.remove('is-pop');
-                    cur?.classList.remove('is-show', 'is-click'); zip?.classList.remove('is-show', 'is-drop');
-                    placeCursor(cur, 52, 40, true);
-                });
-                later(260, () => { cur?.classList.add('is-show'); placeCursor(cur, 37.6, 25.9); });
-                later(920, () => clickCursor(cur, ring, 37.6, 25.9));
-                later(1060, () => { dlg?.classList.add('is-on'); cur?.classList.remove('is-show'); });
-                later(1440, () => { placeCursor(cur, 75, 56, true); zip?.classList.add('is-show'); cur?.classList.add('is-show'); requestAnimationFrame(() => placeCursor(cur, 51.5, 31.6)); });
-                later(2020, () => drg?.classList.add('is-on'));
-                later(2480, () => {
-                    clickCursor(cur, ring, 51.5, 31.6); zip?.classList.remove('is-show'); zip?.classList.add('is-drop');
-                    drg?.classList.remove('is-on'); if (wrkTxt) wrkTxt.textContent = p1; wrk?.classList.add('is-on');
-                });
-                later(2700, () => cur?.classList.remove('is-show'));
-                later(2860, () => { if (wrkTxt) wrkTxt.textContent = p2; });
-                later(3220, () => { wrk?.classList.remove('is-on'); done?.classList.add('is-on'); });
-                later(4420, () => { placeCursor(cur, 62, 23, true); cur?.classList.add('is-show'); requestAnimationFrame(() => placeCursor(cur, 68.5, 15.2)); });
-                later(4940, () => clickCursor(cur, ring, 68.5, 15.2));
-                later(5080, () => { dlg?.classList.remove('is-on'); done?.classList.remove('is-on'); saved?.classList.add('is-on'); });
-                later(5320, () => cur?.classList.remove('is-show'));
+        function playSync() {
+            const clA = $('sync-cl-a'),
+                cmU = $('sync-cm-u'),
+                cmA = $('sync-cm-a');
+            const ribSvg = $('cm-ribbon-svg'),
+                ribMask = $('cm-ribbon-mask'),
+                ribSweep = $('cm-ribbon-sweep');
+            const applyFrame = t => {
+                const rIn = easeOut(prog(t, 0.12, 0.58));
+                if (clA) {
+                    clA.style.opacity = rIn.toFixed(3);
+                    clA.style.transform = `translateY(${lerp(10, 0, rIn).toFixed(2)}px)`;
+                }
+                ribMask?.setAttribute('x', lerp(-295, 0, easeOut(prog(t, 0.15, 1.35))).toFixed(1));
+                if (ribSvg) ribSvg.style.opacity = easeOut(prog(t, 0.15, 0.55)).toFixed(3);
+                ribSweep?.setAttribute('x', lerp(-160, 210, easeInOut(prog(t, 0.45, 2.25))).toFixed(1));
+                const uIn = easeOut(prog(t, 0.68, 1.18));
+                if (cmU) {
+                    cmU.style.opacity = uIn.toFixed(3);
+                    cmU.style.transform = `translateX(${lerp(-18, 0, uIn).toFixed(2)}px)`;
+                }
+                const aIn = easeOut(prog(t, 1.16, 1.74));
+                if (cmA) {
+                    cmA.style.opacity = aIn.toFixed(3);
+                    cmA.style.transform = `translateX(${lerp(-18, 0, aIn).toFixed(2)}px)`;
+                }
+            };
+            applyFrame(0);
+            const t0 = performance.now();
+            const tick = now => {
+                const t = (now - t0) / 1000;
+                applyFrame(t);
+                if (t < 2.6) syncFrame = requestAnimationFrame(tick);
+            };
+            syncFrame = requestAnimationFrame(tick);
+        }
+        const geometry = new ResizeObserver(entries => {
+            for (const e of entries) {
+                const frame = e.target;
+                const film = frame.querySelector('.film');
+                const width = Number(getComputedStyle(frame).getPropertyValue('--scene-width'));
+                const scale = e.contentRect.width / width;
+                if (!scale) continue;
+                film.style.setProperty('--scale', scale);
+                film.style.setProperty('--scene-height', e.contentRect.height / scale + 'px');
             }
-        ];
-
-        createShowcaseCarousel({
-            section: featSection,
-            tabs: Array.from(document.querySelectorAll('#l-feat-tabs [data-feat]')),
-            panels: Array.from(document.querySelectorAll('#l-feat-stage [data-feat-panel]')),
-            durations: [5300, 4600, 7400, 8200],
-            onPlay: (idx, _panel, isReduced) => { stopScenes(); if (!isReduced) scenes[idx]?.(); },
-            onStop: stopScenes
         });
+        for (const film of featSection.querySelectorAll('.film')) geometry.observe(film.parentElement);
+
+        // 保留三段演示内部动作。时间表只管各窗口何时开始、何时复播。
+        const sync = featSection.querySelector('.sync');
+        const connect = featSection.querySelector('.connect');
+        const search = featSection.querySelector('.search');
+        const tracks = [
+            { tile: sync, duration: 2600 },
+            { tile: connect, duration: 860 },
+            { tile: search, duration: 1320 }
+        ];
+        const rewindTime = 200;
+        const lowerLead = 120;
+        let nextRound,
+            rewinding = false;
+
+        function layout(visible) {
+            const offsets = new Map();
+            for (const t of visible) {
+                let offset = 0;
+                if (t.tile === connect && offsets.has(sync)) offset = 1950;
+                if (t.tile === search) {
+                    if (offsets.has(connect)) offset = offsets.get(connect) + 1250;
+                    else if (offsets.has(sync)) offset = 2150;
+                }
+                offsets.set(t.tile, offset);
+            }
+            // 单窗可独立看懂，不用为不在屏幕上的演示预留时间。
+            const hold = visible.length === 1 ? 2400 : 2500;
+            return { offsets, hold };
+        }
+        function finish(t) {
+            clearTimeout(t.timer);
+            t.tile.classList.remove('playing', 'primed', 'rewind', 'queued');
+            if (t.tile === sync) {
+                stopScenes();
+                $('cm-ribbon-mask')?.setAttribute('x', '0');
+                $('cm-ribbon-sweep')?.setAttribute('x', '210');
+            }
+        }
+        const enabled = () => !document.hidden && !reduced.matches;
+        function play(t) {
+            if (!enabled() || !t.visible) return;
+            t.tile.classList.remove('queued', 'rewind');
+            if (t.tile === connect) t.tile.classList.add('primed');
+            if (t.tile === search) t.tile.style.setProperty('--start-delay', '0s');
+            t.tile.classList.add('playing');
+            t.timer = setTimeout(() => finish(t), t.duration);
+            if (t.tile === sync) playSync();
+        }
+        // 主画面以完整结果作为静止状态，等下排复位、画面稳定后再淡出重播。
+        function rewind(syncDelay) {
+            if (!enabled()) return;
+            rewinding = true;
+            sync.style.setProperty('--reset-lag', syncDelay + 'ms');
+            for (const t of tracks) {
+                if (t.visible) t.tile.classList.add('rewind');
+            }
+            nextRound = setTimeout(() => {
+                rewinding = false;
+                for (const t of tracks) {
+                    if (!t.visible) continue;
+                    finish(t);
+                    t.start = null;
+                    t.tile.classList.add('queued');
+                }
+                arrange();
+            }, rewindTime + syncDelay);
+        }
+        function arrange() {
+            // 淡回首帧期间滚入的卡片，和本轮其余窗口一起起播。
+            if (rewinding) return;
+            clearTimeout(nextRound);
+            const visible = tracks.filter(t => t.visible);
+            if (!visible.length || !enabled()) return;
+            const { offsets, hold } = layout(visible);
+            const now = performance.now();
+            let base = now;
+            for (const t of visible) {
+                const offset = offsets.get(t.tile);
+                // 滚动时加入正在播放的一轮，已在看的窗口不重置。
+                if (t.start == null) {
+                    t.start = Math.max(now, base + offset);
+                    const wait = t.start - performance.now();
+                    if (wait > 1) t.timer = setTimeout(() => play(t), wait);
+                    else play(t);
+                }
+                base = t.start - offset;
+            }
+            const end = Math.max(...visible.map(t => t.start + t.duration));
+            // 下排复位时刻不变。只在主动画可见时延长结果停留，下一轮继续按原间隔错峰。
+            const lead = offsets.has(sync) && visible.length > 1 ? lowerLead : 0;
+            const syncDelay = lead;
+            nextRound = setTimeout(() => rewind(syncDelay), Math.max(0, end + hold - lead - performance.now()));
+        }
+        const observer = new IntersectionObserver(
+            entries => {
+                if (!enabled()) return;
+                let changed = false;
+                for (const entry of entries) {
+                    const t = tracks.find(t => t.tile.contains(entry.target));
+                    if (entry.intersectionRatio >= 0.45 && !t.visible) {
+                        t.visible = true;
+                        changed = true;
+                    } else if (entry.intersectionRatio < 0.1 && t.visible) {
+                        t.visible = false;
+                        t.start = null;
+                        changed = true;
+                        finish(t);
+                        t.tile.classList.add('queued');
+                    }
+                }
+                if (changed) arrange();
+            },
+            { threshold: [0, 0.1, 0.45] }
+        );
+        function observeScenes() {
+            observer.disconnect();
+            rewinding = false;
+            clearTimeout(nextRound);
+            for (const t of tracks) {
+                finish(t);
+                t.visible = false;
+                t.start = null;
+                if (!enabled()) continue;
+                t.tile.classList.add('queued');
+                observer.observe(t.tile.querySelector('.window'));
+            }
+        }
+        document.addEventListener('visibilitychange', observeScenes);
+        reduced.addEventListener('change', observeScenes);
+        observeScenes();
     }
 
     // Block 2 三个明星案例
@@ -476,7 +538,10 @@
             durations: 5600,
             onPlay: (_idx, panel, isReduced) => {
                 if (!panel) return;
-                if (isReduced) { panel.classList.add('is-play'); return; }
+                if (isReduced) {
+                    panel.classList.add('is-play');
+                    return;
+                }
                 panel.classList.remove('is-play');
                 void panel.offsetWidth;
                 requestAnimationFrame(() => panel.classList.add('is-play'));
@@ -484,21 +549,92 @@
         });
     }
 
-    // 6) Block 2 深入场景 6 卡一键复制提示词
-    document.querySelectorAll('[data-copy-btn]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const text = btn.dataset.copyText || '';
-            if (!text) return;
-            const orig = btn.dataset.copyOrig || btn.textContent;
-            btn.dataset.copyOrig = orig;
-            const done = () => {
-                btn.textContent = btn.dataset.copiedLabel || (isZh() ? '已复制 ✓' : 'Copied ✓');
-                btn.classList.add('is-copied');
-                setTimeout(() => { btn.textContent = orig; btn.classList.remove('is-copied'); }, 1800);
-            };
-            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(() => {});
+    // 6) 提示词在卡片内展开并反馈复制结果。
+    const prompts = document.querySelector('#examples');
+    if (prompts) {
+        const touchOnly = matchMedia('(hover: none)');
+        let opened, hoverTimer, preview;
+        function show(card, hovered = false) {
+            clearTimeout(hoverTimer);
+            preview = hovered;
+            opened?.querySelector('.peek').setAttribute('aria-expanded', 'false');
+            opened = card;
+            opened?.querySelector('.peek').setAttribute('aria-expanded', 'true');
+        }
+        document.addEventListener('pointerdown', event => {
+            if (opened && !opened.contains(event.target)) show(null);
         });
-    });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                if (opened?.querySelector('.take') === document.activeElement)
+                    opened.querySelector('.peek').focus({ preventScroll: true });
+                show(null);
+            }
+        });
+        prompts.addEventListener('focusout', event => {
+            if (opened && !opened.contains(event.relatedTarget)) show(null);
+        });
+        for (const card of prompts.querySelectorAll('.prompt')) {
+            const peek = card.querySelector('.peek');
+            const take = card.querySelector('.take');
+            const label = take.querySelector('.copy-label');
+            const initial = label.textContent;
+            let feedback,
+                writing = false;
+            peek.addEventListener('click', event => {
+                if (event.pointerType === 'mouse' && !touchOnly.matches) show(card, true);
+                else show(opened === card && !preview ? null : card);
+            });
+            peek.addEventListener('pointerenter', e => {
+                if (!touchOnly.matches && e.pointerType === 'mouse' && opened !== card) {
+                    hoverTimer = setTimeout(() => show(card, true), 100);
+                }
+            });
+            peek.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
+            card.addEventListener('pointerleave', () => {
+                clearTimeout(hoverTimer);
+                if (opened === card && preview && !writing && !take.classList.contains('success')) show(null);
+            });
+            take.addEventListener('click', async () => {
+                if (opened !== card) return;
+                const text = take.dataset.copyText;
+                writing = true;
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch {
+                    writing = false;
+                    const manual = document.createElement('textarea');
+                    manual.value = text;
+                    manual.setAttribute('aria-label', initial);
+                    prompts.after(manual);
+                    manual.focus();
+                    manual.select();
+                    manual.addEventListener('blur', () => manual.remove(), { once: true });
+                    return;
+                }
+                writing = false;
+                clearTimeout(feedback);
+                take.classList.add('success');
+                label.textContent = take.dataset.copiedLabel;
+                feedback = setTimeout(() => {
+                    take.classList.remove('success');
+                    label.textContent = initial;
+                    if (opened === card && preview && !card.matches(':hover') && !take.matches(':focus-visible')) show(null);
+                }, 1600);
+            });
+        }
+
+        // 在卡片或标题宽度变化时测一次，移动中不读取动画坐标。
+        const observer = new ResizeObserver(entries => {
+            for (const card of new Set(entries.map(entry => entry.target.closest('.prompt')))) {
+                const label = card.querySelector('.prompt-name');
+                const ratio = parseFloat(getComputedStyle(label).getPropertyValue('--ratio'));
+                card.style.setProperty('--lift', 15 - label.offsetTop + 'px');
+                card.style.setProperty('--detail-top', Math.ceil(24 + label.offsetHeight * ratio) + 'px');
+            }
+        });
+        for (const el of document.querySelectorAll('#cases .prompt,#cases .prompt-name')) observer.observe(el);
+    }
 
     // 7) Block 3：1 GB → < 20 MB 压缩动效 + 隐私锁扣动效（文案来自 data-* 属性，全四语自动匹配）
     const cmpStage = document.getElementById('l-compress-stage');
@@ -604,22 +740,11 @@
                 winExt.style.removeProperty('--ext-scale');
             }
         }
-        if (featStageEl && featStageEl.clientWidth > 0) {
-            const w = featStageEl.clientWidth;
-            if (w < 680) {
-                featStageEl.classList.add('is-scaled-sync');
-                featStageEl.style.setProperty('--sync-scale', (w / 740).toFixed(5));
-            } else {
-                featStageEl.classList.remove('is-scaled-sync');
-                featStageEl.style.removeProperty('--sync-scale');
-            }
-        }
     }
     if (typeof ResizeObserver === 'function') {
         const ro = new ResizeObserver(syncResponsiveStages);
         if (heroStageEl) ro.observe(heroStageEl);
         if (winExt) ro.observe(winExt);
-        if (featStageEl) ro.observe(featStageEl);
     }
     if (typeof addEventListener === 'function') addEventListener('resize', syncResponsiveStages);
     syncResponsiveStages();

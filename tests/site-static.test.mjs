@@ -458,3 +458,37 @@ test('通用方形缩略图与 Twitter 横版产品图分开提供', () => {
         }
     }
 });
+
+test('四语首页的演示标题、实机素材、提示词内容和复制反馈使用目标语言', () => {
+    for (const locale of locales) {
+        const document = parse(fs.readFileSync(path.join(root, locale, pages.home), 'utf8'));
+        const home = catalogs[locale].home;
+        const features = find(document, node => attribute(node, 'id') === 'features');
+        const checkText = (parent, key) => {
+            const field = find(parent, node => attribute(node, 'data-key') === key);
+            assert.ok(field, `${locale}: ${key}`);
+            assert.equal(textOf(field), textFromMarkup(home[key]), `${locale}: ${key}`);
+        };
+        for (const key of ['feat-heading', 'feat1-t', 'feat2-t', 'feat3-t', 'feat4-t', 'backup-title', 'backup-count', 'backup-all']) {
+            checkText(features, 'prism-' + key);
+        }
+        const images = all(features, node => attribute(node, 'data-zh-lazy-src'));
+        assert.ok(images.length);
+        for (const image of images) {
+            const source = attribute(image, locale === 'zh-CN' ? 'data-zh-lazy-src' : 'data-en-lazy-src');
+            assert.equal(attribute(image, 'data-lazy-src').split('?')[0], source, locale);
+        }
+        const cards = all(document, node => attribute(node, 'class') === 'prompt');
+        assert.equal(cards.length, 6, locale);
+        cards.forEach((card, index) => {
+            const key = 'prism-grid' + (index + 1);
+            checkText(card, key + '-t');
+            checkText(card, key + '-d');
+            checkText(card, 'prism-copy-prompt');
+            const button = find(card, node => attribute(node, 'data-copy-key') === key + '-p');
+            assert.ok(button, `${locale}: ${key}`);
+            assert.equal(attribute(button, 'data-copy-text'), home[key + '-p'], locale);
+            assert.equal(attribute(button, 'data-copied-label'), home['prism-copied'], locale);
+        });
+    }
+});
