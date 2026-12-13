@@ -42,7 +42,7 @@ li { margin-bottom: 12px; }
     h1 { font-size: 30px; }
     h2 { font-size: 22px; }
 }
-.legal-footer { border-top: 1px solid #e5e7eb; padding: 24px; }
+.legal-footer { padding: 24px; }
 .legal-footer nav { display: flex; flex-wrap: wrap; gap: 12px 24px; max-width: 768px; margin: 0 auto; font-size: 14px; }
 @media print {
     body { color: #000; font-size: 11pt; }

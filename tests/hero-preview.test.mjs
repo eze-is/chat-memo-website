@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import fs from 'node:fs'
 
-const source = fs.readFileSync(new URL('../hero-preview.js', import.meta.url), 'utf8')
+const source = ['../resource/download-cta.js', '../hero-preview.js'].map(file => fs.readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
 class Element {
   listeners = new Map(); dataset = {}; attributes = new Map(); children = []; hidden = true
   classList = { set: new Set(), toggle(k, v) { if (v) this.set.add(k); else this.set.delete(k) }, add(k) { this.set.add(k) }, remove(k) { this.set.delete(k) } }

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { parse, parseFragment } from 'parse5';
+import { parse, parseFragment, serialize } from 'parse5';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const origin = 'https://chatmemo.ai';
@@ -404,6 +404,26 @@ test('四语首页的按钮资源随实际内容换版本，首屏与页尾共�
             const button = find(document, node => attribute(node, 'id') === id);
             assert.match(attribute(button, 'class'), /glass-flow/);
             assert.ok(find(button, node => attribute(node, 'class') === 'v1-try-sweep'));
+        }
+    }
+});
+
+test('更新日志在两个产品页签之外复用首页下载区', () => {
+    for (const locale of locales) {
+        const [home, updates] = ['index.html', 'updates.html'].map(file =>
+            parse(fs.readFileSync(path.join(root, locale, file), 'utf8')));
+        const isCta = node => attribute(node, 'id') === 'cta';
+        const sections = all(updates, isCta);
+        assert.equal(sections.length, 1);
+        const main = find(updates, node => node.tagName === 'main');
+        assert.equal(main.childNodes.filter(node => node.tagName).at(-1), sections[0]);
+        assert.equal(serialize(sections[0]), serialize(find(home, isCta)));
+        for (const asset of ['download-cta.js', 'download-cta.css', 'download-effects.css', 'refraction-bg.js']) {
+            const url = '/resource/' + asset;
+            const hash = createHash('sha256').update(fs.readFileSync(path.join(root, url))).digest('hex').slice(0, 12);
+            for (const doc of [home, updates]) {
+                assert.ok(find(doc, node => [attribute(node, 'src'), attribute(node, 'href')].includes(url + '?v=' + hash)), url);
+            }
         }
     }
 });

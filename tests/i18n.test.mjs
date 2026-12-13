@@ -50,7 +50,7 @@ test('四语页面词条和元信息与英文基准完整对齐', () => {
 });
 
 test('页面和共享组件引用的词条都有归属', () => {
-    const componentHtml = ['navbar', 'footer', 'download-dialog'].map((name) => fs.readFileSync(path.join(root, 'components', `${name}.html`), 'utf8')).join('\n');
+    const componentHtml = ['navbar', 'footer', 'download-dialog', 'download-cta'].map((name) => fs.readFileSync(path.join(root, 'components', `${name}.html`), 'utf8')).join('\n');
     const commonKeys = [...componentHtml.matchAll(/data-(?:key|alt-key|aria-label-key)="([^"]+)"/g)].map((match) => match[1]);
     for (const key of commonKeys) assert.ok(Object.hasOwn(catalogs.en.common, key), `common.${key}`);
     for (const [file, page] of Object.entries(pages)) {

@@ -93,24 +93,17 @@
 }
 
 #navbar-container .cm-lang-btn {
-  border: 1px solid rgb(22 20 51 / 11%);
-  background: rgb(255 255 255 / 78%);
+  border: 1px solid rgb(255 255 255 / 78%);
+  background: rgb(255 255 255 / 58%);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   color: var(--cm-ink2);
   cursor: pointer;
 }
 
-body[data-page="home"] #navbar-container .cm-lang-btn {
-  border-color: rgb(255 255 255 / 78%);
-  background: rgb(255 255 255 / 58%);
-}
-
 #navbar-container .cm-lang-btn:hover,
 #navbar-container .cm-lang-btn[aria-expanded="true"] {
-  background: #ffffff;
   color: var(--cm-ink);
-  border-color: rgb(22 20 51 / 16%);
 }
 
 #navbar-container .cm-lang-menu {
@@ -226,7 +219,7 @@ body[data-page="home"] #navbar-container .cm-lang-btn {
 
 /* 共享页脚（全站 5 页完全统一） */
 #footer-container > footer.cm-site-footer {
-  border-top: 1px solid #f3f4f6;
+  border-top: 0;
   background: #ffffff;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 14px;
@@ -410,6 +403,17 @@ body[data-page="home"] #navbar-container .cm-lang-btn {
   }
 }
 
+/* 短横幅复用首页的蓝紫折光和白色收尾，不挂载动画。 */
+.cm-prism-band {
+  color: #161433;
+  background:
+    linear-gradient(180deg, var(--band-top, transparent), transparent 28%, transparent 56%, white),
+    linear-gradient(118deg, transparent 31%, rgb(228 247 255 / 54%) 43%, rgb(255 255 255 / 80%) 49%, rgb(244 234 255 / 44%) 55%, transparent 63%),
+    radial-gradient(ellipse 58% 85% at 85% 65%, #d6e5ff, transparent 80%),
+    radial-gradient(ellipse 54% 90% at 6% 58%, #e0e5ff, transparent 84%),
+    #f5f7ff;
+}
+
 /* 首页 / 下载页 / 定价页共享首屏浅紫折光幕布（底部自然羽化收白） */
 .prism-hero-canvas {
   position: absolute;
@@ -424,17 +428,13 @@ body[data-page="home"] #navbar-container .cm-lang-btn {
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 72%, rgb(0 0 0 / 42%) 89%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 72%, rgb(0 0 0 / 42%) 89%, transparent 100%);
 }
-body[data-page="downloads"] .prism-hero-canvas {
-  height: 100%;
+/* 由定价内容决定渐变终点，页脚换行不影响它。 */
+.pricing-shell {
+  position: relative;
 }
-body[data-page="pricing"] > .prism-hero-canvas {
-  height: clamp(680px, calc(100% - 210px), 1120px);
+.pricing-shell > .prism-hero-canvas {
+  height: min(100%, 1120px);
 }
 #footer-container {
   position: relative;
-}
-@media (max-width: 639px) {
-  body[data-page="home"] .prism-hero-canvas {
-    height: 740px;
-  }
 }

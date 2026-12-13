@@ -82,7 +82,7 @@ const source = Object.fromEntries(Object.entries(pages).map(([page, file]) => [
     page,
     fs.readFileSync(path.join(root, file), 'utf8')
 ]));
-const components = Object.fromEntries(['navbar', 'footer', 'download-dialog'].map((name) => [
+const components = Object.fromEntries(['navbar', 'footer', 'download-dialog', 'download-cta'].map((name) => [
     name,
     fs.readFileSync(path.join(root, 'components', `${name}.html`), 'utf8')
 ]));
@@ -558,6 +558,8 @@ function render(page, locale, neutral = false) {
     setAttr(htmlElement, 'data-catalog-version', createHash('sha256').update(JSON.stringify(catalogs)).digest('hex').slice(0, 12));
     setHtml(byId(document, 'navbar-container'), components.navbar);
     setHtml(byId(document, 'footer-container'), components.footer);
+    const hasDownloadCta = page === 'home' || page === 'updates';
+    if (hasDownloadCta) setHtml(byId(document, 'cta'), components['download-cta']);
     let body = null;
     visit(document, node => { if (node.tagName === 'body') body = node; });
     setAttr(body, 'data-page', page);
@@ -593,6 +595,7 @@ function render(page, locale, neutral = false) {
     localizeAttributesAndText(document, page, locale, dictionary);
     {
         const assets = ['/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/site-chrome.css', '/resource/download-page/dialog.css', '/resource/images/author-wechat.png'];
+        if (hasDownloadCta) assets.push('/resource/download-cta.css', '/resource/download-cta.js', '/resource/download-effects.css', '/resource/refraction-bg.js');
         if (page === 'downloads') assets.push(
             '/resource/download-page/page.css', '/resource/refraction-bg.js',
             '/resource/download-page/dl-desk-zh.webp', '/resource/download-page/dl-desk-en.webp',
@@ -601,7 +604,7 @@ function render(page, locale, neutral = false) {
         if (page === 'pricing') assets.push('/pricing.css', '/pricing-region.js', '/resource/refraction-bg.js');
         if (page === 'home') {
             assets.push(
-                '/hero-preview.js', '/hero-preview.css', '/resource/download-effects.css', '/resource/refraction-bg.js',
+                '/hero-preview.js', '/hero-preview.css',
                 '/resource/hero-desktop/poster.webp',
                 '/resource/icons/dmg/openai-logo.png', '/resource/icons/dmg/gemini-logo.png',
                 '/resource/icons/dmg/claude-logo.png', '/resource/icons/dmg/deepseek-logo.png',

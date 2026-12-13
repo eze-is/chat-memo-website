@@ -1,4 +1,4 @@
-// 首页交互总控：首屏双窗切换、插件安装下拉、4K 发布片分流、顶栏折光收束、功能演示、案例轮播与 Block 3 动效。
+// 首页交互总控：首屏双窗切换、4K 发布片分流、顶栏折光收束、功能演示、案例轮播与 Block 3 动效。
 // 严格不接管主下载按钮 click 事件（下载逻辑 100% 由 site-download.js 拥有）。
 (function () {
     'use strict';
@@ -8,8 +8,6 @@
     const desktopFrame = root.querySelector('iframe[data-hero-desktop]') || root.querySelector('iframe');
     const extFrame = root.querySelector('iframe[data-hero-ext]');
     const extMobileImg = root.querySelector('[data-ext-mobile-img]');
-    const desktopBtn = document.getElementById('hero-desktop-download-btn');
-    const pluginDropdown = document.querySelector('.hero-action-secondary .download-dropdown');
     const winExt = document.getElementById('l-win-ext');
     const focusDesktop = document.getElementById('l-focus-desktop');
     const heroStageEl = document.querySelector('.cm-hero-stage');
@@ -17,20 +15,6 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const isZh = () => document.documentElement.lang === 'zh-CN';
     const isMobileViewport = () => (typeof window !== 'undefined' && window.innerWidth <= 639);
-
-    // 1) 首屏和页尾共用浏览器插件安装菜单行为（独立开关，互不干扰）
-    document.querySelectorAll('.hero-actions .download-dropdown').forEach(dropdown => {
-        const trigger = dropdown.querySelector('.hero-extension-trigger');
-        const menu = dropdown.querySelector('.hero-extension-menu');
-        if (!trigger || !menu) return;
-        function setMenu(open) { menu.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); }
-        dropdown.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') setMenu(true); });
-        dropdown.addEventListener('pointerleave', () => { if (!dropdown.contains(document.activeElement)) setMenu(false); });
-        trigger.addEventListener('click', () => setMenu(menu.hidden));
-        dropdown.addEventListener('focusout', event => { if (!dropdown.contains(event.relatedTarget)) setMenu(false); });
-        dropdown.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); setMenu(false); trigger.focus(); } });
-        document.addEventListener('click', event => { if (!dropdown.contains(event.target)) setMenu(false); });
-    });
 
     // 2) 首屏主次双窗切换与生命周期（进视口加载桌面演示；仅桌面切到插件时才加载插件 iframe；手机不加载隐藏 iframe）
     let selected = 'desktop', visible = false, desktopReady = false, extReady = false, closed = false;
@@ -314,27 +298,21 @@
     // Block 1 实机演示 + 临近视口懒加载 2240×1440 WebP（首屏 0 字节开销）
     const featSection = document.getElementById('features');
     if (featSection) {
-        let framesHydrated = false;
-        const hydrateFeatFrames = () => {
-            if (framesHydrated) return;
-            framesHydrated = true;
-            featSection.querySelectorAll('img[data-lazy-src]').forEach(img => {
-                if (img.id === 'imp-saved-img' || img.id === 'srch-res-img') {
-                    img.parentElement.style.setProperty('--source', 'url("' + img.dataset.lazySrc + '")');
+        // 下排在手机上逐张出现。只预热接近视口的窗口，同窗的图层一起加载。
+        const preload = new IntersectionObserver((entries, observer) => {
+            for (const { target, isIntersecting } of entries) {
+                if (!isIntersecting) continue;
+                observer.unobserve(target);
+                for (const img of target.querySelectorAll('img[data-lazy-src]')) {
+                    if (img.id === 'imp-saved-img' || img.id === 'srch-res-img') {
+                        img.parentElement.style.setProperty('--source', 'url("' + img.dataset.lazySrc + '")');
+                    }
+                    img.src = img.dataset.lazySrc;
+                    img.removeAttribute('data-lazy-src');
                 }
-                img.src = img.dataset.lazySrc;
-                img.removeAttribute('data-lazy-src');
-            });
-        };
-        new IntersectionObserver(
-            (entries, obs) => {
-                if (entries[0]?.isIntersecting) {
-                    hydrateFeatFrames();
-                    obs.disconnect();
-                }
-            },
-            { rootMargin: '420px 0px', threshold: 0.01 }
-        ).observe(featSection);
+            }
+        }, { rootMargin: '420px 0px' });
+        for (const frame of featSection.querySelectorAll('.bento:not(.sync) .window')) preload.observe(frame);
 
         const $ = id => document.getElementById(id);
         const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -354,32 +332,38 @@
             const ribSvg = $('cm-ribbon-svg'),
                 ribMask = $('cm-ribbon-mask'),
                 ribSweep = $('cm-ribbon-sweep');
+            const axis = matchMedia('(max-width:590px)').matches ? 'Y' : 'X';
+            const sweepEnd = 2.25;
+            // 首帧设置初值；之后仅更新动作区间，跨帧时补上终值。
+            let previous = -1;
             const applyFrame = t => {
-                const rIn = easeOut(prog(t, 0.12, 0.58));
-                if (clA) {
+                const active = (start, end) => previous < 0 || (t >= start && previous < end);
+                if (clA && active(0.12, 0.58)) {
+                    const rIn = easeOut(prog(t, 0.12, 0.58));
                     clA.style.opacity = rIn.toFixed(3);
                     clA.style.transform = `translateY(${lerp(10, 0, rIn).toFixed(2)}px)`;
                 }
-                ribMask?.setAttribute('x', lerp(-295, 0, easeOut(prog(t, 0.15, 1.35))).toFixed(1));
-                if (ribSvg) ribSvg.style.opacity = easeOut(prog(t, 0.15, 0.55)).toFixed(3);
-                ribSweep?.setAttribute('x', lerp(-160, 210, easeInOut(prog(t, 0.45, 2.25))).toFixed(1));
-                const uIn = easeOut(prog(t, 0.68, 1.18));
-                if (cmU) {
+                if (active(0.15, 1.35)) ribMask?.setAttribute('x', lerp(-295, 0, easeOut(prog(t, 0.15, 1.35))).toFixed(1));
+                if (ribSvg && active(0.15, 0.55)) ribSvg.style.opacity = easeOut(prog(t, 0.15, 0.55)).toFixed(3);
+                if (active(0.45, sweepEnd)) ribSweep?.setAttribute('x', lerp(-160, 210, easeInOut(prog(t, 0.45, sweepEnd))).toFixed(1));
+                if (cmU && active(0.68, 1.18)) {
+                    const uIn = easeOut(prog(t, 0.68, 1.18));
                     cmU.style.opacity = uIn.toFixed(3);
-                    cmU.style.transform = `translateX(${lerp(-18, 0, uIn).toFixed(2)}px)`;
+                    cmU.style.transform = `translate${axis}(${lerp(-18, 0, uIn).toFixed(2)}px)`;
                 }
-                const aIn = easeOut(prog(t, 1.16, 1.74));
-                if (cmA) {
+                if (cmA && active(1.16, 1.74)) {
+                    const aIn = easeOut(prog(t, 1.16, 1.74));
                     cmA.style.opacity = aIn.toFixed(3);
-                    cmA.style.transform = `translateX(${lerp(-18, 0, aIn).toFixed(2)}px)`;
+                    cmA.style.transform = `translate${axis}(${lerp(-18, 0, aIn).toFixed(2)}px)`;
                 }
+                previous = t;
             };
             applyFrame(0);
             const t0 = performance.now();
             const tick = now => {
                 const t = (now - t0) / 1000;
                 applyFrame(t);
-                if (t < 2.6) syncFrame = requestAnimationFrame(tick);
+                if (t < sweepEnd) syncFrame = requestAnimationFrame(tick);
             };
             syncFrame = requestAnimationFrame(tick);
         }
@@ -626,11 +610,15 @@
 
         // 在卡片或标题宽度变化时测一次，移动中不读取动画坐标。
         const observer = new ResizeObserver(entries => {
-            for (const card of new Set(entries.map(entry => entry.target.closest('.prompt')))) {
+            const cards = new Set(entries.map(entry => entry.target.closest('.prompt')));
+            const sizes = Array.from(cards, card => {
                 const label = card.querySelector('.prompt-name');
                 const ratio = parseFloat(getComputedStyle(label).getPropertyValue('--ratio'));
-                card.style.setProperty('--lift', 15 - label.offsetTop + 'px');
-                card.style.setProperty('--detail-top', Math.ceil(24 + label.offsetHeight * ratio) + 'px');
+                return { card, lift: 15 - label.offsetTop, top: Math.ceil(24 + label.offsetHeight * ratio) };
+            });
+            for (const { card, lift, top } of sizes) {
+                card.style.setProperty('--lift', lift + 'px');
+                card.style.setProperty('--detail-top', top + 'px');
             }
         });
         for (const el of document.querySelectorAll('#cases .prompt,#cases .prompt-name')) observer.observe(el);
@@ -697,32 +685,6 @@
         }
     }
 
-    // 9) 底部 CTA 双翼圆珠极轻视差（仅桌面端非触屏、遵守 reduced-motion）
-    const ctaBand = document.getElementById('cta');
-    const ctaWings = ctaBand?.querySelector('[data-cta-wings]');
-    if (ctaBand && ctaWings) {
-        const wingNodes = Array.from(ctaWings.querySelectorAll('.cm-wing-node'));
-        let wingRaf = null;
-        ctaBand.addEventListener('pointermove', event => {
-            if (event.pointerType === 'touch' || reduced.matches || window.innerWidth <= 767) return;
-            const rect = ctaBand.getBoundingClientRect();
-            const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-            const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-            if (wingRaf) return;
-            wingRaf = requestAnimationFrame(() => {
-                wingRaf = null;
-                wingNodes.forEach(node => {
-                    const depth = parseFloat(node.dataset.depth || '0.6');
-                    node.style.setProperty('--px', `${(-nx * 10 * depth).toFixed(1)}px`);
-                    node.style.setProperty('--py', `${(-ny * 7 * depth).toFixed(1)}px`);
-                });
-            });
-        });
-        ctaBand.addEventListener('pointerleave', () => {
-            wingNodes.forEach(node => { node.style.setProperty('--px', '0px'); node.style.setProperty('--py', '0px'); });
-        });
-    }
-
     // 10) 全尺寸统一 1120×720 等比缩放：让桌面/插件 live iframe 与 2240×1440 静态第 1 帧海报在任何屏宽 1:1 像素对齐，零跳变
     function syncResponsiveStages() {
         if (heroStageEl && heroStageEl.clientWidth > 0) {
@@ -756,7 +718,6 @@
             document.querySelector('.cm-marquee-wrap'),
             document.getElementById('cm-film-player'),
             document.querySelector('.cm-pill-wall'),
-            document.getElementById('cta'),
         ].filter(Boolean);
         if (animZones.length) {
             const animObserver = new IntersectionObserver(entries => {
