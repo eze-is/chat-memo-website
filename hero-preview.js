@@ -385,8 +385,8 @@
         const connect = featSection.querySelector('.connect');
         const search = featSection.querySelector('.search');
         const tracks = [
-            { tile: sync, duration: 2600 },
-            { tile: connect, duration: 860 },
+            { tile: sync, duration: 2350 },
+            { tile: connect, duration: 1220 },
             { tile: search, duration: 1320 }
         ];
         const rewindTime = 200;
@@ -398,15 +398,15 @@
             const offsets = new Map();
             for (const t of visible) {
                 let offset = 0;
-                if (t.tile === connect && offsets.has(sync)) offset = 1950;
+                if (t.tile === connect && offsets.has(sync)) offset = 1250;
                 if (t.tile === search) {
-                    if (offsets.has(connect)) offset = offsets.get(connect) + 1250;
-                    else if (offsets.has(sync)) offset = 2150;
+                    if (offsets.has(connect)) offset = offsets.get(connect) + 1320;
+                    else if (offsets.has(sync)) offset = 1500;
                 }
                 offsets.set(t.tile, offset);
             }
             // 单窗可独立看懂，不用为不在屏幕上的演示预留时间。
-            const hold = visible.length === 1 ? 2400 : 2500;
+            const hold = visible.length === 1 ? 2100 : 2200;
             return { offsets, hold };
         }
         function finish(t) {

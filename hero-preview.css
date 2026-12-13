@@ -828,37 +828,37 @@ img[src$="/manus.svg"] { transform: scale(1.36); }
 #features .connect .cm-real-layer,#features .search .cm-real-layer{transition:none}
 @media(prefers-reduced-motion:no-preference){
  #features .connect.primed:not(.playing) #cm-anim-connect .cm-real-layer{opacity:0!important}
- #features .connect.playing{--activate:.13s;--switch-ease:cubic-bezier(.22,1,.36,1)}
+ #features .connect.playing{--activate:.14s;--switch-ease:cubic-bezier(.22,1,.36,1)}
  #features .connect.playing #conn-on-img{
   mask-image:linear-gradient(#000 50%,transparent 50%);mask-size:100% 200%;mask-repeat:no-repeat;
-  animation:backup-rows .42s steps(1,end) var(--activate) both
+  animation:backup-rows .76s steps(1,end) var(--activate) both
  }
- #features .connect.playing .right-controls .cm-real-layer{animation:reveal-screen .2s .22s both}
+ #features .connect.playing .right-controls .cm-real-layer{animation:reveal-screen .2s .78s both}
  #features .connect.playing .backup-switch{
   position:absolute;left:523.86px;top:calc(124.86px + var(--row) * 41px);width:21.72px;height:12.21px;
   box-shadow:0 0 0 2px #f7f7f7;border-radius:7px;
-  animation:backup-track .19s var(--switch-ease) calc(var(--activate) + var(--row-delay,0ms)) both
+  animation:backup-track .24s var(--switch-ease) calc(var(--activate) + var(--row-delay,0ms)) both
  }
  #features .connect.playing .backup-switch:nth-of-type(1){--row-delay:0ms}
- #features .connect.playing .backup-switch:nth-of-type(2){--row-delay:48ms}
- #features .connect.playing .backup-switch:nth-of-type(3){--row-delay:102ms}
- #features .connect.playing .backup-switch:nth-of-type(4){--row-delay:164ms}
- #features .connect.playing .backup-switch:nth-of-type(5){--row-delay:234ms}
- #features .connect.playing .backup-switch:nth-of-type(6){--row-delay:314ms}
+ #features .connect.playing .backup-switch:nth-of-type(2){--row-delay:145ms}
+ #features .connect.playing .backup-switch:nth-of-type(3){--row-delay:275ms}
+ #features .connect.playing .backup-switch:nth-of-type(4){--row-delay:395ms}
+ #features .connect.playing .backup-switch:nth-of-type(5){--row-delay:510ms}
+ #features .connect.playing .backup-switch:nth-of-type(6){--row-delay:625ms}
  #features .connect.playing .backup-switch::after{
   content:"";position:absolute;left:1.35px;top:1.35px;width:9.5px;height:9.5px;border-radius:50%;
   background:#fff;box-shadow:0 .35px .8px #0002;
-  animation:backup-thumb .19s var(--switch-ease) both;animation-delay:inherit
+  animation:backup-thumb .24s var(--switch-ease) both;animation-delay:inherit
  }
 }
 @keyframes backup-rows{
  0%{mask-position:0 calc(100% + 110px)}
- 14.3%{mask-position:0 calc(100% + 151px)}
- 25.7%{mask-position:0 calc(100% + 192px)}
- 38.6%{mask-position:0 calc(100% + 233px)}
- 53.3%{mask-position:0 calc(100% + 274px)}
- 70%{mask-position:0 calc(100% + 315px)}
- 89%,100%{mask-position:0 calc(100% + 356px)}
+ 9.2%{mask-position:0 calc(100% + 151px)}
+ 28.3%{mask-position:0 calc(100% + 192px)}
+ 45.4%{mask-position:0 calc(100% + 233px)}
+ 61.2%{mask-position:0 calc(100% + 274px)}
+ 76.3%{mask-position:0 calc(100% + 315px)}
+ 91.4%,100%{mask-position:0 calc(100% + 356px)}
 }
 @keyframes backup-track{from{background-color:#cecece}to{background-color:#1b1b1b}}
 @keyframes backup-thumb{from{transform:translateX(0)}to{transform:translateX(9.5px)}}

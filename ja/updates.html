@@ -177,16 +177,18 @@
             text-align: center;
         }
         .hero-section.cm-prism-band {
-            background: #f5f7ff;
+            background: #ffffff;
         }
-        /* 短横幅保留原版折光并在下边缘自然融白，避免与静态渐变叠加。 */
+        /* 短横幅保留原版折光并在下边缘自然融白，与页脚 CTA 保持同一羽化过渡。 */
         .updates-glow {
             position: absolute;
             inset: 0;
             z-index: -1;
+            overflow: hidden;
             pointer-events: none;
-            -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
-            mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
+            background: radial-gradient(ellipse at 50% 42%, #f9faff, #e8ebff 66%, #d9d8ff);
+            -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, rgb(0 0 0 / 42%) 80%, transparent 100%);
+            mask-image: linear-gradient(180deg, #000 0%, #000 58%, rgb(0 0 0 / 42%) 80%, transparent 100%);
         }
         .page-title {
             font-size: clamp(1.75rem, 4vw, 2.75rem);
