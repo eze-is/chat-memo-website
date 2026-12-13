@@ -541,12 +541,16 @@ img[src$="/manus.svg"] { transform: scale(1.36); }
   font-size: 17.5px; font-weight: 600; color: var(--faq-ink); line-height: 1.4;
 }
 .cm-faq-q::-webkit-details-marker { display: none; }
+/* 几何十字以盒心为交叉点，避免字符 "+" 字形度量偏移导致旋转轴心漂移 */
 .cm-faq-q::after {
-  content: "+"; position: absolute; right: 28px; top: 50%; transform: translateY(-50%);
-  font-size: 22px; font-weight: 400; line-height: 1; color: var(--faq-sub);
-  transition: transform 220ms cubic-bezier(.22, 1, .36, 1), color 180ms ease;
+  content: ""; position: absolute; right: 28px; top: 50%; width: 16px; height: 16px;
+  transform: translateY(-50%); transform-origin: center;
+  background-color: var(--faq-sub);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5v11M2.5 8h11' stroke='%23000' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5v11M2.5 8h11' stroke='%23000' stroke-width='1.75' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1), background-color 180ms ease;
 }
-.cm-faq-card[open] > .cm-faq-q::after { transform: translateY(-50%) rotate(45deg); color: var(--faq-accent); }
+.cm-faq-card[open] > .cm-faq-q::after { transform: translateY(-50%) rotate(45deg); background-color: var(--faq-accent); }
 .cm-faq-a { padding: 0 72px 26px 30px; font-size: 15px; line-height: 1.76; color: var(--faq-ans); }
 .cm-faq-a a { color: var(--l-brand); text-decoration: underline; text-underline-offset: 3px; }
 /* ============================================================
