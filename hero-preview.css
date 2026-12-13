@@ -945,9 +945,8 @@ img[src$="/manus.svg"] { transform: scale(1.36); }
 #top .l-wall-sec{padding-block:var(--band-pad)}
 #top #faq{padding-block-end:var(--band-pad)}
 
-/* 延伸折光画布至页脚的上方留白。保持按钮、两翼和页脚链接的位置关系。 */
+/* 折光在 CTA 内上下对称淡出，页脚上方保留纯白。 */
 #cta .prism-cta-bg{
-  inset-block:12px -36px;
   -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);
   mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);
 }
@@ -955,7 +954,6 @@ img[src$="/manus.svg"] { transform: scale(1.36); }
   #top #cta{padding-block:112px}
 }
 @media(max-width:767px){
-  #cta .prism-cta-bg{inset-block:6px -24px}
   #top #features{padding-block-start:calc(var(--section-pad) + 8px)}
 }
 /* 窄平板上留出按钮两侧的间距，图标仍按原来的轨迹浮动。 */
@@ -1264,7 +1262,7 @@ html:not(:lang(zh)) #features .query-mask{--first-word:22px}
 #cases .prompt button{color:inherit;cursor:pointer;font:inherit;text-align:left;background:none;border:0;-webkit-tap-highlight-color:transparent}
 #cases .prompt button:focus-visible{outline:2px solid var(--l-brand);outline-offset:2px}
 #cases .prompt .peek{grid-area:1/1;border-radius:inherit;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-width:0;width:100%;min-height:150px;padding:16px 9px 19px 15px;gap:23px;--ratio:.94}
-#cases .ink{width:50px;height:50px;margin:-3px 0 0 -4px;pointer-events:none}
+#cases .ink{width:50px;height:50px;flex:none;overflow:visible;isolation:isolate;margin:-3px 0 0 -4px;pointer-events:none}
 #cases .prompt-name{font-weight:600;font-size:15px;line-height:1.38;letter-spacing:-.025em;transform-origin:left top;pointer-events:none;text-wrap:balance;overflow-wrap:anywhere}
 #cases:lang(zh) .prompt-name{white-space:nowrap}
 #cases .prompt-note{grid-area:1/1;align-self:start;padding:var(--detail-top,55px) 13px 42px 15px;margin:0;font-size:13px;line-height:1.46;pointer-events:none;opacity:0;color:var(--l-ink2)}
@@ -1329,6 +1327,28 @@ html:not(:lang(zh)) #features .query-mask{--first-word:22px}
  #cases .prompt .take{left:2px}
 }
 @container(max-width:162px){#cases .prompt-name{font-size:13.5px}}
+/* 中文卡片保留原来的阅读区高度，短文案多出的留白在复制按钮上方。 */
+#cases:lang(zh) .prompt-note{text-wrap:balance}
+@container(max-width:270px){
+ #cases:lang(zh) .prompt-note{min-height:calc(var(--detail-top,44px) + var(--reading-space,57px) + var(--copy-space,42px))}
+}
+@container(max-width:186px){
+ #cases:lang(zh) .prompt-note{--reading-space:76px}
+}
+@container(max-width:162px){
+ #cases:lang(zh) .prompt-note{font-size:clamp(12px,7.95cqw,13px);letter-spacing:-.015em;padding-right:9px}
+}
+@container(max-width:147px){
+ #cases:lang(zh) .prompt-note{word-spacing:-1px;padding-right:8px}
+}
+@media(max-width:720px){
+ #cases:lang(zh) .prompt-note{--copy-space:46px}
+}
+@media(max-width:370px){
+ @container(max-width:186px){
+  #cases:lang(zh) .prompt-note{--reading-space:75px}
+ }
+}
 @container(max-width:303px){
  #cases .prompt{grid-column:1/-1}
  #cases .prompt .peek{min-height:124px}
