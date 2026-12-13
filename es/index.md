@@ -71,8 +71,6 @@ Decenas de miles de chats completos en mínimo espacio, siempre listos para busc
 
 ## ¿En qué se diferencia de la memoria propia de cada IA?
 
-La memoria integrada queda vinculada a una sola plataforma y cuenta. Chat Memo reúne tus conversaciones completas en tu equipo para que cualquier IA te recuerde
-
 | Capacidad | Chat Memo (Centro de memoria privada multi-IA) | Memoria de cada IA (ChatGPT / Claude, etc.) | Notas manuales (Notion / Docs) | Extensiones de exportación (Scripts de un solo sitio) |
 | --- | --- | --- | --- | --- |
 | Continuar entre más de 18 IA principales | ✓ | Solo su plataforma | – | – |

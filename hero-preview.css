@@ -502,7 +502,7 @@ img[src$="/manus.svg"] { transform: scale(1.36); }
 .cm-cmp { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 14.5px; }
 .cm-cmp th, .cm-cmp td { padding: 20px 18px; text-align: center; border-bottom: 1px solid var(--cmp-line); }
 .cm-cmp th:first-child, .cm-cmp td:first-child { text-align: left; padding-left: 28px; font-weight: 500; color: var(--cmp-ink); }
-.cm-cmp th { font-weight: 650; color: var(--cmp-ink); vertical-align: top; }
+.cm-cmp th { font-weight: 650; color: var(--cmp-ink); vertical-align: middle; }
 .cm-cmp th small { display: block; font-size: 11.5px; font-weight: 400; color: var(--cmp-sub); margin-top: 3px; }
 .cm-cmp tr:last-child td { border-bottom: 0; }
 .cm-cmp .is-cm-col { background: var(--cmp-hi-bg); }

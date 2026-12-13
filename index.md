@@ -71,8 +71,6 @@ Store tens of thousands of complete chats locally, always searchable and portabl
 
 ## How is this different from built-in AI memory?
 
-Built-in memory stays locked to one platform and one account. Chat Memo keeps your complete chats together locally so you can pick up in any AI or account
-
 | Capability | Chat Memo (Private cross-AI memory hub) | Built-in AI memory (ChatGPT, Claude, etc.) | Manual notes (Notion / Docs) | Web export extensions (Single-site scripts) |
 | --- | --- | --- | --- | --- |
 | Continue across 18+ major AIs | ✓ | Own platform only | – | – |
