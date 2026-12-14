@@ -4,7 +4,7 @@
 
 ## Overview
 
-- **Core Promise**: Back up every AI chat. Let every AI remember you. Chat Memo automatically saves your conversations from 18+ web AI platforms and local AI agents onto your own computer, then lets any connected AI recall past context and pick up seamlessly.
+- **Core Promise**: Connect memory across every AI. Turn chats into knowledge you own. Chat Memo automatically saves your conversations from 18+ web AI platforms and local AI agents onto your own computer, then lets any connected AI recall past context and pick up seamlessly.
 - **18+ Web & Local AI Coverage + Full-Format Fidelity**:
   - **Browser Extension** (works on all Chromium-based browsers including Chrome, Microsoft Edge, Arc, Brave, etc.; Featured by Google on Chrome Web Store with 4.9/5.0 rating; also on Microsoft Edge Add-ons): Real-time, full-format saving that preserves original layouts, Markdown, code blocks, tables, LaTeX math equations, and images across web AI platforms (ChatGPT, Claude, Gemini, DeepSeek, Doubao, Kimi, Qwen, Yuanbao, and more).
   - **Desktop App** (macOS Apple silicon / Intel, Windows 64-bit): One-click zero-config archiving of local AI coding and agent tools (Codex, Claude Code, Antigravity, WorkBuddy, Manus, Grok Bot, Muse, Qwen Work, DeepSeek Harness, ZCode, and more), one-click import of official web chat export ZIPs (ChatGPT, DeepSeek, Gemini), instant offline cross-AI search, and cross-AI memory recall (compatible with MCP and standard integrations).

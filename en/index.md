@@ -8,7 +8,7 @@
 - Updates: https://chatmemo.ai/en/updates
 - Chat Memo launch film (1:21): https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4
 
-## Back up every AI chat. Let every AI remember you
+## Connect memory across every AI. Turn chats into knowledge you own
 
 Chat Memo automatically backs up your chats across ChatGPT, Claude, DeepSeek, Codex, and more into private, searchable local memory. Pick up in any AI, review past work, and uncover insights anytime.
 

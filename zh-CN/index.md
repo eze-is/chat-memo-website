@@ -1,4 +1,4 @@
-# Chat Memo - 实时备份所有 AI 对话，让每个 AI 都记得你
+# Chat Memo - 打通各家 AI 记忆，把对话变成长期资产
 
 > 自动备份 18+ 网页与本机 AI 对话（ChatGPT、Claude、DeepSeek、Codex 等），一键导入官方历史包。100% 本地省 98% 空间，基础免费，跨 AI 无缝续聊。
 
@@ -8,7 +8,7 @@
 - Updates: https://chatmemo.ai/zh-CN/updates
 - Chat Memo 产品发布片 (1:21): https://assets.chatmemo.ai/website/videos/launch-film-zh-v2-1080p.mp4
 
-## 备份所有 AI 对话，让每个 AI 都记得你
+## 打通各家 AI 记忆，把对话变成长期资产
 
 Chat Memo 将你在 ChatGPT、Claude、DeepSeek 等平台的零散对话，实时存为私密、可检索的个人记忆资产，不再遗失，可供任意 AI 接续记忆、复盘与洞察。
 

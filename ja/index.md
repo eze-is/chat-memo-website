@@ -8,7 +8,7 @@
 - Updates: https://chatmemo.ai/ja/updates
 - Chat Memo 紹介動画 (1:21): https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4
 
-## すべての AI 会話をバックアップ。 どの AI でも続きから
+## すべての AI の記憶をつなぎ、 対話を長期資産へ。
 
 ChatGPT、Claude、DeepSeek、Codex などに散らばる会話をリアルタイムにローカル保存。検索も、別の AI での続きも、過去の振り返りや洞察もこれひとつで。
 

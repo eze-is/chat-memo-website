@@ -8,7 +8,7 @@
 - Updates: https://chatmemo.ai/es/updates
 - Video de presentación de Chat Memo (1:21): https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4
 
-## Respalda cada chat de IA. Haz que cualquier IA te recuerde
+## Conecta la memoria de todas tus IAs. Convierte tus chats en conocimiento propio
 
 Chat Memo guarda en tiempo real tus conversaciones de ChatGPT, Claude, DeepSeek, Codex y más en tu equipo: un historial privado para buscar al instante, retomar en cualquier IA y sacar nuevas ideas.
 

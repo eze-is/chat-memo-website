@@ -242,7 +242,7 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
             ]
         },
         'zh-CN': {
-            title: 'Chat Memo - 实时备份所有 AI 对话，让每个 AI 都记得你',
+            title: 'Chat Memo - 打通各家 AI 记忆，把对话变成长期资产',
             description: '自动备份 18+ 网页与本机 AI 对话（ChatGPT、Claude、DeepSeek、Codex 等），一键导入官方历史包。100% 本地省 98% 空间，基础免费，跨 AI 无缝续聊。',
             featureList: [
                 '边聊边存，全格式无损保存网页与本机 AI 对话（保留图片、LaTeX 公式、代码与表格）',
