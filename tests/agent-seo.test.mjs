@@ -160,7 +160,7 @@ test('llms.txt 与全部静态 .md 文件存在且无空标题，HTML head 声�
         const downloadsMd = fs.readFileSync(path.join(root, locale, 'downloads.md'), 'utf8');
         assert.match(homeMd, /98%/, `${locale}/index.md compression stat`);
         assert.match(homeMd, /\| --- \| --- \| --- \| --- \| --- \|/, `${locale}/index.md comparison table`);
-        assert.match(homeMd, /launch-film-(?:zh|en)-v2-1080p\.mp4/, `${locale}/index.md launch film link`);
+        assert.match(homeMd, /launch-film-(?:zh-v3|en-v2)-1080p\.mp4/, `${locale}/index.md launch film link`);
         assert.doesNotMatch(homeMd, /96\.2%|30 MB|A Letter from the Developer|一封来自开发者的信/, `${locale}/index.md no legacy drift`);
         assert.doesNotMatch(homeMd, /^## [^\n]+\n[ \t]*[^#\-\n|>]/m, `${locale}/index.md single-line h2 headings`);
         assert.doesNotMatch(homeMd, /\(https:\/\/chatmemo\.ai\/pricing\)/, `${locale}/index.md pricing link must be locale-prefixed`);

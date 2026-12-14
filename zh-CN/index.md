@@ -6,7 +6,7 @@
 - Downloads: https://chatmemo.ai/zh-CN/downloads
 - Pricing: https://chatmemo.ai/zh-CN/pricing (Free / Pro: US$49 / year · CNY 99 / year，早鸟价)
 - Updates: https://chatmemo.ai/zh-CN/updates
-- Chat Memo 产品发布片 (1:21): https://assets.chatmemo.ai/website/videos/launch-film-zh-v2-1080p.mp4
+- Chat Memo 产品发布片 (1:21): https://assets.chatmemo.ai/website/videos/launch-film-zh-v3-1080p.mp4
 
 ## 打通各家 AI 记忆，把对话变成长期资产
 

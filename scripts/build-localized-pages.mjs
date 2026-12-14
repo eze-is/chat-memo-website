@@ -91,12 +91,12 @@ const components = Object.fromEntries(['navbar', 'footer', 'download-dialog', 'd
 const launchFilmSources = {
     'zh-CN': {
         preview: 'https://assets.chatmemo.ai/website/videos/launch-film-zh-v2-preview.mp4',
-        src1080: 'https://assets.chatmemo.ai/website/videos/launch-film-zh-v2-1080p.mp4',
-        src4k: 'https://assets.chatmemo.ai/website/videos/launch-film-zh-v2-4k.mp4',
+        src1080: 'https://assets.chatmemo.ai/website/videos/launch-film-zh-v3-1080p.mp4',
+        src4k: 'https://assets.chatmemo.ai/website/videos/launch-film-zh-v3-4k.mp4',
         fallback: '',
         thumbnailPath: '/resource/home-prism/launch-film-cover.webp',
         duration: 'PT1M21S',
-        uploadDate: '2026-12-07T12:16:08Z',
+        uploadDate: '2026-12-14T07:44:15Z',
         inLanguage: 'zh-CN'
     },
     en: {
