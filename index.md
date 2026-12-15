@@ -59,7 +59,7 @@ Summarize 4,280 messages across 8 agents over 30 days into key wins, blockers, a
 - **Hit a limit? Switch AI**: Hit a rate limit or stuck mid-chat? Open another AI window and pick up right where you left off
 - **Hand off coding between agents**: Plan in Claude Code, build in Codex, and cross-review code and architecture
 - **Find ideas for your next article**: Gather three months of ideas, metaphors, and examples from ChatGPT, Claude, and Manus into one clear outline
-- **Spot your thinking blind spots**: Ask AI to review a month of your cross-platform prompts like a candid partner and point out concrete ways to improve
+- **Spot your thinking blind spots**: Ask AI to review your cross-platform chats like a candid old friend and illuminate your thinking and inner blind spots
 
 ## 100% on your computer. Impossibly light
 

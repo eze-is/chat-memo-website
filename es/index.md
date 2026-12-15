@@ -59,7 +59,7 @@ Reúne 4,280 mensajes de 8 agentes para resumir logros, bloqueos y mejoras para 
 - **¿Sin cuota? Cambia de IA**: Si llegas al límite o se traba el chat a medias, abre otra IA y retoma sin repetir nada
 - **Continúa el código entre agentes**: Planifica en Claude Code, desarrolla en Codex y revisa código y arquitectura entre ambos
 - **Recupera ideas para escribir**: Reúne tres meses de ideas y metáforas de ChatGPT, Claude y Manus en un esquema con tu propia voz
-- **Detecta tus puntos ciegos**: Pide a la IA revisar un mes de tus preguntas como un socio directo y señalarte puntos ciegos y mejoras concretas
+- **Detecta tus puntos ciegos**: Pide a la IA revisar tu historial entre plataformas como un viejo amigo franco y revelar tus puntos ciegos mentales e internos
 
 ## 100% en tu equipo. Tan ligero que ni lo notas
 
