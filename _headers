@@ -1,0 +1,64 @@
+# 带内容哈希 (?v=<hash>) 的静态脚本、样式、词包与首屏素材：浏览器与边缘节点长缓存，刷新零回源校验
+/locales/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/hero-preview.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/hero-preview.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/pricing.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/pricing-region.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/site-i18n.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/site-nav.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/site-download.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/updates-renderer.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/resource/marketing-utilities.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/resource/download-effects.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/resource/download-cta.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/resource/download-cta.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/resource/site-chrome.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/resource/refraction-bg.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/resource/download-page/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/resource/home-prism/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/resource/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/resource/social/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 未带版本哈希的图标与通用配图：1 天强缓存 + 7 天后台静默刷新
+/resource/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/resource/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

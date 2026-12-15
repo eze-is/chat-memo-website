@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/resource/*",
+    "/locales/*",
+    "/components/*",
+    "/hero-preview.css",
+    "/hero-preview.js",
+    "/pricing.css",
+    "/pricing-region.js",
+    "/site-i18n.js",
+    "/site-nav.js",
+    "/site-download.js",
+    "/site-analytics.js",
+    "/updates-renderer.js",
+    "/updates-data.json",
+    "/favicon.ico",
+    "/manifest.json",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/llms.txt"
+  ]
+}

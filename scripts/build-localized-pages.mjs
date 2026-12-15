@@ -542,7 +542,7 @@ function render(page, locale, neutral = false) {
         head.childNodes.splice(charset + 1, 0, ...parseFragment(earlyLanguageScript(page)).childNodes);
     } else {
         const nav = head.childNodes.findIndex(node => attr(node, 'src')?.split('?')[0] === '/site-nav.js');
-        head.childNodes.splice(nav, 0, ...parseFragment('<script src="/site-i18n.js"></script>').childNodes);
+        head.childNodes.splice(nav, 0, ...parseFragment('<script src="/site-i18n.js" defer></script>').childNodes);
         appendMarkup(head, analyticsScript(page));
     }
     appendMarkup(head, '<link rel="stylesheet" href="/resource/site-chrome.css"><link rel="stylesheet" href="/resource/download-page/dialog.css"><script src="/site-download.js" defer></script>');
