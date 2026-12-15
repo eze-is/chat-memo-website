@@ -617,10 +617,10 @@
                             <h3><span data-key="prism-star2-t">ひと言で今日の作業タイムラインを整理</span><svg class="cm-c-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="cm-c-track" cx="8" cy="8" r="5.5"></circle><circle class="cm-c-arc" cx="8" cy="8" r="5.5"></circle></svg></h3>
                         </button>
                         <button type="button" class="l-otab" data-out="2" role="tab" aria-selected="false">
-                            <h3><span data-key="prism-star3-t">過去 30 日の全 AI 対話から月報を自動生成</span><svg class="cm-c-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="cm-c-track" cx="8" cy="8" r="5.5"></circle><circle class="cm-c-arc" cx="8" cy="8" r="5.5"></circle></svg></h3>
+                            <h3><span data-key="prism-star4-t">Personal Agent の最適な相棒に</span><svg class="cm-c-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="cm-c-track" cx="8" cy="8" r="5.5"></circle><circle class="cm-c-arc" cx="8" cy="8" r="5.5"></circle></svg></h3>
                         </button>
                         <button type="button" class="l-otab" data-out="3" role="tab" aria-selected="false">
-                            <h3><span data-key="prism-star4-t">Personal Agent の最適な相棒に</span><svg class="cm-c-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="cm-c-track" cx="8" cy="8" r="5.5"></circle><circle class="cm-c-arc" cx="8" cy="8" r="5.5"></circle></svg></h3>
+                            <h3><span data-key="prism-star3-t">過去 30 日の全 AI 対話から月報を自動生成</span><svg class="cm-c-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="cm-c-track" cx="8" cy="8" r="5.5"></circle><circle class="cm-c-arc" cx="8" cy="8" r="5.5"></circle></svg></h3>
                         </button>
                     </div>
 
@@ -672,8 +672,34 @@
                             </div>
                         </div>
 
-                        <!-- Star Case 3: WorkBuddy -->
+                        <!-- Star Case 3: Grok Bot (Personal Agent) -->
                         <div class="l-output-panel" data-out-img="2">
+                            <div class="cm-ui-chat">
+                                <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-s4-q">今日あちこちの AI で片付けたことを整理して、まだ未完了で明朝フォローすべき件を教えて。</div>
+                                <div class="cm-chat-row">
+                                    <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/grok-bot.png" alt="Grok Bot" width="20" height="20" loading="lazy"></div>
+                                    <div class="cm-chat-main">
+                                        <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="15" height="15" loading="lazy"><span data-key="prism-s4-recall">Chat Memo 呼び出し済み · 本日の 4 つの AI の進捗を同期</span></div>
+                                        <div class="cm-chat-ans cm-anim" style="--d:440ms">
+                                            <p data-key="prism-s4-lead">今日 4 つの AI で進めた内容を整理しました：</p>
+                                            <p data-key="prism-s4-done"><strong>完了済み：</strong>Claude Code の検索ハイライト性能修正と検証が完了。Gemini の告知記事構成と WorkBuddy の発表会骨子も確定済みです。</p>
+                                            <p data-key="prism-s4-next"><strong>明朝フォロー：</strong>唯一未完了なのは、今朝 ChatGPT で下書きした協力メディア向けの確認メールで、まだ送信されていません。</p>
+                                        </div>
+                                        <div class="cm-chat-file cm-anim" style="--d:660ms">
+                                            <div class="cm-chat-file-ic is-remind" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></div>
+                                            <div class="cm-chat-file-meta">
+                                                <strong data-key="prism-s4-rtitle">明日 9:30 にリマインダーを設定しましょうか？</strong>
+                                                <span data-key="prism-s4-rmeta">協力メディア確認メール · 今朝の ChatGPT 対話より</span>
+                                            </div>
+                                            <span class="cm-chat-file-btn" data-key="prism-s4-rbtn">リマインド設定</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Star Case 4: WorkBuddy -->
+                        <div class="l-output-panel" data-out-img="3">
                             <div class="cm-ui-report">
                                 <div class="cm-rep-q cm-anim" style="--d:40ms" data-key="prism-s3-q">今月は何を中心に進めた？ 月次レポートにまとめて。</div>
                                 <div class="cm-chat-row">
@@ -713,32 +739,6 @@
                                                     <li data-key="prism-s3-c2b"><strong>着手前に 1 ページの骨子を固定：</strong>公開 48 時間前に構成を固め、直前の手戻りを削減。</li>
                                                 </ul>
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Star Case 4: Grok Bot (Personal Agent) -->
-                        <div class="l-output-panel" data-out-img="3">
-                            <div class="cm-ui-chat">
-                                <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-s4-q">今日あちこちの AI で片付けたことを整理して、まだ未完了で明朝フォローすべき件を教えて。</div>
-                                <div class="cm-chat-row">
-                                    <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/grok-bot.png" alt="Grok Bot" width="20" height="20" loading="lazy"></div>
-                                    <div class="cm-chat-main">
-                                        <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="15" height="15" loading="lazy"><span data-key="prism-s4-recall">Chat Memo 呼び出し済み · 本日の 4 つの AI の進捗を同期</span></div>
-                                        <div class="cm-chat-ans cm-anim" style="--d:440ms">
-                                            <p data-key="prism-s4-lead">今日 4 つの AI で進めた内容を整理しました：</p>
-                                            <p data-key="prism-s4-done"><strong>完了済み：</strong>Claude Code の検索ハイライト性能修正と検証が完了。Gemini の告知記事構成と WorkBuddy の発表会骨子も確定済みです。</p>
-                                            <p data-key="prism-s4-next"><strong>明朝フォロー：</strong>唯一未完了なのは、今朝 ChatGPT で下書きした協力メディア向けの確認メールで、まだ送信されていません。</p>
-                                        </div>
-                                        <div class="cm-chat-file cm-anim" style="--d:660ms">
-                                            <div class="cm-chat-file-ic is-remind" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></div>
-                                            <div class="cm-chat-file-meta">
-                                                <strong data-key="prism-s4-rtitle">明日 9:30 にリマインダーを設定しましょうか？</strong>
-                                                <span data-key="prism-s4-rmeta">協力メディア確認メール · 今朝の ChatGPT 対話より</span>
-                                            </div>
-                                            <span class="cm-chat-file-btn" data-key="prism-s4-rbtn">リマインド設定</span>
                                         </div>
                                     </div>
                                 </div>

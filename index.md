@@ -50,13 +50,13 @@ Take an idea from a web AI straight into Codex or Claude Code. Use each model fo
 
 Switching between AI tools all day? Ask once to build a clean chronological timeline of what you worked on today
 
-### Turn 30 days of AI chats into a monthly review
-
-Summarize 4,280 messages across 8 agents over 30 days into key wins, blockers, and practical next-month collaboration tips
-
 ### The best companion for Personal Agents
 
 Bring together what you’ve discussed across every AI so your personal agent always knows your latest context—agents come and go, your memory stays
+
+### Turn 30 days of AI chats into a monthly review
+
+Summarize 4,280 messages across 8 agents over 30 days into key wins, blockers, and practical next-month collaboration tips
 
 - **Get another AI’s take on a plan**: Draft a plan in ChatGPT, then have Claude review the full thread to spot blind spots and explore better options
 - **Account banned? Recover chats**: Old account suddenly banned? Your memory stays yours—switch accounts and keep going

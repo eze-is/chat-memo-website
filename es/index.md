@@ -50,13 +50,13 @@ Empieza una idea en la web y pásala directo a Codex o Claude Code sin repetir e
 
 ¿Saltando entre varias IA todo el día? Pregunta una vez y obtén la línea de tiempo exacta de tu trabajo
 
-### Convierte 30 días de chats en un informe mensual
-
-Reúne 4,280 mensajes de 8 agentes para resumir logros, bloqueos y mejoras para el próximo mes
-
 ### El mejor aliado para tu Personal Agent
 
 Reúne lo que hablas en cada IA para que tu agente personal conozca siempre tu contexto actual: los agentes cambian, tu memoria permanece
+
+### Convierte 30 días de chats en un informe mensual
+
+Reúne 4,280 mensajes de 8 agentes para resumir logros, bloqueos y mejoras para el próximo mes
 
 - **Contrasta planes entre IA**: Esboza un plan en ChatGPT y haz que Claude revise todo el hilo para detectar puntos ciegos y mejorar el plan
 - **¿Cuenta bloqueada? Rescata tus chats**: Si bloquean tu cuenta, tu memoria sigue contigo: cambia de cuenta y continúa

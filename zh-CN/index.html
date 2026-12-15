@@ -617,10 +617,10 @@
                             <h3><span data-key="prism-star2-t">一句话理清今天的工作记录</span><svg class="cm-c-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="cm-c-track" cx="8" cy="8" r="5.5"></circle><circle class="cm-c-arc" cx="8" cy="8" r="5.5"></circle></svg></h3>
                         </button>
                         <button type="button" class="l-otab" data-out="2" role="tab" aria-selected="false">
-                            <h3><span data-key="prism-star3-t">汇总近 30 天所有 AI 对话，一键出月报</span><svg class="cm-c-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="cm-c-track" cx="8" cy="8" r="5.5"></circle><circle class="cm-c-arc" cx="8" cy="8" r="5.5"></circle></svg></h3>
+                            <h3><span data-key="prism-star4-t">Personal Agent 最佳伴侣</span><svg class="cm-c-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="cm-c-track" cx="8" cy="8" r="5.5"></circle><circle class="cm-c-arc" cx="8" cy="8" r="5.5"></circle></svg></h3>
                         </button>
                         <button type="button" class="l-otab" data-out="3" role="tab" aria-selected="false">
-                            <h3><span data-key="prism-star4-t">Personal Agent 最佳伴侣</span><svg class="cm-c-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="cm-c-track" cx="8" cy="8" r="5.5"></circle><circle class="cm-c-arc" cx="8" cy="8" r="5.5"></circle></svg></h3>
+                            <h3><span data-key="prism-star3-t">汇总近 30 天所有 AI 对话，一键出月报</span><svg class="cm-c-ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="cm-c-track" cx="8" cy="8" r="5.5"></circle><circle class="cm-c-arc" cx="8" cy="8" r="5.5"></circle></svg></h3>
                         </button>
                     </div>
 
@@ -672,8 +672,34 @@
                             </div>
                         </div>
 
-                        <!-- Star Case 3: WorkBuddy -->
+                        <!-- Star Case 3: Grok Bot (Personal Agent) -->
                         <div class="l-output-panel" data-out-img="2">
+                            <div class="cm-ui-chat">
+                                <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-s4-q">帮我盘一下今天在各处忙完的事，看看还有哪件没闭环、明早要跟进的。</div>
+                                <div class="cm-chat-row">
+                                    <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/grok-bot.png" alt="Grok Bot" width="20" height="20" loading="lazy"></div>
+                                    <div class="cm-chat-main">
+                                        <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="15" height="15" loading="lazy"><span data-key="prism-s4-recall">已调用 Chat Memo · 同步今日 4 个 AI 的最新进展</span></div>
+                                        <div class="cm-chat-ans cm-anim" style="--d:440ms">
+                                            <p data-key="prism-s4-lead">今天你在 4 个 AI 里的推进我都顺好了：</p>
+                                            <p data-key="prism-s4-done"><strong>已经收尾的：</strong>Claude Code 里的搜索高亮性能问题已修完验过；Gemini 里的发布文章结构、WorkBuddy 里的发布会大纲也都定稿了。</p>
+                                            <p data-key="prism-s4-next"><strong>明早要跟进的：</strong>唯一没闭环的是上午在 ChatGPT 拟好的合作媒体确认邮件，还没发出去。</p>
+                                        </div>
+                                        <div class="cm-chat-file cm-anim" style="--d:660ms">
+                                            <div class="cm-chat-file-ic is-remind" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></div>
+                                            <div class="cm-chat-file-meta">
+                                                <strong data-key="prism-s4-rtitle">要我设个明天上午 9:30 的提醒吗？</strong>
+                                                <span data-key="prism-s4-rmeta">合作媒体确认邮件 · 来自 ChatGPT 今日上午对话</span>
+                                            </div>
+                                            <span class="cm-chat-file-btn" data-key="prism-s4-rbtn">设好提醒</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Star Case 4: WorkBuddy -->
+                        <div class="l-output-panel" data-out-img="3">
                             <div class="cm-ui-report">
                                 <div class="cm-rep-q cm-anim" style="--d:40ms" data-key="prism-s3-q">我这一个月主要干了什么？帮我快速出一份月报。</div>
                                 <div class="cm-chat-row">
@@ -713,32 +739,6 @@
                                                     <li data-key="prism-s3-c2b"><strong>动工前锁定 1 页锚点：</strong>提前 48 小时冻结核心结构，减少临上线返工。</li>
                                                 </ul>
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Star Case 4: Grok Bot (Personal Agent) -->
-                        <div class="l-output-panel" data-out-img="3">
-                            <div class="cm-ui-chat">
-                                <div class="cm-chat-q cm-anim" style="--d:40ms" data-key="prism-s4-q">帮我盘一下今天在各处忙完的事，看看还有哪件没闭环、明早要跟进的。</div>
-                                <div class="cm-chat-row">
-                                    <div class="cm-chat-av cm-anim" style="--d:220ms"><img src="/resource/icons/platforms/grok-bot.png" alt="Grok Bot" width="20" height="20" loading="lazy"></div>
-                                    <div class="cm-chat-main">
-                                        <div class="cm-chat-recall cm-anim" style="--d:260ms"><img src="/resource/icons/logo.png" alt="" width="15" height="15" loading="lazy"><span data-key="prism-s4-recall">已调用 Chat Memo · 同步今日 4 个 AI 的最新进展</span></div>
-                                        <div class="cm-chat-ans cm-anim" style="--d:440ms">
-                                            <p data-key="prism-s4-lead">今天你在 4 个 AI 里的推进我都顺好了：</p>
-                                            <p data-key="prism-s4-done"><strong>已经收尾的：</strong>Claude Code 里的搜索高亮性能问题已修完验过；Gemini 里的发布文章结构、WorkBuddy 里的发布会大纲也都定稿了。</p>
-                                            <p data-key="prism-s4-next"><strong>明早要跟进的：</strong>唯一没闭环的是上午在 ChatGPT 拟好的合作媒体确认邮件，还没发出去。</p>
-                                        </div>
-                                        <div class="cm-chat-file cm-anim" style="--d:660ms">
-                                            <div class="cm-chat-file-ic is-remind" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></div>
-                                            <div class="cm-chat-file-meta">
-                                                <strong data-key="prism-s4-rtitle">要我设个明天上午 9:30 的提醒吗？</strong>
-                                                <span data-key="prism-s4-rmeta">合作媒体确认邮件 · 来自 ChatGPT 今日上午对话</span>
-                                            </div>
-                                            <span class="cm-chat-file-btn" data-key="prism-s4-rbtn">设好提醒</span>
                                         </div>
                                     </div>
                                 </div>
