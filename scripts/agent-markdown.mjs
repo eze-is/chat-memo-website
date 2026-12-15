@@ -80,7 +80,7 @@ function renderHomeMarkdown(locale, metadata, dictionary, canonical, proCatalog,
         requireText(dictionary, `prism-feat${n}-d`, locale)
     ].join('\n')).join('\n\n');
 
-    const starCases = [1, 2, 3].map(n => [
+    const starCases = [1, 2, 3, 4].map(n => [
         `### ${requireHeading(dictionary, `prism-star${n}-t`, locale)}`,
         '',
         requireText(dictionary, `prism-star${n}-d`, locale)

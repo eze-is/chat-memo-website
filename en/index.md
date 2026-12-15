@@ -54,6 +54,10 @@ Switching between AI tools all day? Ask once to build a clean chronological time
 
 Summarize 4,280 messages across 8 agents over 30 days into key wins, blockers, and practical next-month collaboration tips
 
+### The best companion for Personal Agents
+
+Bring together what you’ve discussed across every AI so your personal agent always knows your latest context—agents come and go, your memory stays
+
 - **Get another AI’s take on a plan**: Draft a plan in ChatGPT, then have Claude review the full thread to spot blind spots and explore better options
 - **Account banned? Recover chats**: Old account suddenly banned? Your memory stays yours—switch accounts and keep going
 - **Hit a limit? Switch AI**: Hit a rate limit or stuck mid-chat? Open another AI window and pick up right where you left off
