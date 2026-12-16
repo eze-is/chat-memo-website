@@ -110,6 +110,10 @@ We strongly recommend using both together. The browser extension saves web AI ch
 
 Your data lives 100% locally on your computer with no lock-in. Back up the entire database or copy standard export files to a new device anytime. Your saved chats stay accessible even if an AI account is suspended or a service shuts down. (Cross-device backup is also planned.)
 
+### What if sign-in is slow or times out on certain networks?
+
+Chat Memo’s cloud services run on Cloudflare. On restricted networks or split-tunnel proxies, add chatmemo.ai to your proxy rules or switch to global TUN mode to restore the connection. Once signed in, all core features work offline.
+
 ## Your memory belongs only to you
 
 Install Chat Memo on your computer or in your browser in seconds, and turn every AI chat into lasting knowledge

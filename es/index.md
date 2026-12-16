@@ -110,6 +110,10 @@ Recomendamos usar ambas juntas: la extensión guarda en tiempo real las conversa
 
 Tus datos están 100% en tu equipo sin bloqueo: puedes respaldar toda la base o copiar archivos estándar a tu equipo nuevo en cualquier momento, y tu historial sigue a salvo aunque suspendan una cuenta o cierre un servicio de IA. (El respaldo multidispositivo también está planificado.)
 
+### ¿Qué hago si el inicio de sesión es lento o se agota el tiempo de conexión?
+
+Los servicios en la nube de Chat Memo funcionan sobre Cloudflare. En redes restringidas o con reglas de proxy divididas, añade chatmemo.ai a las reglas de tu proxy o cambia al modo TUN global para restablecer la conexión. Una vez iniciada la sesión, las funciones principales funcionan sin conexión.
+
 ## Tu memoria te pertenece solo a ti
 
 Instala Chat Memo en tu equipo o navegador en segundos y convierte cada chat de IA en conocimiento duradero

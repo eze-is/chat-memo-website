@@ -152,7 +152,7 @@ test('llms.txt 与全部静态 .md 文件存在且无空标题，HTML head 声�
         assert.ok(fs.readFileSync(full, 'utf8').trim().length > 100, `Empty Markdown file: ${rel}`);
     }
 
-    // 首页四语 Markdown 必须与新首页同源：包含 98% / 对比表 / 6 条 FAQ / 发布片，且无旧数字、断行标题或日西语英文泄漏
+    // 首页四语 Markdown 必须与新首页同源：包含 98% / 对比表 / 7 条 FAQ / 发布片，且无旧数字、断行标题或日西语英文泄漏
     const srcHomeHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
     const usedHomeKeys = new Set([...srcHomeHtml.matchAll(/data-(?:key|alt-key|aria-label-key|copy-key|copied-label-key|before-eyebrow-key|after-eyebrow-key|before-num-key|after-num-key)="([^"]+)"/g)].map(m => m[1]));
     for (const locale of locales) {
@@ -171,7 +171,7 @@ test('llms.txt 与全部静态 .md 文件存在且无空标题，HTML head 声�
         }
         const faqSection = homeMd.split(/\n## (?:FAQ|常见问题|よくある質問|Preguntas frecuentes)\n/)[1] || '';
         const faqHeadings = faqSection.split(/\n## /)[0].match(/^### /gm) || [];
-        assert.equal(faqHeadings.length, 6, `${locale}/index.md should include all 6 FAQs`);
+        assert.equal(faqHeadings.length, 7, `${locale}/index.md should include all 7 FAQs`);
         const localeCatalog = JSON.parse(fs.readFileSync(path.join(root, 'locales', `${locale}.json`), 'utf8'));
         // 首页收起的功能和案例说明仍由 Markdown 页面使用，逐条检查实际输出。
         const markdownOnly = ['prism-feat-sub', ...[1, 2, 3, 4].map(i => `prism-feat${i}-d`), ...[1, 2, 3, 4].map(i => `prism-star${i}-d`)];

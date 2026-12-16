@@ -256,6 +256,8 @@
     "faq5-a": "Recomendamos usar ambas juntas: la extensión guarda en tiempo real las conversaciones web y la app de escritorio reúne también tus sesiones de agentes locales para unificar la búsqueda global y la continuidad entre IA.",
     "faq6-q": "¿Cómo llevo mi historial a un equipo nuevo?",
     "faq6-a": "Tus datos están 100% en tu equipo sin bloqueo: puedes respaldar toda la base o copiar archivos estándar a tu equipo nuevo en cualquier momento, y tu historial sigue a salvo aunque suspendan una cuenta o cierre un servicio de IA. (El respaldo multidispositivo también está planificado.)",
+    "faq7-q": "¿Qué hago si el inicio de sesión es lento o se agota el tiempo de conexión?",
+    "faq7-a": "Los servicios en la nube de Chat Memo funcionan sobre Cloudflare. En redes restringidas o con reglas de proxy divididas, añade chatmemo.ai a las reglas de tu proxy o cambia al modo TUN global para restablecer la conexión. Una vez iniciada la sesión, las funciones principales funcionan sin conexión.",
     "prism-q11-txt": "«Los planes que discuto en IA web pasan directo a WorkBuddy al ejecutar tareas, sin copiar y pegar».",
     "prism-q11-who": "Ejecución sin cortes",
     "prism-q12-txt": "«Las ideas que comento de paso en Doubao se guardan solas y vuelven a aparecer con una búsqueda».",

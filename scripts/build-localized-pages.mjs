@@ -32,7 +32,7 @@ const organizationSameAs = [
 ];
 // 各页面最近一次实质内容更新日期（用于 sitemap <lastmod>，避免构建时伪造当天时间戳；updates 页优先自动取 updates-data.json 最新日期）。
 const pageLastModified = {
-    home: '2026-12-13',
+    home: '2026-12-16',
     downloads: '2026-12-10',
     pricing: '2026-12-07',
     welcome: '2026-11-26'

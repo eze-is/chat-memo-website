@@ -317,8 +317,8 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
             assert.ok(Array.isArray(organization.sameAs) && organization.sameAs.length >= 5);
             assert.ok(organization.sameAs.includes('https://x.com/eze_is_1'));
             assert.ok(organization.sameAs.includes('https://microsoftedge.microsoft.com/addons/detail/cfmmkmfimmmfikomegalpmgookideojo'));
-            const questions = all(document, (node) => attribute(node, 'data-key')?.match(/^faq[1-6]-q$/));
-            assert.equal(questions.length, 6, `${file} visible FAQ count`);
+            const questions = all(document, (node) => attribute(node, 'data-key')?.match(/^faq[1-7]-q$/));
+            assert.equal(questions.length, 7, `${file} visible FAQ count`);
             assert.equal(faq.mainEntity.length, questions.length);
             for (const [index, question] of questions.entries()) {
                 assert.equal(faq.mainEntity[index].name, textOf(question));
@@ -347,7 +347,7 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
         assert.equal(software.description, catalogs[locale].meta.home.description);
         assert.equal(software.featureList[0], textFromMarkup(catalogs[locale].home['prism-feat1-t']));
         const faq = JSON.parse(textOf(find(document, (node) => node.tagName === 'script' && attribute(node, 'type') === 'application/ld+json' && textOf(node).includes('FAQPage'))));
-        assert.equal(faq.mainEntity.length, 6, `${locale} FAQPage 6 entries`);
+        assert.equal(faq.mainEntity.length, 7, `${locale} FAQPage 7 entries`);
         const video = JSON.parse(textOf(find(document, (node) => node.tagName === 'script' && attribute(node, 'type') === 'application/ld+json' && textOf(node).includes('VideoObject'))));
         assert.equal(video.name, catalogs[locale].home['launch-film-region'], `${locale} VideoObject name`);
         assert.equal(video.duration, 'PT1M21S', `${locale} VideoObject duration`);

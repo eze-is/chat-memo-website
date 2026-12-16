@@ -234,6 +234,8 @@
     "faq5-a": "We strongly recommend using both together. The browser extension saves web AI chats in real time, while the desktop app automatically gathers local agent sessions and unifies everything for instant search and cross-AI continuation.",
     "faq6-q": "How do I move my history to a new computer?",
     "faq6-a": "Your data lives 100% locally on your computer with no lock-in. Back up the entire database or copy standard export files to a new device anytime. Your saved chats stay accessible even if an AI account is suspended or a service shuts down. (Cross-device backup is also planned.)",
+    "faq7-q": "What if sign-in is slow or times out on certain networks?",
+    "faq7-a": "Chat Memo’s cloud services run on Cloudflare. On restricted networks or split-tunnel proxies, add chatmemo.ai to your proxy rules or switch to global TUN mode to restore the connection. Once signed in, all core features work offline.",
     "prism-q11-txt": "“I pull web-AI plans straight into WorkBuddy when it’s time to execute, with no copy-pasting back and forth.”",
     "prism-q11-who": "Seamless work execution",
     "prism-q12-txt": "“Chat Memo saves the everyday ideas I chat through in Doubao, ready to find again whenever I need them.”",
