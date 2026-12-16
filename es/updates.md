@@ -6,6 +6,12 @@
 
 ## Desktop App
 
+### v1.0.18 (16 de diciembre de 2026)
+
+- **Compatibilidad automática con el proxy del sistema**: El inicio de sesión, la interoperabilidad remota con IA y la sincronización de Grok Bot ahora siguen automáticamente el proxy de tu sistema, igual que tu navegador.
+- **Antigravity sincroniza chats del modo Gemini Code**: La copia de seguridad de Antigravity ahora también sincroniza las conversaciones del modo Gemini Code.
+- **Guardado más fiable y reconexión más estable**: Si falla la lectura de un chat concreto, el resto sigue guardándose con normalidad. La reconexión de la extensión es más estable y los avisos de la barra superior son más claros.
+
 ### v1.0.17 (4 de diciembre de 2026)
 
 - **Almacenamiento local más estable y copias e importaciones más rápidas**: Mejoramos la lectura y escritura de datos locales. Ahora la aplicación se recupera automáticamente tras cierres inesperados, fallos de índice o archivos bloqueados sin afectar a las conversaciones guardadas, y las copias en lote e importaciones de historial tardan menos. También incluye varias correcciones menores.

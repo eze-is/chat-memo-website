@@ -1567,6 +1567,62 @@
   ],
   "desktopUpdates": [
     {
+      "version": "v1.0.18",
+      "date": {
+        "zh-CN": "2026年12月16日",
+        "en": "December 16, 2026",
+        "ja": "2026年12月16日",
+        "es": "16 de diciembre de 2026"
+      },
+      "features": [
+        {
+          "type": "improvement",
+          "title": {
+            "zh-CN": "网络连接自动跟随系统代理",
+            "en": "Automatic system proxy support",
+            "ja": "システムプロキシに自動で追従",
+            "es": "Compatibilidad automática con el proxy del sistema"
+          },
+          "description": {
+            "zh-CN": "登录、远程互通和 Grok Bot 同步现在和浏览器一样，自动跟随电脑的系统代理。",
+            "en": "Sign-in, remote AI interop, and Grok Bot sync now follow your system proxy, just like your browser.",
+            "ja": "サインイン、リモート AI 連携、Grok Bot 同期がブラウザと同じようにパソコンのシステムプロキシに自動で従うようになりました。",
+            "es": "El inicio de sesión, la interoperabilidad remota con IA y la sincronización de Grok Bot ahora siguen automáticamente el proxy de tu sistema, igual que tu navegador."
+          }
+        },
+        {
+          "type": "new",
+          "title": {
+            "zh-CN": "Antigravity 支持同步 Gemini Code 模式对话",
+            "en": "Antigravity syncs Gemini Code mode chats",
+            "ja": "Antigravity で Gemini Code モードの会話を同期",
+            "es": "Antigravity sincroniza chats del modo Gemini Code"
+          },
+          "description": {
+            "zh-CN": "开启 Antigravity 备份，也能同步 Gemini Code 模式下的对话。",
+            "en": "Antigravity backup now also syncs conversations from Gemini Code mode.",
+            "ja": "Antigravity バックアップを有効にすると、Gemini Code モードの会話も同期できるようになりました。",
+            "es": "La copia de seguridad de Antigravity ahora también sincroniza las conversaciones del modo Gemini Code."
+          }
+        },
+        {
+          "type": "improvement",
+          "title": {
+            "zh-CN": "保存更安心，重连更稳定",
+            "en": "Steadier saving and extension reconnects",
+            "ja": "より安定した保存と拡張機能の再接続",
+            "es": "Guardado más fiable y reconexión más estable"
+          },
+          "description": {
+            "zh-CN": "个别对话异常时，不影响其他对话继续保存；浏览器插件重连更稳，顶栏提示也更清楚了。",
+            "en": "If an individual chat fails to read, other chats keep saving normally. Browser extension reconnects are steadier, and topbar status tips are clearer.",
+            "ja": "一部の会話の読み込みに失敗しても、ほかの会話は通常どおり保存されます。ブラウザ拡張機能の再接続もより安定し、トップバーの案内表示も分かりやすくなりました。",
+            "es": "Si falla la lectura de un chat concreto, el resto sigue guardándose con normalidad. La reconexión de la extensión es más estable y los avisos de la barra superior son más claros."
+          }
+        }
+      ]
+    },
+    {
       "version": "v1.0.17",
       "date": {
         "zh-CN": "2026年12月4日",

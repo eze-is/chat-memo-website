@@ -6,6 +6,12 @@
 
 ## Desktop App
 
+### v1.0.18 (December 16, 2026)
+
+- **Automatic system proxy support**: Sign-in, remote AI interop, and Grok Bot sync now follow your system proxy, just like your browser.
+- **Antigravity syncs Gemini Code mode chats**: Antigravity backup now also syncs conversations from Gemini Code mode.
+- **Steadier saving and extension reconnects**: If an individual chat fails to read, other chats keep saving normally. Browser extension reconnects are steadier, and topbar status tips are clearer.
+
 ### v1.0.17 (December 4, 2026)
 
 - **More reliable local storage, faster backups and imports**: Improved how local data is read and written. The app now recovers automatically from unexpected exits, index corruption, or temporarily locked files without affecting saved conversations, while bulk backups and history imports finish faster. Also includes several minor bug fixes.
