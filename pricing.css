@@ -1,5 +1,5 @@
 /* 延续实际付款页的MiSans、色值和玻璃轮廓；套餐沿产品内两列清单呈现。 */
-@font-face { font-family: MiSans; src: url('/resource/fonts/MiSans-pricing.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: MiSans; src: url('/resource/fonts/MiSans-pricing.woff2?v=5990913cbfda') format('woff2'); font-weight: 100 900; font-display: swap; }
 :root { --pricing-ink: #191919; --pricing-secondary: #555; --pricing-muted: #737373; --pricing-brand: #5163cb; }
 * { box-sizing: border-box; }
 body { position: relative; margin: 0; color: var(--pricing-ink); background: #fff; font: 400 16px/1.65 MiSans, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -49,6 +49,14 @@ body { position: relative; margin: 0; color: var(--pricing-ink); background: #ff
 .skip-link { position: absolute; left: 24px; top: -80px; z-index: 100; padding: 12px 16px; background: #fff; color: var(--pricing-ink); }
 .skip-link:focus { top: 12px; }
 :focus-visible { outline: 2px solid var(--pricing-brand); outline-offset: 4px; }
+/* 双栏共用标题、说明、价格和购买区域的行高，四种语言的同项功能保持对齐。 */
+@supports (grid-template-rows: subgrid) {
+    @media (min-width: 641px) {
+        .plan-comparison { row-gap: 0; }
+        .plan-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
+        .plan-features { grid-row: 5; align-content: start; }
+    }
+}
 @media (min-width: 641px) and (max-width: 850px) { .plan-description { min-height: 52px; } }
 @media (max-width: 640px) {
     .pricing-main { padding: 108px 20px 44px; }

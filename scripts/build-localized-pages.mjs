@@ -92,7 +92,7 @@ const source = Object.fromEntries(Object.entries(pages).map(([page, file]) => [
     page,
     fs.readFileSync(path.join(root, file), 'utf8')
 ]));
-const components = Object.fromEntries(['navbar', 'footer', 'download-dialog', 'download-cta'].map((name) => [
+const components = Object.fromEntries(['navbar', 'footer', 'download-dialog', 'download-cta', 'account-dialog'].map((name) => [
     name,
     fs.readFileSync(path.join(root, 'components', `${name}.html`), 'utf8')
 ]));
@@ -621,9 +621,9 @@ function render(page, locale, neutral = false, blogPost = null) {
     head.childNodes = head.childNodes.filter(node => !(
         (node.tagName === 'link' && attr(node, 'rel') === 'stylesheet' &&
             attr(node, 'href')?.split('?')[0] === '/resource/marketing-utilities.css') ||
-        (node.tagName === 'link' && attr(node, 'rel') === 'stylesheet' && ['/download-dialog.css', '/resource/download-page/dialog.css', '/resource/site-chrome.css'].includes(attr(node, 'href')?.split('?')[0])) ||
+        (node.tagName === 'link' && attr(node, 'rel') === 'stylesheet' && ['/download-dialog.css', '/resource/download-page/dialog.css', '/resource/site-chrome.css', '/site-account.css'].includes(attr(node, 'href')?.split('?')[0])) ||
         node.tagName === 'script' && (
-            attr(node, 'src')?.split('?')[0] === '/site-download.js' ||
+            ['/site-download.js', '/site-account.js'].includes(attr(node, 'src')?.split('?')[0]) ||
             attr(node, 'data-early-language-route') !== undefined ||
             attr(node, 'data-site-analytics') !== undefined ||
             attr(node, 'src')?.split('?')[0] === '/site-i18n.js'
@@ -638,6 +638,7 @@ function render(page, locale, neutral = false, blogPost = null) {
         appendMarkup(head, analyticsScript(page));
     }
     appendMarkup(head, '<link rel="stylesheet" href="/resource/site-chrome.css"><link rel="stylesheet" href="/resource/download-page/dialog.css"><script src="/site-download.js" defer></script>');
+    appendMarkup(head, '<link rel="stylesheet" href="/site-account.css"><script src="/site-account.js" defer></script>');
     // 旧 CDN 将工具类插在 head 末尾，保持它与手写样式的覆盖顺序。
     appendMarkup(head, '<link rel="stylesheet" href="/resource/marketing-utilities.css">');
     const catalog = catalogs[locale];
@@ -655,9 +656,11 @@ function render(page, locale, neutral = false, blogPost = null) {
     let body = null;
     visit(document, node => { if (node.tagName === 'body') body = node; });
     setAttr(body, 'data-page', page);
-    body.childNodes = body.childNodes.filter(node => attr(node, 'id') !== 'download-dialog');
+    body.childNodes = body.childNodes.filter(node => !['download-dialog', 'account-dialog', 'account-notice'].includes(attr(node, 'id')));
     while (body.childNodes.at(-1)?.nodeName === '#text' && !body.childNodes.at(-1).value.trim()) body.childNodes.pop();
     appendMarkup(body, components['download-dialog'].trim());
+    appendMarkup(body, components['account-dialog'].trim());
+    setAttr(byId(document, 'site-account'), 'data-messages', JSON.stringify(catalog.account));
     setAttr(byId(document, 'download-dialog'), 'data-fallback-version', latestDesktopVersion);
     if (page === 'pricing') {
         setHtml(byId(document, 'pricing-comparison'), pricingMarkup(proCatalog, catalogs[locale].pricing, locale));
@@ -694,7 +697,7 @@ function render(page, locale, neutral = false, blogPost = null) {
     }
     localizeAttributesAndText(document, page, locale, dictionary);
     {
-        const assets = ['/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/site-chrome.css', '/resource/download-page/dialog.css', '/resource/images/author-wechat.png'];
+        const assets = ['/site-account.css', '/site-account.js', '/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/site-chrome.css', '/resource/download-page/dialog.css', '/resource/images/author-wechat.png'];
         if (hasDownloadCta) assets.push('/resource/download-cta.css', '/resource/download-cta.js', '/resource/download-effects.css', '/resource/refraction-bg.js');
         if (page === 'blog' || blogPost) {
             assets.push(

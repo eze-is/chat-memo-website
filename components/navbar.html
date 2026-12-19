@@ -55,6 +55,17 @@
                     </button>
                 </div>
             </div>
+            <div class="cm-account" id="site-account" hidden>
+                <button type="button" id="account-trigger" aria-expanded="false" aria-controls="account-panel">
+                    <span data-key="account-sign-in">登录</span><span data-key="account-menu" hidden>我的账号</span>
+                </button>
+                <div id="account-panel" class="cm-lang-menu" hidden>
+                    <strong id="account-address"></strong>
+                    <p id="account-plan"></p>
+                    <a href="/pricing" data-key="nav-pricing">定价</a>
+                    <button type="button" id="account-out" data-key="account-sign-out">退出登录</button>
+                </div>
+            </div>
             <a href="/get" data-desktop-download-primary class="hidden lg:flex cm-nav-dl items-center justify-center font-semibold transition text-sm whitespace-nowrap">
                 <span class="text-center" data-key="nav-desktop">下载 Chat Memo</span>
             </a>

@@ -1,0 +1,50 @@
+/* 营销页共享账号入口，窄屏保留登录、语言和菜单，下载仍在菜单内。 */
+#site-account[hidden], #site-account [hidden], #account-dialog:not([open]), #account-dialog [hidden], #pro-purchase[hidden], #pro-purchase [hidden] { display:none !important }
+#site-account { position:relative; font-size:14px; line-height:1.5 }
+#account-trigger { display:flex; align-items:center; min-height:36px; padding:0 8px; color:var(--cm-ink); border-radius:10px; white-space:nowrap; font-weight:550 }
+#account-trigger:hover, #account-trigger[aria-expanded=true] { background:var(--cm-brand-soft) }
+#account-panel { position:absolute; z-index:1; right:0; top:calc(100% + 8px); width:min(264px,calc(100vw - 36px)); padding:16px; border-radius:16px; color:var(--cm-ink) }
+#account-panel strong { display:block; overflow-wrap:anywhere }
+#account-plan { color:var(--cm-ink2); font-size:13px; margin:4px 0 12px; padding-bottom:12px; border-bottom:1px solid #e5e7ef }
+#account-panel a, #account-panel button { display:block; width:100%; padding:8px; border-radius:8px; text-align:left; color:inherit }
+#account-panel a:hover, #account-panel button:hover { background:var(--cm-brand-soft) }
+#account-dialog { width:min(398px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; margin:auto; padding:clamp(20px,5vw,32px); border:1px solid #fff; border-radius:24px; background:#fff; color:#161433; font:400 14px/1.5 Inter,system-ui,sans-serif; box-shadow:0 20px 70px #16143330 }
+#account-dialog::backdrop { background:#12123455; backdrop-filter:blur(5px) }
+.account-brand, #account-google, .account-legal, #account-options { display:flex; align-items:center; gap:10px }
+.account-brand { font-size:17px; font-weight:700 }
+#account-close { position:absolute; right:16px; top:16px; width:36px; height:36px; color:#4a4f6b; font-size:24px; border-radius:50% }
+#account-close:hover, #account-google:hover { background:#f3f4ff }
+#account-title { font-size:22px; font-weight:650; margin:24px 0 16px }
+#account-dialog label { display:block; font-weight:500 }
+#account-dialog input { display:block; width:100%; border:1px solid #9597aa; color:inherit; font-size:16px; margin:6px 0 12px; padding:10px 12px; border-radius:10px }
+#account-otp { letter-spacing:.24em; font-variant-numeric:tabular-nums }
+#account-dialog button, #pro-buy, #site-account button { cursor:pointer }
+#account-dialog button:disabled, #pro-buy:disabled, #site-account button:disabled { cursor:default; opacity:.65 }
+#account-dialog .account-primary, #pro-buy, #account-google { width:100%; min-height:44px; padding:10px 12px; justify-content:center; font-weight:600; border-radius:11px }
+#account-dialog .account-primary, #pro-buy { background:#5548d9; color:white; font-size:15px }
+#account-dialog .account-primary:hover:enabled, #pro-buy:hover:enabled { background:#4338bd }
+#account-google { border:1px solid #9597aa }
+#account-social p { display:flex; align-items:center; gap:12px; margin:14px 0; font-size:13px; color:#555975 }
+#account-social p::before, #account-social p::after { content:''; height:1px; flex:1; background:#e5e7ef }
+#account-options { justify-content:space-between; margin-top:12px; color:#493dba }
+#account-sent { overflow-wrap:anywhere; margin:0 0 16px; color:#555975 }
+.account-legal { justify-content:center; flex-wrap:wrap; gap:5px; margin-top:20px; font-size:12px; color:#555975 }
+.account-legal a, #pro-purchase a { text-decoration:underline; text-underline-offset:3px }
+#account-error:not(:empty) { color:#a32635; margin:10px 0 }
+#account-notice:not(:empty) { position:fixed; z-index:120; bottom:24px; inset-inline:0; width:fit-content; max-width:calc(100% - 32px); margin:auto; padding:12px 18px; background:#191934; color:white; border-radius:14px; font-size:14px; box-shadow:0 4px 20px #19193426 }
+#pro-purchase p { margin:0 0 12px; font-size:13px; color:#51536b }
+#pro-purchase a { color:#493dba }
+:is(#site-account,#account-dialog,#pro-purchase) :focus-visible { outline:2px solid #5548d9; outline-offset:3px }
+@media (min-width:1024px) and (max-width:1239px) {
+  #navbar-container .cm-nav-in { padding-inline:16px }
+  #navbar-container .cm-nav-links { gap:1px }
+  #navbar-container .cm-nav-link { padding-inline:6px }
+}
+@media (max-width:639px) {
+  #navbar-container .cm-nav-right { gap:3px }
+  #account-panel { position:fixed; inset:58px 18px auto auto }
+  #account-trigger { padding-inline:5px; font-size:13px }
+}
+@media (max-width:379px) {
+  #navbar-container .cm-nav-brand span { display:none }
+}

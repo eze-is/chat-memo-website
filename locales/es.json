@@ -73,7 +73,18 @@
     "nav-resources": "Recursos",
     "nav-blog": "Blog",
     "nav-github-docs": "Documentación GitHub",
-    "footer-blog": "Blog"
+    "footer-blog": "Blog",
+    "account-sign-in": "Iniciar sesión",
+    "account-menu": "Mi cuenta",
+    "account-sign-out": "Cerrar sesión",
+    "account-email": "Correo electrónico",
+    "account-code": "Código del correo",
+    "account-send": "Enviar código",
+    "account-resend": "Reenviar código",
+    "account-back": "Cambiar correo",
+    "account-or": "o",
+    "account-google": "Iniciar sesión con Google",
+    "account-close": "Cerrar"
   },
   "home": {
     "hero-title": "Conecta la memoria de todas tus IAs.<br class=\"cm-br-d\"> Convierte tus chats en conocimiento propio",
@@ -346,15 +357,21 @@
     "per-year": " / año",
     "billing-title": "Facturación y vigencia",
     "billing-description": "Alipay es un pago único por un año de acceso, sin renovación automática. Los pagos internacionales se renuevan automáticamente cada año y se pueden cancelar en cualquier momento. Puedes consultar las fechas exactas en tu cuenta.",
-    "availability-description": "Consulta los planes y realiza la compra en la aplicación de escritorio de Chat Memo.",
+    "availability-description": "Inicia sesión en la aplicación de escritorio con la misma cuenta para usar Pro.",
     "early-bird": "Precio de lanzamiento",
     "price-loading": "Cargando precio…",
     "price-error": "El precio no está disponible en este momento.",
+    "price-unavailable": "Por ahora no se puede comprar Pro.",
     "price-retry": "Reintentar",
     "price-noscript": "Activa JavaScript para ver el precio aplicable.",
     "payment-channel-label": "Método de pago",
     "payment-channel-cn": "Alipay",
-    "payment-channel-global": "Pagos internacionales"
+    "payment-channel-global": "Pagos internacionales",
+    "pro-buy": "Comprar Pro",
+    "pro-active": "Plan actual",
+    "pro-renew": "Renovación anual automática. Cancela cuando quieras.",
+    "pro-once": "Un año de acceso sin renovación automática.",
+    "pro-terms": "Términos del servicio"
   },
   "downloads": {
     "download-heading": "Descargar",
@@ -382,5 +399,18 @@
     "blog-subtitle": "Lanzamientos oficiales, ideas sobre memoria entre IAs y flujos de trabajo prácticos.",
     "blog-read-more": "Leer artículo",
     "blog-back-to-list": "Todos los artículos"
+  },
+  "account": {
+    "free": "Gratis",
+    "until": "Válido hasta el",
+    "sent": "Código enviado a",
+    "retry": "No se pudo conectar. Inténtalo de nuevo.",
+    "invalid": "Código incorrecto o caducado. Inténtalo de nuevo.",
+    "limit": "Demasiados intentos. Vuelve a intentarlo más tarde.",
+    "failed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+    "cancelled": "Inicio de sesión cancelado.",
+    "changed": "La cuenta o el precio ha cambiado. Revisa los datos antes de comprar.",
+    "expired": "La solicitud de compra ha caducado. Elige el plan de nuevo.",
+    "checkoutFailed": "No se pudo abrir la página de pago. Inténtalo de nuevo."
   }
 }

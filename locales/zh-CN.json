@@ -47,7 +47,18 @@
     "nav-resources": "资源",
     "nav-blog": "博客",
     "nav-github-docs": "GitHub 文档",
-    "footer-blog": "博客"
+    "footer-blog": "博客",
+    "account-sign-in": "登录",
+    "account-menu": "我的账号",
+    "account-sign-out": "退出登录",
+    "account-email": "邮箱",
+    "account-code": "邮箱验证码",
+    "account-send": "发送验证码",
+    "account-resend": "重新发送",
+    "account-back": "更换邮箱",
+    "account-or": "或",
+    "account-google": "使用 Google 登录",
+    "account-close": "关闭"
   },
   "home": {
     "hero-title": "自动保存 AI 对话，让所有 AI 共享记忆",
@@ -346,15 +357,21 @@
     "per-year": "／年",
     "billing-title": "计费与有效期",
     "billing-description": "支付宝为一次付费获得一年使用权，不自动续费；国际付款为按年自动续费，可随时取消。具体起止时间可在账号中查看。",
-    "availability-description": "请在 Chat Memo 桌面应用内查看方案并完成购买。",
+    "availability-description": "在桌面应用登录同一账号即可使用 Pro。",
     "early-bird": "早鸟价",
     "price-loading": "正在读取价格…",
     "price-error": "暂时无法读取价格。",
+    "price-unavailable": "暂时无法购买 Pro。",
     "price-retry": "重试",
     "price-noscript": "请启用 JavaScript 查看适用价格。",
     "payment-channel-label": "付款通道",
     "payment-channel-cn": "支付宝",
-    "payment-channel-global": "国际付款"
+    "payment-channel-global": "国际付款",
+    "pro-buy": "购买 Pro",
+    "pro-active": "当前方案",
+    "pro-renew": "按年自动续费，可随时取消。",
+    "pro-once": "一次购买使用一年，不自动续费。",
+    "pro-terms": "用户协议"
   },
   "downloads": {
     "download-heading": "下载",
@@ -382,5 +399,18 @@
     "blog-subtitle": "来自 Chat Memo 的产品发布、跨 AI 记忆思考与深度使用指南。",
     "blog-read-more": "阅读全文",
     "blog-back-to-list": "返回全部文章"
+  },
+  "account": {
+    "free": "免费版",
+    "until": "有效期至",
+    "sent": "验证码已发送至",
+    "retry": "暂时无法连接，请重试。",
+    "invalid": "验证码有误或已过期，请重试。",
+    "limit": "操作频繁，请稍后重试。",
+    "failed": "登录未完成，请重试。",
+    "cancelled": "已取消登录。",
+    "changed": "账号或报价已变更，请核对后重新购买。",
+    "expired": "购买请求已过期，请重新选择。",
+    "checkoutFailed": "暂时无法打开收银台，请重试。"
   }
 }

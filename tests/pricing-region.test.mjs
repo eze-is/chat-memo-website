@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const { init, marketFromTrace } = createRequire(import.meta.url)('../pricing-region.js');
 
 function view(language = 'en') {
-    const loading = { hidden: false }, error = { hidden: true };
+    const loading = { hidden: false }, error = { hidden: true }, unavailable = { hidden: true };
     const offers = ['cn', 'global'].map(market => ({ dataset: { priceMarket: market }, hidden: true }));
     const channels = ['cn', 'global'].map(market => ({
         dataset: { paymentChannel: market },
@@ -14,7 +14,7 @@ function view(language = 'en') {
     }));
     const retry = { addEventListener(_event, handler) { this.click = handler; } };
     const root = { dataset: {}, attributes: {}, setAttribute(key, value) { this.attributes[key] = value; },
-        querySelector(selector) { return { '[data-price-loading]': loading, '[data-price-error]': error, '[data-price-retry]': retry }[selector]; },
+        querySelector(selector) { return { '[data-price-loading]': loading, '[data-price-error]': error, '[data-price-unavailable]': unavailable, '[data-price-retry]': retry }[selector]; },
         querySelectorAll() { return offers; } };
     return {
         document: {
@@ -22,7 +22,7 @@ function view(language = 'en') {
             querySelector: () => root,
             querySelectorAll: selector => selector === '[data-payment-channel]' ? channels : []
         },
-        root, loading, error, offers, channels, retry
+        root, loading, error, unavailable, offers, channels, retry
     };
 }
 
@@ -121,4 +121,46 @@ test('地区识别失败时，用户可直接点选支付渠道查看对应报�
     assert.equal(ui.root.dataset.market, 'global');
     assert.deepEqual(ui.offers.filter(offer => !offer.hidden).map(offer => offer.dataset.priceMarket), ['global']);
     assert.deepEqual(ui.channels.map(button => button.attributes['aria-pressed']), ['false', 'true']);
+});
+
+test('可购买报价只有一档时直接显示该价，双渠道按地区或主动选择，报价消失时禁用购买', async () => {
+    const single = { paymentChannel: 'creem', expected: { market: 'global', currency: 'USD', amount: 100 } };
+    const local = { paymentChannel: 'alipay', expected: { market: 'cn', currency: 'CNY', amount: 12345 } };
+    for (const language of ['zh-CN', 'en']) {
+        const ui = view(language);
+        const picker = { hidden: false };
+        ui.document.querySelector = selector => selector === '[data-payment-channels]' ? picker : ui.root;
+        for (const row of ui.offers) {
+            row.price = { textContent: row.dataset.priceMarket === 'global' ? 'US$49' : 'CNY 99' };
+            row.querySelector = selector => selector === '.price-amount' ? row.price : null;
+        }
+        let selected, calls = 0;
+        const refresh = init(ui.document, async () => { calls++; return { ok: true, text: () => 'loc=US' }; }, offer => { selected = offer; });
+        await refresh([single]);
+        assert.equal(calls, 0);
+        assert.equal(picker.hidden, true);
+        assert.equal(selected, single);
+        assert.equal(ui.offers[1].price.textContent, 'US$1');
+        await refresh([local, single], 'cn');
+        assert.equal(picker.hidden, false);
+        assert.equal(selected, local);
+        assert.equal(ui.offers[0].price.textContent, 'CNY 123.45');
+        ui.channels[1].click();
+        assert.equal(selected, single);
+        await refresh([]);
+        assert.equal(selected, undefined);
+        assert.equal(picker.hidden, true);
+        assert.equal(ui.unavailable.hidden, false);
+        assert.ok(ui.offers.every(o => o.hidden));
+        ui.channels[1].click();
+        assert.ok(ui.offers.every(o => o.hidden));
+        await refresh(null);
+        assert.equal(ui.unavailable.hidden, true);
+        assert.equal(picker.hidden, false);
+        assert.equal(ui.offers[1].price.textContent, 'US$49');
+        assert.equal(selected, undefined);
+        await refresh([single]);
+        assert.equal(selected, single);
+        assert.equal(ui.offers[1].price.textContent, 'US$1');
+    }
 });

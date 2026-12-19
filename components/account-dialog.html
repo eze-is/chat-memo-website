@@ -1,0 +1,34 @@
+<dialog id="account-dialog" aria-labelledby="account-title">
+    <button type="button" id="account-close" data-aria-label-key="account-close">×</button>
+    <div class="account-brand"><img src="/resource/icons/logo.png" width="28" height="28" alt="">Chat Memo</div>
+    <h2 id="account-title" data-key="account-sign-in">登录</h2>
+    <form id="account-form">
+        <label id="account-email-label"><span data-key="account-email">邮箱</span>
+            <input id="account-email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="254" autofocus required>
+        </label>
+        <div id="account-verify" hidden>
+            <p id="account-sent"></p>
+            <label><span data-key="account-code">邮箱验证码</span>
+                <input id="account-otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required disabled>
+            </label>
+        </div>
+        <p id="account-error" role="alert"></p>
+        <button type="submit" class="account-primary">
+            <span data-key="account-send">发送验证码</span><span data-key="account-sign-in" hidden>登录</span>
+        </button>
+        <div id="account-options" hidden>
+            <button type="button" id="account-back" data-key="account-back">更换邮箱</button>
+            <button type="button" id="account-resend"><span data-key="account-resend">重新发送</span><span></span></button>
+        </div>
+        <div id="account-social" hidden>
+            <p data-key="account-or">或</p>
+            <button type="button" id="account-google"><img src="/resource/icons/platforms/google.svg" width="18" height="18" alt=""><span data-key="account-google">使用 Google 登录</span></button>
+        </div>
+    </form>
+    <div class="account-legal">
+        <a href="/desktop/terms" target="_blank" rel="noopener noreferrer" data-key="footer-terms">用户协议</a>
+        <span aria-hidden="true">·</span>
+        <a href="/desktop/privacy" target="_blank" rel="noopener noreferrer" data-key="footer-desktop-privacy">隐私政策</a>
+    </div>
+</dialog>
+<p id="account-notice" role="status"></p>

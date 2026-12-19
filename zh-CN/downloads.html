@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN" data-lang="zh-CN" data-catalog-version="0837cb2ca754"><head>
+<!DOCTYPE html><html lang="zh-CN" data-lang="zh-CN" data-catalog-version="3f202e5d5d85"><head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>下载 Chat Memo - 自动保存 AI 对话与跨 AI 共享记忆（桌面端 &amp; 浏览器插件）</title>
@@ -114,7 +114,7 @@
     // site-i18n.js 使用 defer 非阻塞加载时，待其执行完毕后再按规范路径初始化统计。
     if (window.SiteI18n) init();
     else document.addEventListener?.('DOMContentLoaded', init, { once: true });
-})();</script><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/downloads"><meta property="og:locale:alternate" content="en_US"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/downloads"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/downloads"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/downloads"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/downloads"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/zh-CN/downloads.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head><body data-page="downloads">
+})();</script><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/site-account.css?v=2c6fdd98e424"><script src="/site-account.js?v=daba4257a63e" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/downloads"><meta property="og:locale:alternate" content="en_US"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/downloads"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/downloads"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/downloads"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/downloads"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/zh-CN/downloads.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head><body data-page="downloads">
     <a href="#main-content" class="downloads-skip" data-key="skip-content">跳到正文</a>
     <div id="navbar-container"><!-- Navigation Component (Prism Shared Chrome) -->
 <header class="cm-site-nav fixed top-0 left-0 right-0 z-50">
@@ -171,6 +171,17 @@
                     <button type="button" data-site-locale-option="es" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                         <span>Español</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
                     </button>
+                </div>
+            </div>
+            <div class="cm-account" id="site-account" hidden="" data-messages="{&quot;free&quot;:&quot;免费版&quot;,&quot;until&quot;:&quot;有效期至&quot;,&quot;sent&quot;:&quot;验证码已发送至&quot;,&quot;retry&quot;:&quot;暂时无法连接，请重试。&quot;,&quot;invalid&quot;:&quot;验证码有误或已过期，请重试。&quot;,&quot;limit&quot;:&quot;操作频繁，请稍后重试。&quot;,&quot;failed&quot;:&quot;登录未完成，请重试。&quot;,&quot;cancelled&quot;:&quot;已取消登录。&quot;,&quot;changed&quot;:&quot;账号或报价已变更，请核对后重新购买。&quot;,&quot;expired&quot;:&quot;购买请求已过期，请重新选择。&quot;,&quot;checkoutFailed&quot;:&quot;暂时无法打开收银台，请重试。&quot;}">
+                <button type="button" id="account-trigger" aria-expanded="false" aria-controls="account-panel">
+                    <span data-key="account-sign-in">登录</span><span data-key="account-menu" hidden="">我的账号</span>
+                </button>
+                <div id="account-panel" class="cm-lang-menu" hidden="">
+                    <strong id="account-address"></strong>
+                    <p id="account-plan"></p>
+                    <a href="/zh-CN/pricing" data-key="nav-pricing">定价</a>
+                    <button type="button" id="account-out" data-key="account-sign-out">退出登录</button>
                 </div>
             </div>
             <a href="/zh-CN/downloads" data-desktop-download-primary="" class="hidden lg:flex cm-nav-dl items-center justify-center font-semibold transition text-sm whitespace-nowrap">
@@ -305,4 +316,37 @@
         <a href="https://chatmemo.ai/desktop/download/win?link=website" data-download-os="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.37 10.43 4.3v7.2H3V5.37Zm8.35-1.2L21 2.75v8.75h-9.65V4.17ZM3 12.5h7.43v7.2L3 18.63V12.5Zm8.35 0H21v8.75l-9.65-1.42V12.5Z"></path></svg><span class="download-dialog-platform-name"><strong>Windows</strong><small data-key="download-win-arch">64 位</small></span><span class="download-dialog-action" data-key="download-action">下载</span></a>
     </div>
     <p class="download-dialog-error" data-download-error="" role="alert" hidden="" data-key="download-retry-error">暂时无法获取安装包，请稍后重试。</p>
-</dialog></body></html>
+</dialog><dialog id="account-dialog" aria-labelledby="account-title">
+    <button type="button" id="account-close" data-aria-label-key="account-close" aria-label="关闭">×</button>
+    <div class="account-brand"><img src="/resource/icons/logo.png" width="28" height="28" alt="">Chat Memo</div>
+    <h2 id="account-title" data-key="account-sign-in">登录</h2>
+    <form id="account-form">
+        <label id="account-email-label"><span data-key="account-email">邮箱</span>
+            <input id="account-email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="254" autofocus="" required="">
+        </label>
+        <div id="account-verify" hidden="">
+            <p id="account-sent"></p>
+            <label><span data-key="account-code">邮箱验证码</span>
+                <input id="account-otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required="" disabled="">
+            </label>
+        </div>
+        <p id="account-error" role="alert"></p>
+        <button type="submit" class="account-primary">
+            <span data-key="account-send">发送验证码</span><span data-key="account-sign-in" hidden="">登录</span>
+        </button>
+        <div id="account-options" hidden="">
+            <button type="button" id="account-back" data-key="account-back">更换邮箱</button>
+            <button type="button" id="account-resend"><span data-key="account-resend">重新发送</span><span></span></button>
+        </div>
+        <div id="account-social" hidden="">
+            <p data-key="account-or">或</p>
+            <button type="button" id="account-google"><img src="/resource/icons/platforms/google.svg" width="18" height="18" alt=""><span data-key="account-google">使用 Google 登录</span></button>
+        </div>
+    </form>
+    <div class="account-legal">
+        <a href="/zh-CN/desktop/terms" target="_blank" rel="noopener noreferrer" data-key="footer-terms">用户协议</a>
+        <span aria-hidden="true">·</span>
+        <a href="/zh-CN/desktop/privacy" target="_blank" rel="noopener noreferrer" data-key="footer-desktop-privacy">隐私政策</a>
+    </div>
+</dialog>
+<p id="account-notice" role="status"></p></body></html>

@@ -10,7 +10,7 @@
         if (!/^[A-Z]{2}$/.test(country) || ['XX', 'ZZ'].includes(country)) throw new Error('Country unavailable');
         return country === 'CN' ? 'cn' : 'global';
     }
-    function init(document = window.document, request = window.fetch.bind(window)) {
+    function init(document = window.document, request = window.fetch.bind(window), onMarket) {
         const root = document.querySelector('[data-region-price]');
         if (!root || root.dataset.bound) return;
         root.dataset.bound = 'true';
@@ -22,6 +22,9 @@
             : [];
         let selectedMarket = null;
         let pending = false;
+        // null 表示仅有公开目录。服务端明确返回 [] 时不显示过期或不适用的报价。
+        let liveOffers = null;
+        const available = market => liveOffers?.find(offer => offer.expected.market === market);
         function applyMarket(market) {
             offers.forEach(offer => { offer.hidden = !market || offer.dataset.priceMarket !== market; });
             channels.forEach(button => {
@@ -29,9 +32,11 @@
             });
             if (market) root.dataset.market = market;
             else delete root.dataset.market;
+            onMarket?.(available(market));
         }
         function selectChannel(market) {
             if (market !== 'cn' && market !== 'global') return;
+            if (liveOffers && !available(market)) return;
             selectedMarket = market;
             loading.hidden = true;
             error.hidden = true;
@@ -57,9 +62,9 @@
                     trace = await response.text();
                 }
                 if (selectedMarket) return;
-                applyMarket(marketFromTrace(trace, language));
+                selectChannel(marketFromTrace(trace, language));
             } catch {
-                if (selectedMarket) return;
+                if (selectedMarket || liveOffers?.length === 0) return;
                 applyMarket(null);
                 error.hidden = false;
             } finally {
@@ -75,7 +80,41 @@
             selectedMarket = null;
             return load();
         });
-        return load();
+        if (!onMarket) return load();
+        // 由可购买的实时渠道约束选择，单渠道无需等待地区请求。
+        const picker = document.querySelector('[data-payment-channels]');
+        const unavailable = root.querySelector('[data-price-unavailable]');
+        const catalog = Array.from(offers, element => {
+            const price = element.querySelector('.price-amount');
+            return { market: element.dataset.priceMarket, price, label: price.textContent, badge: element.querySelector('.early-bird') };
+        });
+        picker.hidden = true;
+        applyMarket(null);
+        loading.hidden = false;
+        return function refresh(next, preferred) {
+            liveOffers = next;
+            picker.hidden = next !== null && next.length <= 1;
+            unavailable.hidden = next?.length !== 0;
+            for (const { market, price, label, badge } of catalog) {
+                const current = available(market);
+                if (current) {
+                    const { currency, amount } = current.expected;
+                    const number = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 2 }).format(amount / 100);
+                    price.textContent = (currency === 'CNY' ? 'CNY ' : 'US$') + number;
+                } else price.textContent = label;
+                if (badge) badge.hidden = price.textContent !== label;
+            }
+            if (!unavailable.hidden) {
+                loading.hidden = error.hidden = true;
+                root.setAttribute('aria-busy', 'false');
+                applyMarket(null);
+                return;
+            }
+            if (available(preferred)) return selectChannel(preferred);
+            if (next?.length === 1) return selectChannel(next[0].expected.market);
+            if (selectedMarket) return selectChannel(selectedMarket);
+            return load();
+        };
     }
     if (typeof module !== 'undefined' && module.exports) module.exports = { marketFromTrace, init };
     else window.ChatMemoPricing = { init };
