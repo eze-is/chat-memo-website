@@ -197,8 +197,21 @@
             else login();
         });
     };
+    // 同站标签页只通知状态变化，身份始终由各页向服务器重新核对。
+    const changes = window.BroadcastChannel ? new window.BroadcastChannel('chatmemo-account') : null;
+    function clearAccount() {
+        account = null;
+        retryIntent = null;
+        if (dialog.open) closeLogin();
+        render();
+    }
+    if (changes) changes.onmessage = () => {
+        clearAccount();
+        refresh(selected?.expected.market);
+    };
     byId('account-out').onclick = () => perform(async () => {
         await request('sign-out', {});
+        changes?.postMessage(null);
         retryIntent = null;
         setMenu(false);
         await refresh();
@@ -215,8 +228,10 @@
         if (account && !account.offers.length) return; // 定价卡已说明暂无可购买方案。
         const body = purchaseBody(intent, account, language);
         if (!body) return notice(intent.expires <= Date.now() ? copy.expired : copy.changed);
+        const started = revision;
         try {
             const result = await request('checkout', body);
+            if (started !== revision) return;
             if (Object.entries(body.expected).some(([key, value]) => result.quote?.[key] !== value))
                 throw Object.assign(new Error(), { status: 409 });
             const url = safeDestination(result.url, origin, 'checkout');
@@ -224,6 +239,7 @@
             location.assign(url);
             navigating = true;
         } catch (reason) {
+            if (started !== revision) return;
             // 网络中断后重试仍使用原请求 ID。明确的身份或报价冲突须由用户重新选择。
             const stale = [401, 403, 409].includes(reason.status);
             retryIntent = stale ? null : { intent, user: body.expectedUserId };
@@ -264,6 +280,7 @@
                 error.textContent = copy.invalid;
                 return;
             }
+            changes?.postMessage(null);
             const intent = loginIntent;
             closeLogin();
             if (!await refresh(intent?.offer.expected.market)) throw new Error();
@@ -296,15 +313,14 @@
         }
         if (hash === '#cm-cancelled') notice(copy.cancelled);
         if (hash === '#cm-login-failed' || hash === '#cm-signed-in' && !account.user) notice(copy.failed);
+        if (hash === '#cm-signed-in' && account.user) changes?.postMessage(null);
         if (intent && buy && account.user) await perform(() => checkout(intent));
     }
     window.addEventListener('pageshow', event => {
         if (event.persisted) {
             navigating = false;
-            account = null;
             entry.hidden = true;
-            render();
-            closeLogin();
+            clearAccount();
             start();
         }
     });

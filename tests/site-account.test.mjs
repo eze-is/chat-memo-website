@@ -88,8 +88,8 @@ test('四语页面保留下载，邮箱先于 Google，计费和条款先于购�
 // 在页面脚本边界观察 HTTP、同标签跳转和按钮状态。不请求真实身份或支付服务。
 import vm from 'node:vm';
 const flush = () => new Promise(resolve => setImmediate(resolve));
-async function page({ session = null, storage = new Map(), hash = '', price = offer, checkoutStatus = 200 } = {}) {
-    const calls = [], visits = [];
+async function page({ session = null, jar = { user: session }, BroadcastChannel, storage = new Map(), hash = '', price = offer, checkoutStatus = 200, holdCheckout } = {}) {
+    const calls = [], visits = [], listeners = {};
     const copy = JSON.parse(readFileSync(new URL('../locales/en.json', import.meta.url), 'utf8')).account;
     const controls = {};
     const el = id => controls[id] ??= {
@@ -105,11 +105,12 @@ async function page({ session = null, storage = new Map(), hash = '', price = of
         const body = options.body && JSON.parse(options.body);
         calls.push({ url, endpoint, options, body });
         const result = data => ({ ok: true, json: async () => data });
-        if (endpoint === '/web/account') return result({ user: session, google: true, offers: [price] });
+        if (endpoint === '/web/account') return result({ user: jar.user, google: true, offers: [price] });
         if (endpoint === '/web/google') return result({ url: 'https://accounts.google.com/signin' });
-        if (endpoint === '/web/email/sign-in') session = user;
-        if (endpoint === '/web/sign-out') session = null;
+        if (endpoint === '/web/email/sign-in') jar.user = user;
+        if (endpoint === '/web/sign-out') jar.user = null;
         if (endpoint === '/web/checkout') {
+            if (holdCheckout) await holdCheckout;
             if (checkoutStatus !== 200) return { ok: false, status: checkoutStatus };
             return result({ url: location.origin + '/checkout#ticket=test..ticket', quote: price.expected });
         }
@@ -120,12 +121,12 @@ async function page({ session = null, storage = new Map(), hash = '', price = of
         document: { documentElement: { lang: 'en' }, body: { dataset: { page: 'pricing' } }, getElementById: el, querySelectorAll: () => [], addEventListener() {} },
         SiteI18n: { isCanonicalPath: () => true }, setTimeout() {}, clearTimeout() {},
         sessionStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
-        window: { fetch, addEventListener() {}, ChatMemoPricing: { init: (_doc, _fetch, select) => rows => select(rows[0]) } }
+        window: { fetch, BroadcastChannel, addEventListener(key, fn) { listeners[key] = fn; }, ChatMemoPricing: { init: (_doc, _fetch, select) => rows => select(rows[0]) } }
     };
     vm.runInNewContext(readFileSync(new URL('../site-account.js', import.meta.url), 'utf8'), context);
     await flush();
     const submit = async () => { el('account-form').onsubmit({ preventDefault() {} }); await flush(); };
-    return { el, calls, visits, storage, submit, orders: () => calls.filter(row => row.endpoint === '/web/checkout') };
+    return { el, calls, visits, storage, submit, listeners, orders: () => calls.filter(row => row.endpoint === '/web/checkout') };
 }
 
 test('邮箱登录留原页，主动购买登录后直达一次收银台，所有请求只用 Cookie', async () => {
@@ -156,6 +157,43 @@ test('邮箱登录留原页，主动购买登录后直达一次收银台，所�
     }
 });
 
+test('同站其他标签页重读登录状态，退出清掉菜单和迟到的付款跳转，通知不携带账号', async () => {
+    const tabs = [], notifications = [];
+    class BroadcastChannel {
+        constructor(name) { this.name = name; tabs.push(this); }
+        postMessage(data) {
+            notifications.push(data);
+            for (const tab of tabs) if (this !== tab && this.name === tab.name) tab.onmessage?.({ data });
+        }
+    }
+    const browser = { jar: { user: null }, BroadcastChannel };
+    let release;
+    const first = await page({ ...browser, holdCheckout: new Promise(resolve => { release = resolve; }) });
+    const second = await page(browser);
+    await first.el('pro-buy').onclick();
+    await second.el('account-trigger').onclick();
+    second.el('account-email').value = user.email;
+    await second.submit();
+    second.el('account-otp').value = '000000';
+    await second.submit();
+    assert.equal(first.el('account-address').textContent, user.email);
+    assert.equal(first.el('account-dialog').open, false);
+    assert.equal(first.orders().length, 0);
+    const checkout = first.el('pro-buy').onclick();
+    await flush();
+    await second.el('account-out').onclick();
+    assert.equal(first.el('account-address').textContent, '');
+    assert.equal(first.el('account-panel').hidden, true);
+    release();
+    await checkout;
+    assert.equal(first.orders().length, 1);
+    assert.deepEqual(first.visits, []);
+    browser.jar.user = user;
+    await page({ ...browser, hash: '#cm-signed-in' });
+    assert.equal(first.el('account-address').textContent, user.email);
+    assert.deepEqual(notifications, [null, null, null]);
+});
+
 test('主动从导航登录会清除上次未完成的购买，Google 回站不会自动下单', async () => {
     const h = await page();
     h.storage.set('cm.pendingPurchase', JSON.stringify(pending()));
@@ -184,6 +222,17 @@ test('Google 登录仅在本标签明确购买后继续，回站不重放，不�
     assert.deepEqual(ok.visits, ['http://localhost:5100/checkout#ticket=test..ticket']);
     assert.equal(h.storage.size, 0);
     assert.equal((await page(returned)).orders().length, 0);
+});
+
+test('后退恢复页面时不沿用上次失败的购买请求，重新点击才发送新请求', async () => {
+    const h = await page({ session: user, checkoutStatus: 503 });
+    await h.el('pro-buy').onclick();
+    h.listeners.pageshow({ persisted: true });
+    await flush();
+    assert.equal(h.orders().length, 1);
+    await h.el('pro-buy').onclick();
+    const [first, next] = h.orders();
+    assert.notEqual(first.body.requestId, next.body.requestId);
 });
 
 test('已购不重购，双击只发一次；冲突刷新后停留原页，网络失败重试复用请求 ID', async () => {
