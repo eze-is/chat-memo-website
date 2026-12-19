@@ -41,6 +41,13 @@ GA4 是官网营销页浏览量的唯一统计源。原有首页、欢迎页、�
 
 ## 页面运行内容发布回执
 
+### [fae1e57] — 2026-12-19 13:46:01 UTC+8 · 中英文分享图增加平台图标
+
+- Cloudflare Pages production `3755b702-bbdc-442e-9973-bb665d42ce5e`，源码 `fae1e570cedd5bf3489fcac17c914e53dff97c20`。
+- A7 右版在标题下列出八个平台，右侧展示六条对话。中文接续入口使用 Claude、ChatGPT、WorkBuddy，英文使用 Claude、ChatGPT、Gemini。保留 9563eee 方图及此前资源。
+- 82 项测试、四语与法律页检查通过。生产回读 26 个页面的分享标签和 5 张新旧图片与两次提交的文件一致。浏览器打开英文首页正常。
+- X 发帖框最初未返回英文卡片，根地址和中文页仍显示旧卡。使用 [X Card Validator](https://cards-dev.x.com/validator) 逐个验证后，发帖框实测 `/` 和 `/en/` 显示新英文横图，`/zh-CN/` 显示新中文横图，均为 1200×630。未实际发帖，未验证其他客户端缓存。实测截图位于家族资产 `2026-12-17-share-cards/A7/` 目录的 `validated-en.png`、`validated-root-again.png` 和 `validated-zh-again.png`。
+
 ### [9563eee] — 2026-12-19 13:44:21 UTC+8 · 分享图首版
 
 - Cloudflare Pages production `ae8fb585-3a42-4cc9-92f1-f6fbbbe18fa7`，源码 `9563eeef23b7e61df9d19af0f11d5d69ec02dc56`。
