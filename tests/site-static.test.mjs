@@ -365,6 +365,34 @@ test('中英首页结构化数据可解析，且不把爬虫短语写进可见�
     }
 });
 
+test('无脚本时定价页保留计费和条款，隐藏账号与购买操作，Markdown 使用同一协议链接', () => {
+    for (const prefix of ['', ...locales]) {
+        const locale = prefix || 'en';
+        const { pricing, common, account } = catalogs[locale];
+        const read = extension => fs.readFileSync(path.join(root, prefix, `pricing.${extension}`), 'utf8');
+        const document = parse(read('html'), { scriptingEnabled: false });
+        const byId = id => find(document, node => attribute(node, 'id') === id);
+        const purchase = byId('pro-purchase');
+        const buy = byId('pro-buy');
+        assert.notEqual(attribute(purchase, 'hidden'), undefined);
+        assert.notEqual(attribute(byId('account-strip'), 'hidden'), undefined);
+        assert.deepEqual(purchase.childNodes.filter(node => node.tagName).map(node => attribute(node, 'id')), ['pro-buy']);
+        assert.equal(attribute(buy, 'data-key'), undefined);
+        assert.equal(buy.childNodes.length, 1);
+        assert.equal(buy.childNodes[0].value, account.buyAnnual);
+        const details = byId('billing-title').parentNode;
+        const paragraphs = all(details, node => node.tagName === 'p');
+        const terms = find(details, node => node.tagName === 'a');
+        const termsPath = `/${locale === 'zh-CN' ? 'zh-CN' : 'en'}/desktop/terms`;
+        assert.equal(attribute(terms, 'href'), termsPath);
+        const withTerms = label => pricing['availability-description'] + pricing['billing-terms-prefix'] + label + pricing['billing-terms-suffix'];
+        assert.deepEqual(paragraphs.map(textOf), [pricing['billing-description'], withTerms(common['footer-terms'])]);
+        const markdown = read('md');
+        assert.ok(markdown.includes(pricing['billing-description']));
+        assert.ok(markdown.includes(withTerms(`[${common['footer-terms']}](${origin}${termsPath})`)));
+    }
+});
+
 test('中立入口指向稳定英文地址；静态正文不依赖脚本成功才可见', () => {
     for (const [page, file] of Object.entries(pages)) {
         const document = parse(fs.readFileSync(path.join(root, file), 'utf8'));

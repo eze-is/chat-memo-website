@@ -1,18 +1,5 @@
-/* 导航按钮保留原来的登录文字。登录后只用邮箱首字母，不请求外部头像。 */
-#site-account[hidden], #site-account [hidden], #account-dialog:not([open]), #account-dialog [hidden], #pro-purchase[hidden], #pro-purchase [hidden] { display:none !important }
-#site-account { position:relative; font-size:14px; line-height:1.5 }
-#account-trigger { display:flex; align-items:center; min-height:36px; color:var(--cm-ink); border-radius:50%; white-space:nowrap; font-weight:550 }
-#account-trigger > :first-child { padding:8px; border-radius:10px }
-#account-trigger:hover > :first-child, #account-out:hover { background:var(--cm-brand-soft) }
-#account-avatar { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:#e8e6ff; color:#463bad; border:1px solid #d9d5fa; font-size:15px; font-weight:600; line-height:1 }
-#account-trigger:hover #account-avatar, #account-trigger[aria-expanded=true] #account-avatar { background:#dedbff; border-color:#c1bcf3 }
-#account-panel { position:absolute; z-index:1; right:0; top:calc(100% + 8px); width:min(248px,calc(100vw - 36px)); padding:16px 16px 8px; border-radius:16px; color:var(--cm-ink) }
-#account-panel strong { display:block; overflow-wrap:anywhere; font-weight:600 }
-#account-plan { color:var(--cm-ink2); font-size:13px; margin:4px 0 6px; padding-bottom:12px; border-bottom:1px solid #e5e7ef }
-#account-out { display:block; width:calc(100% + 16px); margin-inline:-8px; padding:8px; border-radius:8px; text-align:left; color:var(--cm-ink2) }
-
 /* 对齐桌面 AccountSignIn 的 340px 表单、品牌、字号和中性操作色。 */
-#account-dialog { box-sizing:border-box; width:min(420px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; margin:auto; padding:clamp(22px,6vw,40px); border:0; border-radius:22px; background:white; color:#1a1a1a; font:400 14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif; box-shadow:0 20px 70px #16143330 }
+#account-dialog { box-sizing:border-box; width:min(420px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain; margin:auto; padding:clamp(22px,6vw,40px); border:0; border-radius:22px; background:white; color:#1a1a1a; font:400 14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif; box-shadow:0 20px 70px #16143330 }
 #account-dialog::backdrop { background:#12123455; backdrop-filter:blur(5px) }
 #account-dialog :is(button,input) { font-family:inherit }
 .account-brand, #account-google, #account-options { display:flex; align-items:center }
@@ -31,8 +18,8 @@
 #account-digits span { display:grid; place-items:center; flex:1; min-width:0; height:52px; border:1px solid #8a8a8a; border-radius:8px; font:22px ui-monospace,monospace }
 #account-digits span:not(:empty), #account-otp:focus + div .is-active { border-color:#6e6e6e }
 #account-otp:focus + div .is-active { box-shadow:0 0 0 1px #6e6e6e }
-#account-dialog button, #pro-buy, #site-account button { cursor:pointer }
-#account-dialog button:disabled, #pro-buy:disabled, #site-account button:disabled { cursor:default }
+#account-dialog button, #account-strip button { cursor:pointer }
+#account-dialog button:disabled, #account-strip button:disabled { cursor:default }
 #account-dialog .account-primary, #account-google { width:100%; min-height:44px; padding:10px 12px; justify-content:center; border-radius:8px; font-size:14px }
 #account-dialog .account-primary { background:#1a1a1a; color:white; margin-top:16px; font-weight:550 }
 #account-dialog .account-primary:hover:enabled { background:#4a4a4a }
@@ -40,38 +27,89 @@
 #account-google { gap:10px; font-weight:500; border:1px solid #8a8a8a }
 #account-social p { display:flex; align-items:center; gap:12px; margin:14px 0; font-size:12px; color:#6e6e6e }
 #account-social p::before, #account-social p::after { content:''; height:1px; flex:1; background:#e5e5e5 }
-#account-options, #account-error { margin-top:8px; font-size:12px; color:#6e6e6e; line-height:1.5 }
-#account-options { gap:6px; flex-wrap:wrap; font-variant-numeric:tabular-nums }
-#account-error { min-height:16px; color:#a32635 }
-#account-verify:not([hidden]) + #account-error:empty { display:none }
+#account-options { margin-top:8px; gap:6px; flex-wrap:wrap; font-size:12px; color:#6e6e6e; line-height:1.5; font-variant-numeric:tabular-nums }
+#account-error:not(:empty) { margin:6px 0 0; font-size:13px; color:#a32635; line-height:1.5; overflow-wrap:anywhere }
+#account-error:not(:empty) ~ .account-primary { margin-top:12px }
+#account-error:not(:empty) + #account-options { margin-top:4px }
+#account-email[aria-invalid="true"] { border-color:#ba3d32; box-shadow:0 0 0 1px #ba3d3226 }
+#account-otp[aria-invalid="true"] + #account-digits span { border-color:#ba3d32 }
 #account-back { display:block; margin:18px auto 0; color:#6e6e6e; font-size:13px }
 #account-back:hover, #account-resend:hover:enabled { text-decoration:underline; text-underline-offset:3px }
 #account-legal { margin-top:14px; font-size:12px; line-height:1.6; color:#6e6e6e }
-#account-legal a { color:#4a4a4a }
-#account-legal a, #pro-purchase a { text-decoration:underline; text-underline-offset:3px }
+#account-legal a { color:#4a4a4a; text-decoration:underline; text-underline-offset:3px }
 #account-dialog :is(a,button):focus-visible { outline:2px solid #4a4a4a; outline-offset:3px }
-@media (max-width:639px) {
+#account-notice:not(:empty) { position:fixed; z-index:120; bottom:24px; inset-inline:0; width:fit-content; max-width:calc(100% - 32px); margin:auto; padding:12px 18px; background:#191934; color:white; border-radius:14px; font-size:14px; box-shadow:0 4px 20px #19193426 }
+
+#account-strip {
+  display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:"identity plan exit"; column-gap:24px;
+  margin-top:22px; padding:14px 30px; min-height:76px; border-radius:20px; background:rgb(255 255 255 / 60%);
+  box-shadow:0 12px 32px -26px rgb(32 34 80 / 19%), 0 0 0 1px rgb(255 255 255 / 75%), inset 0 1px 1px rgb(255 255 255 / 90%);
+  -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%);
+}
+#account-strip:has(#guest-identity:not([hidden])) { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"identity exit" }
+#membership, #guest-identity { grid-area:identity; min-width:0; display:flex; align-items:center; gap:11px; font-size:15px; color:#42465f }
+#letter, #guest-identity .person { display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:50%; background:#e8eaf7; color:#5b6287 }
+#letter { background:linear-gradient(132deg,#e4e9ff,#dcdffc); box-shadow:inset 0 0 0 1px rgb(61 59 158 / 5%); color:#49449c; font:600 14px/1 system-ui,sans-serif }
+#member-email { min-width:0; text-align:left; text-wrap:balance; overflow-wrap:anywhere; font:500 1em/1.45 system-ui,sans-serif; letter-spacing:-.012em; color:#31334e }
+#lookup-login, #logout { grid-area:exit; position:relative; white-space:nowrap; font-size:14px }
+#lookup-login { min-height:36px; padding:6px 20px; border-radius:999px; border:1px solid rgb(65 66 114 / 14%); background:rgb(255 255 255 / 82%); box-shadow:0 1px 3px rgb(61 68 119 / 5%); color:#292c49; font-weight:500; line-height:1.5 }
+#lookup-login::after { content:""; position:absolute; inset:-5px -2px }
+#lookup-login:enabled:hover { background:white; border-color:#999dce; color:#3531a8 }
+#logout { min-height:44px; margin-inline-end:-7px; padding:0 7px; border:0; background:transparent; color:#565972; border-radius:7px }
+#logout::before { content:""; position:absolute; inset-inline-start:-9px; height:16px; width:1px; top:calc(50% - 8px); background:#171a4429 }
+#logout:enabled:hover { color:#3931aa; text-decoration:underline; text-underline-offset:4px }
+#entitlement { grid-area:plan; color:#565972; font-size:14px }
+#access { display:flex; align-items:baseline; gap:13px }
+.validity-label { color:#3e405a; white-space:nowrap }
+.validity-label strong { font-size:15px; font-weight:550; color:var(--pricing-brand) }
+.validity-dates { font:450 14px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap }
+#unopened { color:#666a7c }
+
+@media (max-width:750px) {
+  #account-strip { padding-inline:22px; column-gap:16px }
+  #logout::before { inset-inline-start:-5px }
+  #membership { font-size:14px }
+  #access { gap:9px }
+}
+@media (max-width:640px) {
+  #account-dialog { max-height:calc(100dvh - 24px) }
   #account-email { font-size:16px }
   .account-brand { margin-bottom:24px }
+  #account-strip { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"identity exit" "plan plan"; gap:0 12px; margin-top:18px; padding-block:11px 18px }
+  #account-strip:has(#guest-identity:not([hidden])) { padding-block:14px }
+  #membership, #guest-identity { gap:9px; font-size:14px }
+  #letter, #guest-identity .person { width:28px; height:28px; font-size:13px }
+  #lookup-login { padding-inline:16px }
+  #logout { font-size:13px }
+  #logout::before { display:none }
+  #entitlement { margin-top:4px; font-size:13px; padding-inline-start:37px }
+  #access { flex-wrap:wrap; row-gap:2px }
+  .validity-label strong, .validity-dates { font-size:13px }
 }
-
-#pro-buy { width:100%; min-height:44px; padding:10px 12px; font-weight:600; border-radius:11px; background:#5548d9; color:white; font-size:15px }
-#pro-buy:hover:enabled { background:#4338bd }
-#pro-buy:disabled { background:#eaeaf2; color:#57576b }
-#account-notice:not(:empty) { position:fixed; z-index:120; bottom:24px; inset-inline:0; width:fit-content; max-width:calc(100% - 32px); margin:auto; padding:12px 18px; background:#191934; color:white; border-radius:14px; font-size:14px; box-shadow:0 4px 20px #19193426 }
-#pro-purchase p { margin:0 0 12px; font-size:13px; color:#51536b }
-#pro-purchase a { color:#493dba }
-:is(#site-account,#pro-purchase) :focus-visible { outline:2px solid #5548d9; outline-offset:3px }
-@media (min-width:1024px) and (max-width:1239px) {
-  #navbar-container .cm-nav-in { padding-inline:16px }
-  #navbar-container .cm-nav-links { gap:1px }
-  #navbar-container .cm-nav-link { padding-inline:6px }
+@media (max-width:389px) {
+  #account-strip { padding-inline:16px }
+  #access { column-gap:8px }
 }
-@media (max-width:639px) {
-  #navbar-container .cm-nav-right { gap:3px }
-  #account-panel { position:fixed; inset:58px 18px auto auto }
-  #account-trigger > :first-child { padding-inline:5px; font-size:13px }
+@media (max-width:364px) {
+  .account-brand { margin-bottom:23px; font-size:18px }
+  #account-dialog .account-subtitle { margin-bottom:20px }
 }
-@media (max-width:379px) {
-  #navbar-container .cm-nav-brand span { display:none }
+@media (max-width:359px) {
+  #account-strip { padding-inline:14px }
+  #membership, #guest-identity { gap:7px; font-size:13px }
+  #letter, #guest-identity .person { width:24px; height:24px; font-size:12px }
+  #lookup-login { font-size:13px; padding-inline:12px }
+  #entitlement { padding-inline-start:31px }
+  #entitlement:has(#access:not([hidden])) { padding-inline-start:0 }
+  #access { justify-content:space-between; column-gap:4px }
+  .validity-dates { font-size:12.5px }
+}
+@media (max-height:600px) {
+  #account-strip { margin-top:14px; padding-block:7px 10px }
+}
+@media (prefers-reduced-transparency:reduce) {
+  #account-strip { background:white; -webkit-backdrop-filter:none; backdrop-filter:none }
+}
+@media (forced-colors:active) {
+  #account-strip, #logout { border:1px solid CanvasText }
 }

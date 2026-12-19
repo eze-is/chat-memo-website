@@ -20,11 +20,13 @@
         const channels = typeof document.querySelectorAll === 'function'
             ? Array.from(document.querySelectorAll('[data-payment-channel]'))
             : [];
-        let selectedMarket = null;
+        let explicitMarket = null;
+        let regionMarket = null;
         let pending = false;
         // null 表示仅有公开目录。服务端明确返回 [] 时不显示过期或不适用的报价。
         let liveOffers = null;
         const available = market => liveOffers?.find(offer => offer.expected.market === market);
+        const usesRegion = () => !explicitMarket && (!liveOffers || liveOffers.length > 1);
         function applyMarket(market) {
             offers.forEach(offer => { offer.hidden = !market || offer.dataset.priceMarket !== market; });
             channels.forEach(button => {
@@ -32,24 +34,22 @@
             });
             if (market) root.dataset.market = market;
             else delete root.dataset.market;
-            onMarket?.(available(market), market);
+            onMarket?.(available(market), market, explicitMarket);
         }
-        function selectChannel(market) {
-            if (market !== 'cn' && market !== 'global') return;
-            if (liveOffers?.length === 0) return;
-            selectedMarket = market;
+        function showChannel(market) {
             loading.hidden = true;
             error.hidden = true;
             root.setAttribute('aria-busy', 'false');
             applyMarket(market);
         }
         async function load() {
-            if (pending) return;
-            pending = true;
+            if (!usesRegion()) return;
             loading.hidden = false;
             error.hidden = true;
             applyMarket(null);
             root.setAttribute('aria-busy', 'true');
+            if (pending) return;
+            pending = true;
             try {
                 const language = document.documentElement.lang;
                 let trace = '';
@@ -61,10 +61,10 @@
                     if (!response.ok) throw new Error('Country request failed');
                     trace = await response.text();
                 }
-                if (selectedMarket) return;
-                selectChannel(marketFromTrace(trace, language));
+                regionMarket = marketFromTrace(trace, language);
+                if (usesRegion()) showChannel(regionMarket);
             } catch {
-                if (selectedMarket || liveOffers?.length === 0) return;
+                if (!usesRegion()) return;
                 applyMarket(null);
                 error.hidden = false;
             } finally {
@@ -74,12 +74,14 @@
             }
         }
         channels.forEach(button => {
-            button.addEventListener('click', () => selectChannel(button.dataset.paymentChannel));
+            button.addEventListener('click', () => {
+                const market = button.dataset.paymentChannel;
+                if (liveOffers?.length === 0 || (market !== 'cn' && market !== 'global')) return;
+                explicitMarket = market;
+                showChannel(market);
+            });
         });
-        root.querySelector('[data-price-retry]').addEventListener('click', () => {
-            selectedMarket = null;
-            return load();
-        });
+        root.querySelector('[data-price-retry]').addEventListener('click', load);
         if (!onMarket) return load();
         // 两个渠道的公开价格都可查看。只有服务端实际返回的报价可以发起购买。
         const picker = document.querySelector('[data-payment-channels]');
@@ -93,6 +95,7 @@
         loading.hidden = false;
         return function refresh(next, preferred) {
             liveOffers = next;
+            if (preferred === 'cn' || preferred === 'global') explicitMarket = preferred;
             picker.hidden = next?.length === 0;
             unavailable.hidden = next?.length !== 0;
             for (const { market, price, label, badge } of catalog) {
@@ -104,15 +107,9 @@
                 } else price.textContent = label;
                 if (badge) badge.hidden = price.textContent !== label;
             }
-            if (!unavailable.hidden) {
-                loading.hidden = error.hidden = true;
-                root.setAttribute('aria-busy', 'false');
-                applyMarket(null);
-                return;
-            }
-            if (preferred || selectedMarket) return selectChannel(preferred || selectedMarket);
-            if (next?.length === 1) return selectChannel(next[0].expected.market);
-            return load();
+            if (!unavailable.hidden) return showChannel(null);
+            if (usesRegion()) return regionMarket ? showChannel(regionMarket) : load();
+            return showChannel(explicitMarket || next[0].expected.market);
         };
     }
     if (typeof module !== 'undefined' && module.exports) module.exports = { marketFromTrace, init };

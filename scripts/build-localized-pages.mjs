@@ -638,7 +638,7 @@ function render(page, locale, neutral = false, blogPost = null) {
         appendMarkup(head, analyticsScript(page));
     }
     appendMarkup(head, '<link rel="stylesheet" href="/resource/site-chrome.css"><link rel="stylesheet" href="/resource/download-page/dialog.css"><script src="/site-download.js" defer></script>');
-    appendMarkup(head, '<link rel="stylesheet" href="/site-account.css"><script src="/site-account.js" defer></script>');
+    if (page === 'pricing') appendMarkup(head, '<link rel="stylesheet" href="/site-account.css"><script src="/site-account.js" defer></script>');
     // 旧 CDN 将工具类插在 head 末尾，保持它与手写样式的覆盖顺序。
     appendMarkup(head, '<link rel="stylesheet" href="/resource/marketing-utilities.css">');
     const catalog = catalogs[locale];
@@ -659,11 +659,12 @@ function render(page, locale, neutral = false, blogPost = null) {
     body.childNodes = body.childNodes.filter(node => !['download-dialog', 'account-dialog', 'account-notice'].includes(attr(node, 'id')));
     while (body.childNodes.at(-1)?.nodeName === '#text' && !body.childNodes.at(-1).value.trim()) body.childNodes.pop();
     appendMarkup(body, components['download-dialog'].trim());
-    appendMarkup(body, components['account-dialog'].trim());
-    setAttr(byId(document, 'site-account'), 'data-messages', JSON.stringify(catalog.account));
     setAttr(byId(document, 'download-dialog'), 'data-fallback-version', latestDesktopVersion);
     if (page === 'pricing') {
-        setHtml(byId(document, 'pricing-comparison'), pricingMarkup(proCatalog, catalogs[locale].pricing, locale));
+        appendMarkup(body, components['account-dialog'].trim());
+        setAttr(byId(document, 'account-strip'), 'data-messages', JSON.stringify(catalog.account));
+        setHtml(byId(document, 'pricing-comparison'), pricingMarkup(proCatalog, catalog.pricing, locale));
+        setText(byId(document, 'pro-buy'), catalog.account.buyAnnual);
     }
     if (page === 'updates') {
         const container = byId(document, 'updates-container');
@@ -697,7 +698,7 @@ function render(page, locale, neutral = false, blogPost = null) {
     }
     localizeAttributesAndText(document, page, locale, dictionary);
     {
-        const assets = ['/site-account.css', '/site-account.js', '/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/site-chrome.css', '/resource/download-page/dialog.css', '/resource/images/author-wechat.png'];
+        const assets = ['/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/site-chrome.css', '/resource/download-page/dialog.css', '/resource/images/author-wechat.png'];
         if (hasDownloadCta) assets.push('/resource/download-cta.css', '/resource/download-cta.js', '/resource/download-effects.css', '/resource/refraction-bg.js');
         if (page === 'blog' || blogPost) {
             assets.push(
@@ -721,7 +722,7 @@ function render(page, locale, neutral = false, blogPost = null) {
             '/resource/download-page/dl-desk-zh.webp', '/resource/download-page/dl-desk-en.webp',
             '/resource/download-page/dl-ext-zh.webp', '/resource/download-page/dl-ext-en.webp'
         );
-        if (page === 'pricing') assets.push('/pricing.css', '/pricing-region.js', '/resource/refraction-bg.js');
+        if (page === 'pricing') assets.push('/pricing.css', '/pricing-region.js', '/resource/refraction-bg.js', '/site-account.css', '/site-account.js');
         if (page === 'home') {
             assets.push(
                 '/hero-preview.js', '/hero-preview.css',
@@ -768,6 +769,7 @@ function render(page, locale, neutral = false, blogPost = null) {
         dictionary,
         canonical: `${origin}${pathFor(locale, page)}`,
         proCatalog,
+        pricingAvailability: page === 'pricing' ? serialize(byId(document, 'billing-availability')) : null,
         updatesData: updates,
         welcomeFaqs: page === 'welcome' ? extractWelcomeFaqs(document) : [],
         blogPosts: page === 'blog' ? blogPosts : [],

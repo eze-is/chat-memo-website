@@ -75,10 +75,9 @@
     "nav-github-docs": "Documentación GitHub",
     "footer-blog": "Blog",
     "account-sign-in": "Iniciar sesión",
-    "account-menu": "Menú de cuenta",
     "account-enter-email": "Introduce tu correo",
     "account-enter-code": "Revisa tu correo",
-    "account-subtitle": "Un paso más para reunir tus conversaciones con la IA",
+    "account-subtitle": "Pro está vinculado a tu cuenta. Al iniciar sesión, no se suben las conversaciones de este dispositivo.",
     "account-code": "Código de seis dígitos del correo",
     "account-validity": "Válido durante 5 minutos",
     "account-enter": "Continuar",
@@ -364,7 +363,7 @@
     "free-price": "Gratis",
     "per-year": " / año",
     "billing-title": "Facturación y vigencia",
-    "billing-description": "Alipay es un pago único por un año de acceso, sin renovación automática. Los pagos internacionales se renuevan automáticamente cada año y se pueden cancelar en cualquier momento. Puedes consultar las fechas exactas en tu cuenta.",
+    "billing-description": "Alipay es un pago único por un año de acceso, sin renovación automática. Los pagos internacionales se renuevan automáticamente cada año y se pueden cancelar en cualquier momento. Inicia sesión para ver las fechas exactas de inicio y fin en esta página.",
     "availability-description": "Inicia sesión en la aplicación de escritorio con la misma cuenta para usar Pro.",
     "early-bird": "Precio de lanzamiento",
     "price-loading": "Cargando precio…",
@@ -375,12 +374,10 @@
     "payment-channel-label": "Método de pago",
     "payment-channel-cn": "Alipay",
     "payment-channel-global": "Pagos internacionales",
-    "pro-buy": "Comprar Pro",
-    "pro-active": "Plan actual",
-    "pro-renew": "Renovación anual automática. Cancela cuando quieras.",
-    "pro-once": "Un año de acceso sin renovación automática.",
-    "pro-terms": "Términos del servicio",
-    "pro-unavailable": "Método de pago no disponible"
+    "account-strip-label": "Cuenta y ventajas de Pro",
+    "account-lookup": "Inicia sesión para ver tus ventajas de Pro",
+    "billing-terms-prefix": " Al comprar, aceptas los ",
+    "billing-terms-suffix": "."
   },
   "downloads": {
     "download-heading": "Descargar",
@@ -410,7 +407,6 @@
     "blog-back-to-list": "Todos los artículos"
   },
   "account": {
-    "free": "Gratis",
     "until": "Válido hasta el",
     "sent": "Código enviado a",
     "retry": "No se pudo conectar. Inténtalo de nuevo.",
@@ -419,7 +415,17 @@
     "failed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
     "cancelled": "Inicio de sesión cancelado.",
     "changed": "La cuenta o el precio ha cambiado. Revisa los datos antes de comprar.",
-    "expired": "La solicitud de compra ha caducado. Elige el plan de nuevo.",
-    "checkoutFailed": "No se pudo abrir la página de pago. Inténtalo de nuevo."
+    "checkoutFailed": "No se pudo abrir la página de pago. Inténtalo de nuevo.",
+    "buyAnnual": "Comprar Pro",
+    "activePlan": "Activo",
+    "annualPurchased": "Plan anual adquirido",
+    "eligibilityUnknown": "Comprobando si puedes comprar",
+    "purchaseClosed": "Compra no disponible por ahora",
+    "validity": "Vigencia",
+    "noPro": "Pro no está activo",
+    "unknownPeriod": "Fechas de vigencia por confirmar",
+    "unknownPlan": "Estado de Pro por confirmar",
+    "invalidEmail": "Introduce una dirección de correo completa, como name@example.com.",
+    "channelUnavailable": "Método de pago no disponible"
   }
 }

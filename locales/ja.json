@@ -75,10 +75,9 @@
     "nav-github-docs": "GitHub ドキュメント",
     "footer-blog": "ブログ",
     "account-sign-in": "ログイン",
-    "account-menu": "アカウントメニュー",
     "account-enter-email": "メールアドレスを入力",
     "account-enter-code": "メールをご確認ください",
-    "account-subtitle": "あと一歩で、すべての AI との会話がひとつに。",
+    "account-subtitle": "Pro はアカウントに紐づいています。ログインしても、この端末の会話はアップロードされません。",
     "account-code": "メールに届いた6桁の確認コード",
     "account-validity": "有効期限は5分です",
     "account-enter": "続ける",
@@ -364,7 +363,7 @@
     "free-price": "無料",
     "per-year": "／年",
     "billing-title": "お支払いと利用期間",
-    "billing-description": "Alipay は 1 回のお支払いで 1 年間利用でき、自動更新はありません。国際決済は年額の自動更新となり、いつでもキャンセルできます。正確な利用期間はアカウントで確認できます。",
+    "billing-description": "Alipay は 1 回のお支払いで 1 年間利用でき、自動更新はありません。国際決済は年額の自動更新となり、いつでもキャンセルできます。ログインすると、このページで利用開始日と終了日を確認できます。",
     "availability-description": "デスクトップアプリに同じアカウントでログインすると、Pro を利用できます。",
     "early-bird": "早期特別価格",
     "price-loading": "料金を確認中…",
@@ -375,12 +374,10 @@
     "payment-channel-label": "お支払い方法",
     "payment-channel-cn": "Alipay",
     "payment-channel-global": "国際決済",
-    "pro-buy": "Pro を購入",
-    "pro-active": "現在のプラン",
-    "pro-renew": "毎年自動更新されます。いつでも解約できます。",
-    "pro-once": "1 年間有効です。自動更新はありません。",
-    "pro-terms": "利用規約",
-    "pro-unavailable": "このお支払い方法は現在ご利用いただけません"
+    "account-strip-label": "アカウントと Pro の利用状況",
+    "account-lookup": "ログインして Pro の利用状況を確認",
+    "billing-terms-prefix": "購入すると、",
+    "billing-terms-suffix": "に同意したものとみなされます。"
   },
   "downloads": {
     "download-heading": "ダウンロード",
@@ -410,7 +407,6 @@
     "blog-back-to-list": "記事一覧に戻る"
   },
   "account": {
-    "free": "無料プラン",
     "until": "有効期限",
     "sent": "送信先",
     "retry": "接続できません。もう一度お試しください。",
@@ -419,7 +415,17 @@
     "failed": "ログインできませんでした。もう一度お試しください。",
     "cancelled": "ログインをキャンセルしました。",
     "changed": "アカウントまたは価格が変更されました。ご確認のうえ、再度購入してください。",
-    "expired": "購入の有効期限が切れました。プランを再度お選びください。",
-    "checkoutFailed": "決済画面を開けませんでした。もう一度お試しください。"
+    "checkoutFailed": "決済画面を開けませんでした。もう一度お試しください。",
+    "buyAnnual": "Pro を購入",
+    "activePlan": "利用中",
+    "annualPurchased": "年間プランを購入済み",
+    "eligibilityUnknown": "購入可否を確認中",
+    "purchaseClosed": "現在は購入できません",
+    "validity": "有効期間",
+    "noPro": "現在 Pro は有効ではありません",
+    "unknownPeriod": "有効期間は未確認です",
+    "unknownPlan": "Pro の利用状況は未確認です",
+    "invalidEmail": "メールアドレスを最後まで入力してください（例：name@example.com）。",
+    "channelUnavailable": "このお支払い方法は現在ご利用いただけません"
   }
 }

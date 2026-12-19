@@ -1,5 +1,5 @@
 /* 延续实际付款页的MiSans、色值和玻璃轮廓；套餐沿产品内两列清单呈现。 */
-@font-face { font-family: MiSans; src: url('/resource/fonts/MiSans-pricing.woff2?v=5990913cbfda') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: MiSans; src: url('/resource/fonts/MiSans-pricing.woff2?v=ed9223bf886c') format('woff2'); font-weight: 100 900; font-display: swap; }
 :root { --pricing-ink: #191919; --pricing-secondary: #555; --pricing-muted: #737373; --pricing-brand: #5163cb; }
 * { box-sizing: border-box; }
 body { position: relative; margin: 0; color: var(--pricing-ink); background: #fff; font: 400 16px/1.65 MiSans, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -32,6 +32,21 @@ body { position: relative; margin: 0; color: var(--pricing-ink); background: #ff
 .price-failure { font-size: 14px; color: var(--pricing-muted); }
 .price-failure p { margin: 0 0 4px; }
 .price-failure button { border: 0; padding: 4px 0; background: transparent; font: inherit; color: var(--pricing-brand); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#pro-purchase { align-self: center; }
+#pro-buy {
+    display: block; width: 100%; min-height: 46px; padding: 9px 20px; border: 1px solid transparent; border-radius: 999px;
+    background: var(--pricing-brand); color: white; font: 500 15px/1.5 MiSans, system-ui, sans-serif; cursor: pointer; scroll-margin-block: 80px 16px;
+}
+#pro-buy:disabled { background: rgb(70 74 124 / 8%); color: #52566b; cursor: default; }
+#pro-buy:focus-visible { outline-offset: 3px; }
+@media (hover: hover) {
+    #pro-buy:enabled:hover { background: color-mix(in srgb, var(--pricing-brand) 92%, black); }
+}
+#pro-buy:enabled:active { background: color-mix(in srgb, var(--pricing-brand) 84%, black); }
+@media (prefers-reduced-motion: no-preference) {
+    #pro-buy:enabled { transition: background-color 160ms ease, transform 160ms ease; }
+    #pro-buy:enabled:active { transform: scale(.985); }
+}
 .plan-features { list-style: none; display: grid; gap: 16px; margin: 20px 0 0; padding: 24px 0 0; border-top: 1px solid rgb(0 0 0 / 7%); }
 .plan-features li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 16px; color: var(--pricing-secondary); }
 .plan-features svg { display: block; }
@@ -46,6 +61,10 @@ body { position: relative; margin: 0; color: var(--pricing-ink); background: #ff
 .purchase-details h2 { margin: 0 0 12px; color: var(--pricing-ink); font-size: 17px; font-weight: 500; }
 .purchase-details p { margin: 0 0 10px; }
 .purchase-details a { color: var(--pricing-brand); text-decoration: underline; text-underline-offset: 3px; }
+#billing-terms { margin-inline-start: .25em; }
+#billing-terms a { text-decoration-thickness: 1px; text-decoration-color: rgb(81 99 203 / 45%); }
+#billing-terms a:hover { color: #3832aa; text-decoration-color: currentColor; }
+:lang(zh-CN) #billing-terms { display: inline-block; }
 .skip-link { position: absolute; left: 24px; top: -80px; z-index: 100; padding: 12px 16px; background: #fff; color: var(--pricing-ink); }
 .skip-link:focus { top: 12px; }
 :focus-visible { outline: 2px solid var(--pricing-brand); outline-offset: 4px; }
@@ -58,6 +77,14 @@ body { position: relative; margin: 0; color: var(--pricing-ink); background: #ff
     }
 }
 @media (min-width: 641px) and (max-width: 850px) { .plan-description { min-height: 52px; } }
+.plan-pro { scroll-margin-top: 76px; }
+.region-price, .plan-free > .plan-price { container-type: inline-size; }
+@container (width < 268px) {
+    .plan-price { column-gap: 5px; }
+    .price-amount { font-size: clamp(32px, 16cqi, 42px); }
+    .price-period { font-size: 14px; }
+    .early-bird { margin-left: 0; font-size: 12px; padding: 1px 6px; }
+}
 @media (max-width: 640px) {
     .pricing-main { padding: 108px 20px 44px; }
     .pricing-heading { text-align: left; margin-bottom: 14px; }
@@ -70,9 +97,20 @@ body { position: relative; margin: 0; color: var(--pricing-ink); background: #ff
     .plan-price, .region-price, .region-price .plan-price { min-height: 82px; }
     .plan-features { margin-top: 12px; padding-top: 20px; gap: 13px; }
     .purchase-notes { margin: 30px 4px 0; }
+    #billing-terms { margin-inline-start: 0; }
+}
+@media (max-height: 600px) {
+    .plan-features { row-gap: 10px; padding-top: 16px; margin-top: 12px; }
+}
+@media (max-width: 359px) and (max-height: 560px) {
+    .plan-features li { font-size: 14px; }
+    .plan-card { padding-bottom: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .payment-channels button { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .plan-free, .plan-pro, .payment-channels { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
-@media (forced-colors: active) { .plan-card, .payment-channels button[aria-pressed="true"] { border: 1px solid CanvasText; } }
-
-@media (max-width: 359px) { .price-amount { font-size: 36px; } .early-bird { padding-inline: 6px; font-size: 12px; } }
+@media (forced-colors: active) {
+    .plan-card, .payment-channels button[aria-pressed="true"] { border: 1px solid CanvasText; }
+    #pro-buy { border-color: ButtonText; }
+    #pro-buy:disabled { border-color: GrayText; }
+    #pro-buy:focus-visible { outline-color: Highlight; }
+}

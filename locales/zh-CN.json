@@ -49,10 +49,9 @@
     "nav-github-docs": "GitHub 文档",
     "footer-blog": "博客",
     "account-sign-in": "登录",
-    "account-menu": "账号菜单",
     "account-enter-email": "输入常用邮箱",
     "account-enter-code": "查收验证码",
-    "account-subtitle": "只差一步，打通、沉淀所有 AI 记忆",
+    "account-subtitle": "Pro 与账号绑定。登录不会上传本机对话。",
     "account-code": "六位邮箱验证码",
     "account-validity": "5 分钟内有效",
     "account-enter": "进入",
@@ -364,7 +363,7 @@
     "free-price": "免费",
     "per-year": "／年",
     "billing-title": "计费与有效期",
-    "billing-description": "支付宝为一次付费获得一年使用权，不自动续费；国际付款为按年自动续费，可随时取消。具体起止时间可在账号中查看。",
+    "billing-description": "支付宝为一次付费获得一年使用权，不自动续费；国际付款为按年自动续费，可随时取消。登录后可在本页查看具体起止时间。",
     "availability-description": "在桌面应用登录同一账号即可使用 Pro。",
     "early-bird": "早鸟价",
     "price-loading": "正在读取价格…",
@@ -375,12 +374,10 @@
     "payment-channel-label": "付款通道",
     "payment-channel-cn": "支付宝",
     "payment-channel-global": "国际付款",
-    "pro-buy": "购买 Pro",
-    "pro-active": "当前方案",
-    "pro-renew": "按年自动续费，可随时取消。",
-    "pro-once": "一次购买使用一年，不自动续费。",
-    "pro-terms": "用户协议",
-    "pro-unavailable": "此付款方式暂不可用"
+    "account-strip-label": "账号与权益",
+    "account-lookup": "登录后查看 Pro 权益",
+    "billing-terms-prefix": "购买即视为同意《",
+    "billing-terms-suffix": "》。"
   },
   "downloads": {
     "download-heading": "下载",
@@ -410,7 +407,6 @@
     "blog-back-to-list": "返回全部文章"
   },
   "account": {
-    "free": "免费版",
     "until": "有效期至",
     "sent": "验证码已发送至",
     "retry": "暂时无法连接，请重试。",
@@ -419,7 +415,17 @@
     "failed": "登录未完成，请重试。",
     "cancelled": "已取消登录。",
     "changed": "账号或报价已变更，请核对后重新购买。",
-    "expired": "购买请求已过期，请重新选择。",
-    "checkoutFailed": "暂时无法打开收银台，请重试。"
+    "checkoutFailed": "暂时无法打开收银台，请重试。",
+    "buyAnnual": "购买 Pro",
+    "activePlan": "已生效",
+    "annualPurchased": "已购买年卡",
+    "eligibilityUnknown": "购买资格待确认",
+    "purchaseClosed": "购买暂未开放",
+    "validity": "有效期",
+    "noPro": "当前未开通 Pro",
+    "unknownPeriod": "有效期待确认",
+    "unknownPlan": "权益待确认",
+    "invalidEmail": "请输入完整的邮箱地址，例如 name@example.com。",
+    "channelUnavailable": "此付款方式暂不可用"
   }
 }

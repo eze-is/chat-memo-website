@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import vm from 'node:vm';
 
-const { apiOrigin, safeDestination, readAccount, consumePurchase, purchaseBody } = createRequire(import.meta.url)('../site-account.js');
+const { apiOrigin, safeDestination, readAccount } = createRequire(import.meta.url)('../site-account.js');
 const api = 'https://api.chatmemo.ai';
-const path = '/en/pricing';
 const offer = { paymentChannel: 'creem', expected: { market: 'global', currency: 'USD', amount: 100, contentVersion: 'qa' }, subscriptionTermsVersion: 'creem-annual-v1' };
 const user = { id: 'test-user', email: 'test@example.test', plan: 'free', currentContinuousEnd: null, canPurchase: true };
-const account = readAccount({ google: true, user, offers: [offer] });
-const pending = () => ({ path, expires: Date.now() + 120000, requestId: randomUUID(), offer });
+const local = { paymentChannel: 'alipay', expected: { market: 'cn', currency: 'CNY', amount: 12345, contentVersion: 'catalog' } };
+const locales = ['zh-CN', 'en', 'ja', 'es'];
+const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const messages = language => JSON.parse(read('locales/' + language + '.json')).account;
+const pricing = createRequire(import.meta.url)('../pricing-region.js');
 
 test('正式域和本机 QA 不混用身份，预览域不得携带生产 Cookie', () => {
     for (const site of ['https://chatmemo.ai', 'https://www.chatmemo.ai']) assert.equal(apiOrigin(new URL(site)), api);
@@ -30,214 +33,396 @@ test('登录和支付只前往约定来源，收银台票据只出现在片段�
         assert.throws(() => safeDestination(url, api, 'checkout'));
 });
 
-test('仅一次消费主动购买的短期报价，单独 URL、取消、返回其他页面和超时均不继续', () => {
-    function tab(data) {
-        let value = data && JSON.stringify(data);
-        return { getItem: () => value, removeItem: () => { value = null; } };
+test('异常报价不能用于下单，仍可读取身份和其他渠道的正常报价', () => {
+    for (const offers of [[offer, offer], [null], [{ paymentChannel: 'next' }], [{ ...offer, subscriptionTermsVersion: 'next' }], [{ ...offer, paymentChannel: 'alipay' }],
+        [{ ...local, subscriptionTermsVersion: 'creem-annual-v1' }],
+        ...[{ amount: 0 }, { amount: 1.5 }, { currency: 'CNY' }, { market: 'cn' }, { contentVersion: '' }]
+            .map(patch => [{ ...offer, expected: { ...offer.expected, ...patch } }])]) {
+        const result = readAccount({ google: true, user, offers });
+        assert.deepEqual(result.offers, []);
+        assert.deepEqual(result.user, user);
     }
-    const intent = pending(), storage = tab(intent);
-    assert.deepEqual(consumePurchase(storage, path, '#cm-signed-in'), intent);
-    assert.equal(consumePurchase(storage, path, '#cm-signed-in'), null);
-    for (const hash of ['#cm-cancelled', '#cm-login-failed', '', '#cm-signed-in&buy=true']) {
-        const cancelled = tab(intent);
-        assert.equal(consumePurchase(cancelled, path, hash), null);
-        assert.equal(consumePurchase(cancelled, path, '#cm-signed-in'), null);
-    }
-    for (const patch of [{ expires: Date.now() - 1 }, { expires: Infinity }, { path: '/en/' }, { requestId: 'fake' }])
-        assert.throws(() => consumePurchase(tab({ ...intent, ...patch }), path, '#cm-signed-in'));
+    const mixed = [local, { ...offer, subscriptionTermsVersion: 'next' }, { paymentChannel: 'new' }];
+    assert.deepEqual(readAccount({ google: true, user, offers: mixed }).offers, [local]);
+    assert.deepEqual(readAccount({ google: true, user, offers: [local, offer, offer] }).offers, [local]);
+    assert.throws(() => readAccount({ google: true, user: {}, offers: [local] }));
+    assert.throws(() => readAccount({ google: true, user, offers: null }));
 });
 
-test('登录后的账号与原始请求 ID 绑定。报价、期限、购买资格有变时不得自动购买', () => {
-    const intent = pending();
-    for (const language of ['zh-CN', 'en', 'ja', 'es']) {
-        assert.deepEqual(purchaseBody(intent, account, language), { ...offer, requestId: intent.requestId, uiLanguage: language, expectedUserId: user.id });
-        const gift = { ...account, user: { ...user, plan: 'pro', canPurchase: true } };
-        assert.equal(purchaseBody(intent, gift, language).expectedUserId, user.id);
-    }
-    assert.equal(purchaseBody(intent, { ...account, user: null }, 'en'), null);
-    assert.equal(purchaseBody(intent, { ...account, user: { ...user, canPurchase: false } }, 'en'), null);
-    assert.equal(purchaseBody({ ...intent, expires: 0 }, account, 'en'), null);
-    for (const patch of [{ amount: 102 }, { contentVersion: 'next' }, { currency: 'CNY' }])
-        assert.equal(purchaseBody(intent, { ...account, offers: [{ ...offer, expected: { ...offer.expected, ...patch } }] }, 'en'), null);
-    for (const invalid of [[offer, offer], [{ ...offer, subscriptionTermsVersion: 'next' }], [{ ...offer, paymentChannel: 'alipay' }]])
-        assert.throws(() => readAccount({ google: true, user, offers: invalid }));
-});
-
-test('四语页面保留下载，邮箱先于 Google，计费和条款先于购买动作，静态资源带版本', () => {
-    const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-    const keys = Object.keys(JSON.parse(read('locales/en.json')).account).sort();
-    for (const language of ['zh-CN', 'en', 'ja', 'es']) {
-        const copy = JSON.parse(read('locales/' + language + '.json'));
-        assert.deepEqual(Object.keys(copy.account).sort(), keys);
+test('四语仅定价页装配账号通栏、登录框及版本化脚本，导航保留下载和定价入口', () => {
+    const keys = Object.keys(messages('en')).sort();
+    for (const language of locales) {
+        const copy = messages(language);
+        assert.deepEqual(Object.keys(copy).sort(), keys);
+        for (const key of ['validity', 'until', 'noPro', 'unknownPlan', 'unknownPeriod', 'invalidEmail', 'buyAnnual',
+            'annualPurchased', 'activePlan', 'eligibilityUnknown', 'purchaseClosed', 'channelUnavailable'])
+            assert.ok(copy[key]?.trim(), language + ' ' + key);
         for (const page of ['index', 'pricing', 'downloads', 'welcome', 'updates', 'blog']) {
             const html = read(language + '/' + page + '.html');
             assert.match(html, /data-desktop-download-primary/);
-            assert.match(html, /id="account-trigger"/);
-            assert.match(html, /id="account-avatar"[^>]+aria-label=/);
-            assert.doesNotMatch(html.match(/<div id="account-panel"[\s\S]*?<\/div>/)[0], /href=/);
             assert.match(html, /data-nav-page="pricing"/);
+            assert.doesNotMatch(html, /id="(?:site-account|account-trigger|account-panel|account-avatar)"/);
+            if (page !== 'pricing') {
+                assert.doesNotMatch(html, /id="(?:account-dialog|account-strip|pro-buy)"|\/site-account\.(?:js|css)/);
+                continue;
+            }
+            assert.match(html, /class="plan-card plan-pro"[\s\S]*data-price-market="global"[\s\S]*id="pro-buy"[\s\S]*id="account-strip"[^>]*data-messages=/);
+            assert.match(html, /id="lookup-login"[^>]*aria-controls="account-dialog"/);
+            assert.match(html, /id="member-email"[\s\S]*id="entitlement"[\s\S]*id="start"><time[\s\S]*id="until"[\s\S]*id="logout"/);
             assert.match(html, /id="account-title"[\s\S]*?data-key="account-enter-email"/);
             assert.match(html, /id="account-otp"[^>]*autocomplete="one-time-code"/);
             assert.doesNotMatch(html, /id="account-otp"[^>]*maxlength="6"/);
-            assert.match(html, /id="account-email"[\s\S]*data-key="account-send"[\s\S]*id="account-google"/);
+            assert.match(html, /id="account-email"[^>]*autocomplete="email"[\s\S]*data-key="account-send"[\s\S]*id="account-google"/);
             assert.equal((html.match(/src="\/site-account.js\?v=[0-9a-f]+"/g) || []).length, 1);
             assert.match(html, /href="\/site-account.css\?v=[0-9a-f]+"/);
-            if (page === 'pricing') {
-                assert.match(html, /id="pro-renew"[\s\S]*id="pro-once"[\s\S]*data-key="pro-terms"[\s\S]*id="pro-buy"/);
-                assert.ok(html.includes(copy.pricing['pro-renew']));
-                assert.ok(html.includes(copy.pricing['pro-once']));
-            } else assert.doesNotMatch(html, /id="pro-buy"/);
         }
     }
 });
 
-// 在页面脚本边界观察 HTTP、同标签跳转和按钮状态。不请求真实身份或支付服务。
-import vm from 'node:vm';
 const flush = () => new Promise(resolve => setImmediate(resolve));
-async function page({ session = null, jar = { user: session }, BroadcastChannel, storage = new Map(), hash = '', price = offer, offers = [price], checkoutStatus = 200, holdCheckout } = {}) {
-    const calls = [], visits = [], listeners = {};
-    let changeMarket;
-    const copy = JSON.parse(readFileSync(new URL('../locales/en.json', import.meta.url), 'utf8')).account;
+async function page(options = {}) {
+    const { session = null, jar = { user: session }, BroadcastChannel, storage = new Map(), hash = '', language = 'en' } = options;
+    const calls = [], visits = [], ids = [], scrolls = [], listeners = {};
+    const copy = messages(language);
     const controls = {};
+    let focus, now = Date.now();
     const el = id => controls[id] ??= {
-        dataset: {}, firstElementChild: {}, lastElementChild: {}, value: '', disabled: false,
+        dataset: {}, firstElementChild: {}, lastElementChild: {}, value: '', disabled: false, attributes: {}, textContent: '',
         get validity() { return { valid: id === 'account-otp' ? /^\d{6}$/.test(this.value) : /^.+@.+\..+$/.test(this.value) }; },
-        children: [], setAttribute() {}, focus() {}, reset() {}, querySelector: el, showModal() { this.open = true; }, close() { this.open = false; }
+        children: [], setAttribute(k, v) { this.attributes[k] = v; }, removeAttribute(k) { delete this.attributes[k]; },
+        focus() { if (!this.disabled && !this.hidden) focus = id; },
+        reset() { el('account-email').value = el('account-otp').value = ''; },
+        replaceChildren(...parts) { this.textContent = parts.join(''); },
+        querySelector: el, showModal() { this.open = true; }, close() { this.open = false; },
+        addEventListener(key, handler) { this['on' + key] = handler; },
+        getBoundingClientRect() { return { top: 250, bottom: 840 }; },
+        scrollIntoView() { scrolls.push(id); }
     };
-    el('site-account').dataset.messages = JSON.stringify(copy);
+    el('account-strip').dataset.messages = JSON.stringify(copy);
+    el('account-strip').hidden = el('pro-purchase').hidden = true;
+    el('account-title').firstElementChild.textContent = 'Email';
+    el('account-title').lastElementChild.textContent = 'Code';
     el('account-otp').disabled = true;
     el('account-digits').children = Array.from({ length: 6 }, () => ({ classList: { toggle() {} } }));
-    const location = new URL('http://localhost:5100/en/pricing' + hash);
+    const channels = ['cn', 'global'].map(market => {
+        const button = el(market);
+        button.dataset.paymentChannel = market;
+        return button;
+    });
+    const prices = channels.map(({ dataset: { paymentChannel: market } }) => {
+        const row = el('price-' + market);
+        row.dataset.priceMarket = market;
+        row.querySelector = key => el(market + key);
+        row.querySelector('.price-amount').textContent = market === 'cn' ? 'CNY 99' : 'US$49';
+        return row;
+    });
+    const price = el('[data-region-price]');
+    price.querySelectorAll = () => prices;
+    const location = new URL('http://localhost:5100/' + language + '/pricing' + hash);
     location.assign = url => visits.push(url);
-    const fetch = async (url, options) => {
+    const fetch = async (url, init) => {
+        if (url === '/cdn-cgi/trace') return { ok: true, text: async () => 'loc=US' };
         const endpoint = url.slice(location.origin.length);
-        const body = options.body && JSON.parse(options.body);
-        calls.push({ url, endpoint, options, body });
+        const body = init.body && JSON.parse(init.body);
+        calls.push({ url, endpoint, options: init, body });
         const result = data => ({ ok: true, json: async () => data });
-        if (endpoint === '/web/account') return result({ user: jar.user, google: true, offers });
+        const offers = options.offers ?? [offer];
+        if (options.hold?.[endpoint]) await options.hold[endpoint];
+        if (options.status?.[endpoint]) return { ok: false, status: options.status[endpoint] };
+        if (endpoint === '/web/account') return result({ user: jar.user, google: options.google ?? true, offers });
         if (endpoint === '/web/google') return result({ url: 'https://accounts.google.com/signin' });
-        if (endpoint === '/web/email/sign-in') jar.user = user;
+        if (endpoint === '/web/email/sign-in') jar.user = 'returnedUser' in options ? options.returnedUser : user;
         if (endpoint === '/web/sign-out') jar.user = null;
         if (endpoint === '/web/checkout') {
-            if (holdCheckout) await holdCheckout;
-            if (checkoutStatus !== 200) return { ok: false, status: checkoutStatus };
             const selected = offers.find(item => item.paymentChannel === body.paymentChannel);
-            return result({ url: location.origin + '/checkout#ticket=test..ticket', quote: selected.expected });
+            return result({ url: options.target ?? location.origin + '/checkout#ticket=test..ticket', quote: options.quote ?? selected.expected });
         }
         return result({ ok: true });
     };
     const context = {
-        URL, location, fetch, AbortSignal, crypto: { randomUUID }, history: { replaceState() {} },
-        document: { documentElement: { lang: 'en' }, body: { dataset: { page: 'pricing' } }, getElementById: el, querySelectorAll: () => [], addEventListener() {} },
-        SiteI18n: { isCanonicalPath: () => true }, setTimeout() {}, clearTimeout() {},
-        sessionStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
-        window: { fetch, BroadcastChannel, addEventListener(key, fn) { listeners[key] = fn; }, ChatMemoPricing: { init: (_doc, _fetch, select) => { changeMarket = select; return rows => select(rows?.[0], rows?.[0]?.expected.market); } } }
+        URL, location, fetch, AbortSignal, AbortController, Date: class extends Date { static now() { return now; } },
+        crypto: { randomUUID() { const id = randomUUID(); ids.push(id); return id; } },
+        history: { replaceState(_state, _title, path) { location.href = new URL(path, location).href; } },
+        document: {
+            documentElement: { lang: language }, getElementById: el, createElement: () => '', querySelector: el,
+            querySelectorAll: selector => selector === '[data-payment-channel]' ? channels : []
+        },
+        SiteI18n: { isCanonicalPath: page => page === 'pricing' }, setTimeout() {}, clearTimeout() {},
+        sessionStorage: {
+            getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k)
+        },
+        window: {
+            fetch, BroadcastChannel, addEventListener(key, fn) { listeners[key] = fn; }, ChatMemoPricing: pricing,
+            innerHeight: 700, innerWidth: 1024, requestAnimationFrame: queueMicrotask, scrollBy: (_x, y) => scrolls.push(y)
+        }
     };
-    vm.runInNewContext(readFileSync(new URL('../site-account.js', import.meta.url), 'utf8'), context);
+    vm.runInNewContext(read('site-account.js'), context);
     await flush();
-    const submit = async () => { el('account-form').onsubmit({ preventDefault() {} }); await flush(); };
-    return { el, calls, visits, storage, submit, listeners, changeMarket, orders: () => calls.filter(row => row.endpoint === '/web/checkout') };
+    const submit = async () => { await el('account-form').onsubmit({ preventDefault() {} }); await flush(); };
+    const input = (id, value) => { el(id).value = value; el(id).oninput(); };
+    const click = id => el(id).onclick();
+    const signIn = async source => {
+        await click(source);
+        input('account-email', user.email);
+        await submit();
+        input('account-otp', '123456');
+        await submit();
+    };
+    return {
+        el, input, click, submit, signIn, calls, ids, visits, storage, listeners, scrolls, copy, location,
+        active: () => focus, market: () => price.dataset.market, advance: ms => { now += ms; },
+        orders: () => calls.filter(row => row.endpoint === '/web/checkout')
+    };
 }
 
-test('邮箱和验证码按输入状态启用主按钮，六格共用一次输入，上一步不留旧验证码', async () => {
+test('无效邮箱不发送，验证码只保留六位数字，上一步保留邮箱并清除验证码和错误', async () => {
     const h = await page();
-    await h.el('account-trigger').onclick();
+    await h.click('lookup-login');
     const email = h.el('account-email'), otp = h.el('account-otp'), primary = h.el('[type=submit]');
     const digits = () => h.el('account-digits').children.map(c => c.textContent).join('');
+    assert.equal(h.active(), 'account-email');
+    assert.equal(h.el('account-dialog').attributes['aria-label'], 'Email');
     assert.equal(primary.disabled, true);
-    email.value = user.email;
-    email.oninput();
+    h.input('account-email', 'test@example');
+    email.onblur({ relatedTarget: h.el('account-google') });
+    assert.equal(h.el('account-error').textContent, '');
+    email.onblur({ relatedTarget: null });
+    assert.equal(h.el('account-error').textContent, h.copy.invalidEmail);
+    assert.equal(email.attributes['aria-invalid'], 'true');
+    await h.submit();
+    assert.equal(h.calls.length, 1);
+    h.input('account-email', user.email);
+    assert.equal(email.attributes['aria-invalid'], undefined);
     assert.equal(primary.disabled, false);
     await h.submit();
+    assert.equal(h.active(), 'account-otp');
+    assert.equal(h.el('account-dialog').attributes['aria-label'], 'Code');
     assert.equal(primary.disabled, true);
     assert.equal(h.el('account-legal').hidden, true);
-    otp.value = '12x';
-    otp.oninput();
+    assert.equal(h.el('account-social').hidden, true);
+    assert.equal(h.el('account-resend').disabled, true);
+    h.input('account-otp', '12x');
     assert.equal(digits(), '12');
     assert.equal(primary.disabled, true);
+    await h.submit();
+    assert.equal(h.calls.length, 2);
     for (const pasted of ['123456', ' 123456', '123 456', '123-456', '1234567']) {
-        otp.value = pasted;
-        otp.oninput();
+        h.input('account-otp', pasted);
         assert.equal(otp.value, '123456');
         assert.equal(digits(), '123456');
         assert.equal(primary.disabled, false);
     }
-    h.el('account-back').onclick();
+    h.click('account-back');
     assert.equal(digits(), '');
     assert.equal(h.el('account-sent').textContent, '');
     assert.equal(h.el('account-legal').hidden, false);
+    assert.equal(h.el('account-social').hidden, false);
     assert.equal(email.value, user.email);
+    assert.equal(h.active(), 'account-email');
     assert.equal(h.orders().length, 0);
 });
 
-test('头像只显示邮箱首字母。退出后清空头像、邮箱，登录可再次使用', async () => {
-    const h = await page({ session: user });
-    assert.equal(h.el('account-avatar').textContent, 'T');
-    assert.equal(h.el('account-avatar').hidden, false);
-    assert.equal(h.el('account-address').textContent, user.email);
-    await h.el('account-out').onclick();
-    assert.equal(h.el('account-avatar').textContent, '');
-    assert.equal(h.el('account-avatar').hidden, true);
-    assert.equal(h.el('account-address').textContent, '');
-    await h.el('account-trigger').onclick();
-    assert.equal(h.el('account-dialog').open, true);
+test('服务拒绝地址或验证码后保留当前步骤，修正后可继续登录', async () => {
+    const status = { '/web/email/send': 400, '/web/email/sign-in': 401 };
+    const h = await page({ status });
+    await h.click('lookup-login');
+    h.input('account-email', user.email);
+    await h.submit();
+    assert.equal(h.el('account-error').textContent, h.copy.invalidEmail);
+    delete status['/web/email/send'];
+    await h.submit();
+    h.input('account-otp', '123456');
+    await h.submit();
+    assert.equal(h.el('account-error').textContent, h.copy.invalid);
+    assert.equal(h.el('account-otp').value, '');
+    assert.equal(h.el('account-otp').attributes['aria-invalid'], 'true');
+    assert.equal(h.active(), 'account-otp');
+    delete status['/web/email/sign-in'];
+    h.input('account-otp', '654321');
+    await h.submit();
+    assert.equal(h.el('account-dialog').open, false);
+    assert.equal(h.el('member-email').textContent, user.email);
+    assert.deepEqual(h.ids, []);
 });
 
-test('两个渠道都可用时，切换后只提交最后所选渠道的金额、币种和适用条款', async () => {
-    const local = { paymentChannel: 'alipay', expected: { market: 'cn', currency: 'CNY', amount: 12345, contentVersion: 'catalog' } };
-    for (const final of [local, offer]) {
-        const h = await page({ session: user, offers: [offer, local] });
-        h.changeMarket(local, 'cn');
-        if (final === offer) h.changeMarket(offer, 'global');
-        assert.equal(h.orders().length, 0);
-        await h.el('pro-buy').onclick();
-        assert.equal(h.orders().length, 1);
-        const { body } = h.orders()[0];
-        assert.equal(body.paymentChannel, final.paymentChannel);
-        assert.deepEqual(body.expected, final.expected);
-        assert.equal(body.subscriptionTermsVersion, final.subscriptionTermsVersion);
-        assert.equal(h.visits.length, 1);
+test('关闭或 Escape 回到打开对话框的按钮，取消后迟到的 Google 回应不跳转', async () => {
+    const { promise, resolve } = Promise.withResolvers();
+    const h = await page({ hold: { '/web/google': promise } });
+    h.click('lookup-login');
+    h.input('account-email', user.email);
+    h.el('account-dialog').oncancel({ preventDefault() {} });
+    assert.equal(h.active(), 'lookup-login');
+    assert.equal(h.el('account-email').value, '');
+    h.click('pro-buy');
+    const request = h.click('account-google');
+    h.click('account-close');
+    resolve();
+    await request;
+    assert.equal(h.active(), 'pro-buy');
+    assert.deepEqual(h.visits, []);
+    assert.deepEqual(h.ids, []);
+});
+
+test('授权或收银台跳转中止后可继续操作，重试复用当前购买请求', async () => {
+    const auth = await page();
+    auth.click('lookup-login');
+    await auth.click('account-google');
+    auth.click('account-close');
+    assert.equal(auth.el('lookup-login').disabled, false);
+    await auth.signIn('lookup-login');
+    assert.equal(auth.el('member-email').textContent, user.email);
+    const sale = await page({ session: user });
+    await sale.click('pro-buy');
+    for (const id of ['pro-buy', 'logout', 'cn', 'global']) assert.equal(sale.el(id).disabled, false);
+    await sale.click('pro-buy');
+    assert.equal(sale.orders().length, 2);
+    assert.equal(sale.orders()[1].body.requestId, sale.orders()[0].body.requestId);
+    await sale.click('logout');
+    assert.equal(sale.el('member-email').textContent, '');
+});
+
+test('验码通过后若未建立会话，提示登录未完成且不跳收银台', async () => {
+    const h = await page({ returnedUser: null });
+    await h.signIn('lookup-login');
+    assert.equal(h.el('account-notice').textContent, h.copy.failed);
+    assert.equal(h.el('lookup-login').disabled, false);
+    assert.deepEqual(h.ids, []);
+});
+
+test('取消发送后重新打开，旧验证码请求的成功或失败都不改变新邮箱步骤', async () => {
+    for (const status of [0, 400]) {
+        const { promise, resolve } = Promise.withResolvers();
+        const h = await page({ hold: { '/web/email/send': promise }, status: { '/web/email/send': status } });
+        h.click('lookup-login');
+        h.input('account-email', user.email);
+        const first = h.submit();
+        h.click('account-close');
+        h.click('pro-buy');
+        h.input('account-email', 'other@example.test');
+        resolve();
+        await first;
+        assert.equal(h.el('account-email').value, 'other@example.test');
+        assert.equal(h.el('account-otp').disabled, true);
+        assert.equal(h.el('account-error').textContent, '');
+        assert.equal(h.el('[type=submit]').disabled, false);
     }
 });
 
-test('查看未开放的渠道只展示价格和计费规则，不触发登录或沿用另一渠道下单', async () => {
+test('登录后显示本机日期和首字母，旧接口只有截止日时隐藏起始日，退出清空身份与日期', async () => {
+    const from = new Date(2026, 11, 19, 1), until = new Date(2027, 11, 19, 1);
+    const paid = { ...user, plan: 'pro', currentStart: from.getTime() / 1000, currentContinuousEnd: until.getTime() / 1000, canPurchase: false };
+    for (const language of locales) {
+        const h = await page({ session: paid, language });
+        assert.equal(h.el('letter').textContent, 'T');
+        assert.equal(h.el('member-email').textContent, user.email);
+        assert.equal(h.el('guest-identity').hidden, true);
+        assert.equal(h.el('entitlement').hidden, false);
+        assert.equal(h.el('validity-label').textContent, h.copy.validity);
+        assert.equal(h.el('time').dateTime, '2026-12-19');
+        assert.equal(h.el('until').dateTime, '2027-12-19');
+        assert.equal(h.el('until').textContent, language === 'zh-CN' ? '2027.12.19'
+            : until.toLocaleDateString(language, { year: 'numeric', month: '2-digit', day: '2-digit' }));
+        assert.equal(h.el('pro-buy').textContent, h.copy.activePlan);
+        assert.equal(h.el('pro-buy').disabled, true);
+        h.click('pro-buy');
+        assert.deepEqual(h.ids, []);
+        assert.deepEqual(h.scrolls, []);
+        await h.click('logout');
+        await flush();
+        assert.equal(h.el('member-email').textContent, '');
+        assert.equal(h.el('letter').textContent, '');
+        assert.equal(h.el('entitlement').hidden, true);
+        assert.equal(h.el('until').textContent, '');
+        assert.equal(h.active(), 'lookup-login');
+    }
+    const h = await page({ session: { ...paid, currentStart: undefined } });
+    assert.equal(h.el('start').hidden, true);
+    assert.equal(h.el('validity-label').textContent, h.copy.until);
+    assert.equal(h.el('until').dateTime, '2027-12-19');
+});
+
+test('未开通、已购日期未知、赠送 Pro、资格待确认、无报价时，按钮按账号和报价决定', async () => {
+    const pro = { ...user, plan: 'pro', currentContinuousEnd: 1900000000 };
+    for (const [session, offers, label, status, canBuy] of [
+        [user, [offer], 'buyAnnual', 'noPro', true],
+        [{ ...user, canPurchase: false }, [offer], 'annualPurchased', 'unknownPeriod', false],
+        [{ ...pro, currentContinuousEnd: null, canPurchase: false }, [], 'annualPurchased', 'unknownPeriod', false],
+        [pro, [offer], 'buyAnnual', null, true],
+        [{ ...user, canPurchase: null }, [offer], 'eligibilityUnknown', 'unknownPlan', false],
+        [{ ...user, canPurchase: undefined }, [offer], 'eligibilityUnknown', 'unknownPlan', false],
+        [user, [], 'purchaseClosed', 'noPro', false],
+        [null, [], 'purchaseClosed', null, false]
+    ]) {
+        const h = await page({ session, offers });
+        assert.equal(h.el('pro-purchase').hidden, false);
+        assert.equal(h.el('account-strip').hidden, false);
+        assert.equal(h.el('pro-buy').textContent, h.copy[label]);
+        assert.equal(h.el('pro-buy').disabled, !canBuy);
+        if (status) assert.equal(h.el('unopened').textContent, h.copy[status]);
+        if (session === pro) assert.equal(h.el('access').hidden, false);
+        await h.click('pro-buy');
+        assert.equal(h.orders().length, Number(canBuy));
+        assert.equal(h.ids.length, Number(canBuy));
+        assert.ok(!h.el('account-dialog').open);
+    }
+});
+
+test('接口不可用时保留公开价格，不把权益显示为免费或过期，登录入口可重读真实账号', async () => {
+    const status = { '/web/account': 503 };
+    const h = await page({ session: user, status });
+    assert.equal(h.market(), 'global');
+    assert.equal(h.el('global.price-amount').textContent, 'US$49');
+    assert.equal(h.el('pro-buy').textContent, h.copy.eligibilityUnknown);
+    assert.equal(h.el('pro-buy').disabled, true);
+    assert.equal(h.el('entitlement').hidden, true);
+    assert.equal(h.el('account-notice').textContent, h.copy.retry);
+    delete status['/web/account'];
+    await h.click('lookup-login');
+    assert.equal(h.el('member-email').textContent, user.email);
+    assert.equal(h.el('global.price-amount').textContent, 'US$1');
+    assert.equal(h.el('pro-buy').disabled, false);
+    assert.deepEqual(h.ids, []);
+});
+
+test('付款渠道可切换，未开放的渠道不触发登录，也不沿用另一渠道的报价', async () => {
     for (const session of [null, user]) {
         const h = await page({ session });
-        h.changeMarket(undefined, 'cn');
-        assert.equal(h.el('pro-purchase').hidden, false);
-        assert.equal(h.el('pro-once').hidden, false);
-        assert.equal(h.el('pro-renew').hidden, true);
-        assert.equal(h.el('pro-unavailable').hidden, false);
+        h.click('cn');
+        assert.equal(h.market(), 'cn');
+        assert.equal(h.el('cn.price-amount').textContent, 'CNY 99');
+        assert.equal(h.el('pro-buy').textContent, h.copy.channelUnavailable);
         assert.equal(h.el('pro-buy').disabled, true);
-        await h.el('pro-buy').onclick();
+        h.click('pro-buy');
         assert.ok(!h.el('account-dialog').open);
-        assert.equal(h.orders().length, 0);
-        h.changeMarket(offer, 'global');
-        assert.equal(h.el('pro-unavailable').hidden, true);
-        assert.equal(h.el('pro-once').hidden, true);
-        assert.equal(h.el('pro-renew').hidden, false);
+        assert.deepEqual(h.ids, []);
+        h.click('global');
+        assert.equal(h.el('pro-buy').textContent, h.copy.buyAnnual);
         assert.equal(h.el('pro-buy').disabled, false);
-        await h.el('pro-buy').onclick();
+        await h.click('pro-buy');
         assert.equal(h.orders().length, Number(!!session));
-        if (session) assert.deepEqual(h.orders()[0].body.expected, offer.expected);
-        else assert.equal(h.el('account-dialog').open, true);
+        if (!session) assert.equal(h.el('account-dialog').open, true);
     }
 });
 
-test('邮箱登录留原页，主动购买登录后直达一次收银台，所有请求只用 Cookie', async () => {
-    for (const buy of [false, true]) {
-        const h = await page();
-        await h.el(buy ? 'pro-buy' : 'account-trigger').onclick();
-        assert.equal(h.el('account-dialog').open, true);
-        h.el('account-email').value = user.email;
-        await h.submit();
-        assert.equal(h.el('account-otp').disabled, false);
-        h.el('account-otp').value = '000000';
-        await h.submit();
-        assert.equal(h.el('account-address').textContent, user.email);
-        assert.equal(h.orders().length, Number(buy));
-        assert.equal(h.visits.length, Number(buy));
+test('四语邮箱登录无论从哪进入都只更新账号，登录后主动点购买才创建请求，身份只用 Cookie', async () => {
+    for (const language of locales) for (const source of ['lookup-login', 'pro-buy']) {
+        const h = await page({ language, offers: [local, offer] });
+        const final = language === 'zh-CN' ? offer : local;
+        h.click(final.expected.market);
+        await h.signIn(source);
+        assert.equal(h.el('member-email').textContent, user.email);
+        assert.equal(h.el('account-dialog').open, false);
+        assert.equal(h.active(), 'account-strip');
+        assert.equal(h.scrolls.length, 1);
+        assert.equal(h.market(), final.expected.market);
         assert.equal(h.storage.size, 0);
+        assert.deepEqual(h.ids, []);
+        assert.deepEqual(h.visits, []);
+        assert.equal(h.orders().length, 0);
+        await h.click('pro-buy');
+        assert.equal(h.ids.length, 1);
+        assert.deepEqual(h.orders()[0].body, { ...final, requestId: h.ids[0], uiLanguage: language, expectedUserId: user.id });
+        assert.deepEqual(h.visits, ['http://localhost:5100/checkout#ticket=test..ticket']);
         for (const { options, url } of h.calls) {
             assert.ok(url.startsWith('http://localhost:5100/web/'));
             assert.equal(options.credentials, 'include');
@@ -245,14 +430,80 @@ test('邮箱登录留原页，主动购买登录后直达一次收银台，所�
             assert.equal(options.cache, 'no-store');
             assert.equal(options.headers?.authorization, undefined);
         }
-        if (!buy) {
-            await h.el('account-out').onclick();
-            assert.equal(h.el('account-address').textContent, '');
-        }
     }
 });
 
-test('同站其他标签页重读登录状态，退出清掉菜单和迟到的付款跳转，通知不携带账号', async () => {
+test('Google 只保留所选渠道，回站、取消、重放片段都不会创建订单', async () => {
+    for (const source of ['lookup-login', 'pro-buy']) {
+        const h = await page({ offers: [local, offer] });
+        h.click('cn');
+        h.click(source);
+        await h.click('account-google');
+        assert.deepEqual(h.visits, ['https://accounts.google.com/signin']);
+        assert.deepEqual([...h.storage.values()], ['cn']);
+        assert.deepEqual(h.calls.at(-1).body, { returnTo: '/en/pricing' });
+        assert.deepEqual(h.ids, []);
+        for (const hash of ['#cm-signed-in', '#cm-cancelled', '#cm-login-failed']) {
+            const storage = new Map(h.storage);
+            const session = hash === '#cm-signed-in' ? user : null;
+            const returned = await page({ session, storage, hash, offers: [local, offer] });
+            assert.equal(returned.market(), 'cn');
+            assert.equal(returned.location.hash, '');
+            assert.equal(storage.size, 0);
+            assert.equal(returned.scrolls.length, Number(!!session));
+            assert.equal(returned.orders().length, 0);
+            assert.deepEqual(returned.ids, []);
+            assert.deepEqual(returned.visits, []);
+            if (session) {
+                await returned.click('pro-buy');
+                assert.deepEqual(returned.orders()[0].body.expected, local.expected);
+            } else assert.equal(returned.el('account-notice').textContent,
+                hash === '#cm-cancelled' ? h.copy.cancelled : h.copy.failed);
+        }
+    }
+    const storage = new Map([['cm.pendingPurchase', JSON.stringify({
+        requestId: randomUUID(), expires: Date.now() + 60000, path: '/en/pricing', offer
+    })]]);
+    const replay = await page({ session: user, storage, hash: '#cm-signed-in' });
+    assert.deepEqual(replay.ids, []);
+    assert.equal(replay.orders().length, 0);
+});
+
+test('回站读取账号期间重复点登录不抢走渠道、取消提示或跨页通知', async () => {
+    for (const success of [true, false]) {
+        const { promise, resolve } = Promise.withResolvers();
+        const signals = [];
+        class Channel { postMessage(data) { signals.push(data); } }
+        const h = await page({ hash: success ? '#cm-signed-in' : '#cm-cancelled',
+            session: success ? user : null, storage: new Map([['cm.loginMarket', 'cn']]),
+            hold: { '/web/account': promise }, offers: [local, offer], BroadcastChannel: Channel });
+        assert.equal(h.el('lookup-login').disabled, true);
+        h.click('lookup-login');
+        resolve();
+        await flush();
+        assert.equal(h.calls.filter(c => c.endpoint === '/web/account').length, 1);
+        assert.equal(h.market(), 'cn');
+        assert.equal(h.el('lookup-login').disabled, false);
+        assert.ok(!h.el('account-dialog').open);
+        assert.deepEqual(signals, success ? [null] : []);
+        if (!success) assert.equal(h.el('account-notice').textContent, h.copy.cancelled);
+        assert.deepEqual(h.ids, []);
+    }
+});
+
+test('禁用网页存储仍可进入 Google，回站按默认渠道展示且不下单', async () => {
+    const h = await page({ storage: null });
+    h.click('pro-buy');
+    await h.click('account-google');
+    assert.deepEqual(h.visits, ['https://accounts.google.com/signin']);
+    const returned = await page({ storage: null, session: user, hash: '#cm-signed-in' });
+    assert.equal(returned.market(), 'global');
+    assert.equal(returned.el('member-email').textContent, user.email);
+    assert.deepEqual(returned.ids, []);
+    assert.equal(returned.orders().length, 0);
+});
+
+test('同站标签页仅发空通知，登录和退出刷新身份并拦截旧收银台响应，不抢滚动', async () => {
     const tabs = [], notifications = [];
     class BroadcastChannel {
         constructor(name) { this.name = name; tabs.push(this); }
@@ -262,89 +513,83 @@ test('同站其他标签页重读登录状态，退出清掉菜单和迟到的�
         }
     }
     const browser = { jar: { user: null }, BroadcastChannel };
-    let release;
-    const first = await page({ ...browser, holdCheckout: new Promise(resolve => { release = resolve; }) });
+    const { promise, resolve } = Promise.withResolvers();
+    const first = await page({ ...browser, hold: { '/web/checkout': promise } });
     const second = await page(browser);
-    await first.el('pro-buy').onclick();
-    await second.el('account-trigger').onclick();
-    second.el('account-email').value = user.email;
-    await second.submit();
-    second.el('account-otp').value = '000000';
-    await second.submit();
-    assert.equal(first.el('account-address').textContent, user.email);
+    first.click('pro-buy');
+    await second.signIn('lookup-login');
+    assert.equal(first.el('member-email').textContent, user.email);
     assert.equal(first.el('account-dialog').open, false);
-    assert.equal(first.orders().length, 0);
-    const checkout = first.el('pro-buy').onclick();
+    assert.deepEqual(first.ids, []);
+    const checkout = first.click('pro-buy');
     await flush();
-    await second.el('account-out').onclick();
-    assert.equal(first.el('account-address').textContent, '');
-    assert.equal(first.el('account-panel').hidden, true);
-    release();
+    await second.click('logout');
+    assert.equal(first.el('member-email').textContent, '');
+    assert.equal(first.el('membership').hidden, true);
+    resolve();
     await checkout;
     assert.equal(first.orders().length, 1);
     assert.deepEqual(first.visits, []);
     browser.jar.user = user;
     await page({ ...browser, hash: '#cm-signed-in' });
-    assert.equal(first.el('account-address').textContent, user.email);
+    assert.equal(first.el('member-email').textContent, user.email);
+    assert.deepEqual(first.scrolls, []);
     assert.deepEqual(notifications, [null, null, null]);
 });
 
-test('主动从导航登录会清除上次未完成的购买，Google 回站不会自动下单', async () => {
-    const h = await page();
-    h.storage.set('cm.pendingPurchase', JSON.stringify(pending()));
-    await h.el('account-trigger').onclick();
-    await h.el('account-google').onclick();
-    assert.equal(h.storage.size, 0);
-    const returned = await page({ session: user, storage: h.storage, hash: '#cm-signed-in' });
-    assert.equal(returned.orders().length, 0);
-});
-
-test('Google 登录仅在本标签明确购买后继续，回站不重放，不携带身份或登录态', async () => {
-    const h = await page();
-    await h.el('pro-buy').onclick();
-    await h.el('account-google').onclick();
-    assert.deepEqual(h.visits, ['https://accounts.google.com/signin']);
-    const saved = JSON.parse([...h.storage.values()][0]);
-    assert.deepEqual(Object.keys(saved).sort(), ['expires', 'offer', 'path', 'requestId']);
-    assert.deepEqual(saved.offer, offer);
-    const returned = { session: user, storage: h.storage, hash: '#cm-signed-in' };
-    const changed = await page({ ...returned, storage: new Map(h.storage), price: { ...offer, expected: { ...offer.expected, amount: 220 } } });
-    assert.equal(changed.orders().length, 0);
-    const ok = await page(returned);
-    assert.equal(ok.orders().length, 1);
-    assert.equal(ok.orders()[0].body.requestId, saved.requestId);
-    assert.equal(ok.orders()[0].body.expectedUserId, user.id);
-    assert.deepEqual(ok.visits, ['http://localhost:5100/checkout#ticket=test..ticket']);
-    assert.equal(h.storage.size, 0);
-    assert.equal((await page(returned)).orders().length, 0);
-});
-
 test('后退恢复页面时不沿用上次失败的购买请求，重新点击才发送新请求', async () => {
-    const h = await page({ session: user, checkoutStatus: 503 });
-    await h.el('pro-buy').onclick();
+    const h = await page({ session: user, status: { '/web/checkout': 503 } });
+    await h.click('pro-buy');
     h.listeners.pageshow({ persisted: true });
     await flush();
     assert.equal(h.orders().length, 1);
-    await h.el('pro-buy').onclick();
+    assert.deepEqual(h.scrolls, []);
+    await h.click('pro-buy');
     const [first, next] = h.orders();
     assert.notEqual(first.body.requestId, next.body.requestId);
 });
 
-test('已购不重购，双击只发一次；冲突刷新后停留原页，网络失败重试复用请求 ID', async () => {
-    const paid = await page({ session: { ...user, plan: 'pro', currentContinuousEnd: 1800000000, canPurchase: false } });
-    assert.equal(paid.el('pro-buy').disabled, true);
-    await paid.el('pro-buy').onclick();
-    assert.equal(paid.orders().length, 0);
+test('双击只发一次，冲突刷新后留原页，网络失败重试复用请求 ID', async () => {
     for (const status of [401, 403, 409, 429, 503]) {
-        const h = await page({ session: user, checkoutStatus: status });
-        const click = h.el('pro-buy').onclick;
-        await Promise.all([click(), click()]);
+        const h = await page({ session: user, status: { '/web/checkout': status } });
+        await Promise.all([h.click('pro-buy'), h.click('pro-buy')]);
         assert.equal(h.orders().length, 1);
         assert.equal(h.calls.at(-1).endpoint, '/web/account');
         assert.equal(h.visits.length, 0);
         assert.equal(h.el('pro-buy').disabled, false);
-        await click();
+        await h.click('pro-buy');
         const [first, second] = h.orders();
         assert.equal(first.body.requestId === second.body.requestId, status === 503 || status === 429);
+    }
+});
+
+test('身份、渠道、价格、目录版本变化或超时后，重新确认购买须使用新请求 ID', async () => {
+    for (const edit of ['identity', 'market', 'amount', 'contentVersion', 'timeout']) {
+        const options = { jar: { user }, offers: [offer, local], status: { '/web/checkout': 503 } };
+        const h = await page(options);
+        if (edit === 'identity') options.jar.user = { ...user, id: 'next-user' };
+        if (edit === 'amount' || edit === 'contentVersion') options.offers[0] = {
+            ...offer, expected: { ...offer.expected, [edit]: edit === 'amount' ? 220 : 'next' }
+        };
+        await h.click('pro-buy');
+        if (edit === 'market') h.click('cn');
+        if (edit === 'timeout') h.advance(10 * 60 * 1000 + 1);
+        assert.equal(h.orders().length, 1);
+        delete options.status['/web/checkout'];
+        await h.click('pro-buy');
+        const [first, next] = h.orders();
+        assert.notEqual(first.body.requestId, next.body.requestId);
+        assert.equal(next.body.expectedUserId, options.jar.user.id);
+        assert.deepEqual(next.body.expected, options.offers[Number(edit === 'market')].expected);
+    }
+});
+
+test('收银台价格与所选报价不一致或目的地址非法时不跳转', async () => {
+    for (const options of [{ quote: { ...offer.expected, amount: 200 } }, { target: 'https://example.test/checkout#ticket=test' }]) {
+        const h = await page({ session: user, ...options });
+        await h.click('pro-buy');
+        assert.equal(h.orders().length, 1);
+        assert.deepEqual(h.visits, []);
+        assert.equal(h.el('account-notice').textContent, options.quote ? h.copy.changed : h.copy.checkoutFailed);
     }
 });
