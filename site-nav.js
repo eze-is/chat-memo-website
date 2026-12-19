@@ -28,6 +28,9 @@
         const localeMenu = header.querySelector('[data-site-locale-menu]');
         const localeTrigger = localeMenu?.querySelector('[data-site-locale-trigger]');
         const localePanel = localeMenu?.querySelector('[data-site-locale-options]');
+        const resourcesMenu = header.querySelector('[data-site-resources-menu]');
+        const resourcesTrigger = resourcesMenu?.querySelector('[data-site-resources-trigger]');
+        const resourcesPanel = resourcesMenu?.querySelector('[data-site-resources-options]');
         if (!localeTrigger || !localePanel) return;
         header.dataset.siteNavBound = 'true';
 
@@ -44,19 +47,28 @@
             localeTrigger.setAttribute('aria-expanded', String(open));
         }
 
+        function setResourcesOpen(open) {
+            if (!resourcesTrigger || !resourcesPanel) return;
+            resourcesPanel.hidden = !open;
+            resourcesTrigger.setAttribute('aria-expanded', String(open));
+        }
+
         mobileTrigger?.addEventListener('click', () => {
             const open = mobilePanel.classList.contains('hidden');
             setLocaleOpen(false);
+            setResourcesOpen(false);
             setMobileOpen(open);
         });
         localeTrigger.addEventListener('click', () => {
             const open = localePanel.hidden;
             setMobileOpen(false);
+            setResourcesOpen(false);
             setLocaleOpen(open);
         });
         localeMenu.addEventListener('pointerenter', (event) => {
             if (event.pointerType !== 'touch') {
                 setMobileOpen(false);
+                setResourcesOpen(false);
                 setLocaleOpen(true);
             }
         });
@@ -64,6 +76,30 @@
             if (event.pointerType !== 'touch' && !localeMenu.contains(document.activeElement)) {
                 setLocaleOpen(false);
             }
+        });
+        let resourcesOpenedAt = 0;
+        resourcesTrigger?.addEventListener('click', () => {
+            if (!resourcesPanel.hidden && Date.now() - resourcesOpenedAt < 450) return;
+            const open = resourcesPanel.hidden;
+            setMobileOpen(false);
+            setLocaleOpen(false);
+            setResourcesOpen(open);
+        });
+        resourcesMenu?.addEventListener('pointerenter', (event) => {
+            if (event.pointerType !== 'touch') {
+                setMobileOpen(false);
+                setLocaleOpen(false);
+                if (resourcesPanel.hidden) resourcesOpenedAt = Date.now();
+                setResourcesOpen(true);
+            }
+        });
+        resourcesMenu?.addEventListener('pointerleave', (event) => {
+            if (event.pointerType !== 'touch' && !resourcesMenu.contains(document.activeElement)) {
+                setResourcesOpen(false);
+            }
+        });
+        resourcesPanel?.addEventListener('click', (event) => {
+            if (event.target.closest('a')) setResourcesOpen(false);
         });
         mobilePanel?.addEventListener('click', (event) => {
             if (event.target.closest('a')) setMobileOpen(false);
@@ -81,6 +117,7 @@
         });
         document.addEventListener('click', (event) => {
             if (!localeMenu.contains(event.target)) setLocaleOpen(false);
+            if (resourcesMenu && !resourcesMenu.contains(event.target)) setResourcesOpen(false);
             if (mobileTrigger && mobilePanel && !mobileTrigger.contains(event.target) && !mobilePanel.contains(event.target)) setMobileOpen(false);
         });
         header.addEventListener('keydown', (event) => {
@@ -88,6 +125,9 @@
             if (!localePanel.hidden) {
                 setLocaleOpen(false);
                 localeTrigger.focus();
+            } else if (resourcesPanel && !resourcesPanel.hidden) {
+                setResourcesOpen(false);
+                resourcesTrigger.focus();
             } else if (mobilePanel && !mobilePanel.classList.contains('hidden')) {
                 setMobileOpen(false);
                 mobileTrigger.focus();
@@ -95,6 +135,9 @@
         });
         localeMenu.addEventListener('focusout', (event) => {
             if (!localeMenu.contains(event.relatedTarget)) setLocaleOpen(false);
+        });
+        resourcesMenu?.addEventListener('focusout', (event) => {
+            if (!resourcesMenu.contains(event.relatedTarget)) setResourcesOpen(false);
         });
         header.addEventListener('focusout', (event) => {
             if (!header.contains(event.relatedTarget)) setMobileOpen(false);

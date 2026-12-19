@@ -1,6 +1,6 @@
 # Pricing · Chat Memo
 
-> Save, read and search your AI conversations for free. Pro lets you pick up the conversation in another AI.
+> Auto-save, search, and export AI chats for free. Upgrade to Pro for cross-AI shared memory so you can switch AIs and keep going.
 
 - Canonical: https://chatmemo.ai/en/pricing
 - Catalog version: 2026-11-04.2

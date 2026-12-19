@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" class="scroll-smooth" data-lang="en" data-catalog-version="0c132076661b"><head>
+<!DOCTYPE html><html lang="en" class="scroll-smooth" data-lang="en" data-catalog-version="820a71a09c97"><head>
     <meta charset="UTF-8"><script data-early-language-route="">// 官网语言规则只在这里解释；页面词条和版本记录各由自己的数据文件拥有。
 (function () {
     'use strict';
@@ -15,9 +15,11 @@
     function routeInfo(pathname) {
         const legal = pathname.match(/^\/(?:(zh-CN|en)\/)?(desktop\/(?:privacy|terms))(?:\.html)?\/?$/);
         if (legal) return { locale: legal[1] || null, page: legal[2] };
-        const localized = pathname.match(/^\/(zh-CN|en|ja|es)(?:\/(welcome|updates|pricing|downloads)(?:\.html)?)?\/?$/);
+        const blogPost = pathname.match(/^\/(?:(zh-CN|en|ja|es)\/)?(blog\/[a-z0-9-]+)(?:\.html)?\/?$/);
+        if (blogPost) return { locale: blogPost[1] || null, page: blogPost[2] };
+        const localized = pathname.match(/^\/(zh-CN|en|ja|es)(?:\/(welcome|updates|pricing|downloads|blog)(?:\.html)?)?\/?$/);
         if (localized) return { locale: localized[1], page: localized[2] || 'home' };
-        const base = pathname.match(/^\/(welcome|updates|pricing|downloads|get)(?:\.html)?\/?$/);
+        const base = pathname.match(/^\/(welcome|updates|pricing|downloads|get|blog)(?:\.html)?\/?$/);
         if (base) return { locale: null, page: base[1] === 'get' ? 'downloads' : base[1] };
         if (pathname === '/') return { locale: null, page: 'home' };
         return null;
@@ -164,7 +166,8 @@
     }
 
     async function init(pageName) {
-        if (!['home', 'welcome', 'updates', 'pricing', 'downloads', 'desktop/privacy', 'desktop/terms'].includes(pageName)) throw new Error(`Unsupported page: ${pageName}`);
+        const isSupported = ['home', 'welcome', 'updates', 'pricing', 'downloads', 'blog', 'desktop/privacy', 'desktop/terms'].includes(pageName) || /^blog\/[a-z0-9-]+$/.test(pageName);
+        if (!isSupported) throw new Error(`Unsupported page: ${pageName}`);
         page = pageName;
         if (redirectToCanonical(pageName)) return detectInitialLocale();
         const requestedLocale = detectInitialLocale();
@@ -173,8 +176,8 @@
             url.searchParams.delete('lang');
             window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
         }
-        if (page.startsWith('desktop/')) {
-            // 法律正文由已审阅的双语静态页拥有，不加载营销词包或覆盖正文。
+        if (page.startsWith('desktop/') || page.startsWith('blog/')) {
+            // 法律与博客文章正文由静态页拥有，不加载营销词包或覆盖正文。
             locale = requestedLocale;
             updateLocaleSelection();
             return locale;
@@ -235,7 +238,7 @@ SiteI18n.redirectToCanonical("updates");</script>
     <link rel="apple-touch-icon" sizes="180x180" href="/resource/icons/logo.png">
     <meta name="theme-color" content="#ffffff">
 
-    <link rel="preload" as="style" href="/resource/marketing-utilities.css?v=e5ba8c077173">
+    <link rel="preload" as="style" href="/resource/marketing-utilities.css?v=9293c59dd3b8">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
@@ -245,7 +248,7 @@ SiteI18n.redirectToCanonical("updates");</script>
     <link rel="stylesheet" href="/resource/download-cta.css?v=e994abd2e22a">
     <script src="/resource/refraction-bg.js?v=f5662ff18b69" defer=""></script>
     <script src="/resource/download-cta.js?v=faa440f352fb" defer=""></script>
-    <script src="/site-nav.js?v=58b85aba016e" defer=""></script>
+    <script src="/site-nav.js?v=f12d8386ead5" defer=""></script>
 
     <style>
         body {
@@ -443,7 +446,7 @@ SiteI18n.redirectToCanonical("updates");</script>
             .updates-products a[aria-selected="true"] { border-color: Highlight; }
         }
     </style>
-<meta name="language" content="en"><meta property="og:locale" content="en_US"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="twitter:image:alt" content="Chat Memo: real-time backup and context across AIs. A Claude Code conversation with Continue in another AI."><link rel="stylesheet" href="/resource/site-chrome.css?v=bac966689aae"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=e5ba8c077173"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/updates"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/updates"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/updates"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/updates"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/updates"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/en/updates.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
+<meta name="language" content="en"><meta property="og:locale" content="en_US"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="twitter:image:alt" content="Chat Memo: real-time backup and context across AIs. A Claude Code conversation with Continue in another AI."><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/updates"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/updates"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/updates"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/updates"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/updates"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/en/updates.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
 <body class="bg-white text-gray-800 antialiased" data-page="updates">
 
     <!-- Header -->
@@ -463,6 +466,17 @@ SiteI18n.redirectToCanonical("updates");</script>
             <a href="/en/updates" class="cm-nav-link" data-nav-page="updates" data-key="nav-updates" aria-current="page">Updates</a>
             <a href="/en/pricing" class="cm-nav-link" data-nav-page="pricing" data-key="nav-pricing">Pricing</a>
             <a href="/en/downloads" class="cm-nav-link" data-nav-page="downloads" data-key="nav-downloads">Downloads</a>
+            <div data-site-resources-menu="" class="relative shrink-0">
+                <button type="button" data-site-resources-trigger="" aria-expanded="false" aria-controls="site-resources-options" class="cm-nav-link cm-nav-dropdown-trigger inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg">
+                    <span data-key="nav-resources">Resources</span>
+                    <svg aria-hidden="true" focusable="false" class="cm-nav-chevron h-3.5 w-3.5 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <div id="site-resources-options" data-site-resources-options="" hidden="" class="cm-lang-menu cm-resources-menu absolute left-0 top-full z-[60] mt-2 w-36 rounded-2xl p-1.5">
+                    <a href="/en/blog" data-nav-page="blog" class="cm-resources-item flex min-h-[38px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                        <span data-key="nav-blog">Blog</span>
+                    </a>
+                </div>
+            </div>
             <a href="/feedback" target="_blank" rel="noopener noreferrer" class="cm-nav-link" data-key="nav-feedback">Feedback</a>
         </nav>
         <div class="cm-nav-right flex shrink-0 items-center gap-2.5">
@@ -510,6 +524,7 @@ SiteI18n.redirectToCanonical("updates");</script>
             <a href="/en/updates" class="cm-mobile-link" data-nav-page="updates" data-key="nav-updates" aria-current="page">Updates</a>
             <a href="/en/pricing" class="cm-mobile-link" data-nav-page="pricing" data-key="nav-pricing">Pricing</a>
             <a href="/en/downloads" class="cm-mobile-link" data-nav-page="downloads" data-key="nav-downloads">Downloads</a>
+            <a href="/en/blog" class="cm-mobile-link" data-nav-page="blog" data-key="nav-blog">Blog</a>
             <a href="/feedback" target="_blank" rel="noopener noreferrer" class="cm-mobile-link" data-key="nav-feedback">Feedback</a>
             <div class="pt-2">
                 <a href="/en/downloads" data-desktop-download-primary="" class="cm-nav-dl cm-nav-dl--mobile flex w-full items-center justify-center font-semibold transition text-sm min-h-[46px]">
@@ -1822,6 +1837,7 @@ SiteI18n.redirectToCanonical("updates");</script>
             <nav aria-labelledby="footer-support-title" class="cm-foot-col min-w-0">
                 <p class="cm-foot-col-title" id="footer-support-title" data-key="footer-group-support">Support</p>
                 <ul>
+                    <li><a href="/en/blog" data-key="footer-blog">Blog</a></li>
                     <li><a href="/en/welcome" data-key="footer-guide">Getting started</a></li>
                     <li><a href="/feedback" target="_blank" rel="noopener noreferrer" data-key="footer-feedback">Feedback and requests</a></li>
                 </ul>

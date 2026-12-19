@@ -18,9 +18,11 @@
     function routeInfo(pathname) {
         const legal = pathname.match(/^\/(?:(zh-CN|en)\/)?(desktop\/(?:privacy|terms))(?:\.html)?\/?$/);
         if (legal) return { locale: legal[1] || null, page: legal[2] };
-        const localized = pathname.match(/^\/(zh-CN|en|ja|es)(?:\/(welcome|updates|pricing|downloads)(?:\.html)?)?\/?$/);
+        const blogPost = pathname.match(/^\/(?:(zh-CN|en|ja|es)\/)?(blog\/[a-z0-9-]+)(?:\.html)?\/?$/);
+        if (blogPost) return { locale: blogPost[1] || null, page: blogPost[2] };
+        const localized = pathname.match(/^\/(zh-CN|en|ja|es)(?:\/(welcome|updates|pricing|downloads|blog)(?:\.html)?)?\/?$/);
         if (localized) return { locale: localized[1], page: localized[2] || 'home' };
-        const base = pathname.match(/^\/(welcome|updates|pricing|downloads|get)(?:\.html)?\/?$/);
+        const base = pathname.match(/^\/(welcome|updates|pricing|downloads|get|blog)(?:\.html)?\/?$/);
         if (base) return { locale: null, page: base[1] === 'get' ? 'downloads' : base[1] };
         if (pathname === '/') return { locale: null, page: 'home' };
         return null;
@@ -167,7 +169,8 @@
     }
 
     async function init(pageName) {
-        if (!['home', 'welcome', 'updates', 'pricing', 'downloads', 'desktop/privacy', 'desktop/terms'].includes(pageName)) throw new Error(`Unsupported page: ${pageName}`);
+        const isSupported = ['home', 'welcome', 'updates', 'pricing', 'downloads', 'blog', 'desktop/privacy', 'desktop/terms'].includes(pageName) || /^blog\/[a-z0-9-]+$/.test(pageName);
+        if (!isSupported) throw new Error(`Unsupported page: ${pageName}`);
         page = pageName;
         if (redirectToCanonical(pageName)) return detectInitialLocale();
         const requestedLocale = detectInitialLocale();
@@ -176,8 +179,8 @@
             url.searchParams.delete('lang');
             window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
         }
-        if (page.startsWith('desktop/')) {
-            // 法律正文由已审阅的双语静态页拥有，不加载营销词包或覆盖正文。
+        if (page.startsWith('desktop/') || page.startsWith('blog/')) {
+            // 法律与博客文章正文由静态页拥有，不加载营销词包或覆盖正文。
             locale = requestedLocale;
             updateLocaleSelection();
             return locale;
@@ -271,7 +274,7 @@ SiteI18n.redirectToCanonical("desktop/terms");</script>
     <footer class="legal-footer"><nav aria-label="Footer">
         <a href="/en/pricing">Pricing</a><a href="/en/desktop/terms">Terms of service</a><a href="/en/desktop/privacy">Privacy policy</a>
     </nav></footer>
-    <script src="/site-nav.js?v=58b85aba016e"></script>
+    <script src="/site-nav.js?v=f12d8386ead5"></script>
     <script>SiteI18n.init('desktop/terms'); SiteNav.init();</script>
 </body>
 </html>

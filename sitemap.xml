@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
     <url>
         <loc>https://chatmemo.ai/en/</loc>
-        <lastmod>2026-12-16</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/"/>
@@ -11,7 +11,7 @@
     </url>
     <url>
         <loc>https://chatmemo.ai/zh-CN/</loc>
-        <lastmod>2026-12-16</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/"/>
@@ -20,7 +20,7 @@
     </url>
     <url>
         <loc>https://chatmemo.ai/ja/</loc>
-        <lastmod>2026-12-16</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/"/>
@@ -29,7 +29,7 @@
     </url>
     <url>
         <loc>https://chatmemo.ai/es/</loc>
-        <lastmod>2026-12-16</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/"/>
@@ -110,7 +110,7 @@
     </url>
     <url>
         <loc>https://chatmemo.ai/en/pricing</loc>
-        <lastmod>2026-12-07</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/pricing"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/pricing"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/pricing"/>
@@ -119,7 +119,7 @@
     </url>
     <url>
         <loc>https://chatmemo.ai/zh-CN/pricing</loc>
-        <lastmod>2026-12-07</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/pricing"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/pricing"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/pricing"/>
@@ -128,7 +128,7 @@
     </url>
     <url>
         <loc>https://chatmemo.ai/ja/pricing</loc>
-        <lastmod>2026-12-07</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/pricing"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/pricing"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/pricing"/>
@@ -137,7 +137,7 @@
     </url>
     <url>
         <loc>https://chatmemo.ai/es/pricing</loc>
-        <lastmod>2026-12-07</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/pricing"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/pricing"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/pricing"/>
@@ -146,7 +146,7 @@
     </url>
     <url>
         <loc>https://chatmemo.ai/en/downloads</loc>
-        <lastmod>2026-12-10</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/downloads"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/downloads"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/downloads"/>
@@ -155,7 +155,7 @@
     </url>
     <url>
         <loc>https://chatmemo.ai/zh-CN/downloads</loc>
-        <lastmod>2026-12-10</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/downloads"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/downloads"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/downloads"/>
@@ -164,7 +164,7 @@
     </url>
     <url>
         <loc>https://chatmemo.ai/ja/downloads</loc>
-        <lastmod>2026-12-10</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/downloads"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/downloads"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/downloads"/>
@@ -173,11 +173,83 @@
     </url>
     <url>
         <loc>https://chatmemo.ai/es/downloads</loc>
-        <lastmod>2026-12-10</lastmod>
+        <lastmod>2026-12-19</lastmod>
         <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/downloads"/>
         <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/downloads"/>
         <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/downloads"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/downloads"/>
         <xhtml:link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/downloads"/>
+    </url>
+    <url>
+        <loc>https://chatmemo.ai/en/blog</loc>
+        <lastmod>2026-12-19</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/blog"/>
+        <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/blog"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/blog"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/blog"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/blog"/>
+    </url>
+    <url>
+        <loc>https://chatmemo.ai/zh-CN/blog</loc>
+        <lastmod>2026-12-19</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/blog"/>
+        <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/blog"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/blog"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/blog"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/blog"/>
+    </url>
+    <url>
+        <loc>https://chatmemo.ai/ja/blog</loc>
+        <lastmod>2026-12-19</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/blog"/>
+        <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/blog"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/blog"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/blog"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/blog"/>
+    </url>
+    <url>
+        <loc>https://chatmemo.ai/es/blog</loc>
+        <lastmod>2026-12-19</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/blog"/>
+        <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/blog"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/blog"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/blog"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/blog"/>
+    </url>
+    <url>
+        <loc>https://chatmemo.ai/en/blog/auto-save-ai-chats-shared-memory</loc>
+        <lastmod>2026-12-19</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/blog/auto-save-ai-chats-shared-memory"/>
+    </url>
+    <url>
+        <loc>https://chatmemo.ai/zh-CN/blog/auto-save-ai-chats-shared-memory</loc>
+        <lastmod>2026-12-19</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/blog/auto-save-ai-chats-shared-memory"/>
+    </url>
+    <url>
+        <loc>https://chatmemo.ai/ja/blog/auto-save-ai-chats-shared-memory</loc>
+        <lastmod>2026-12-19</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/blog/auto-save-ai-chats-shared-memory"/>
+    </url>
+    <url>
+        <loc>https://chatmemo.ai/es/blog/auto-save-ai-chats-shared-memory</loc>
+        <lastmod>2026-12-19</lastmod>
+        <xhtml:link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/blog/auto-save-ai-chats-shared-memory"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/blog/auto-save-ai-chats-shared-memory"/>
     </url>
 </urlset>

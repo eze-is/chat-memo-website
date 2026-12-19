@@ -1,4 +1,4 @@
-# Download Chat Memo · Desktop and browser extensions
+# Download Chat Memo - Auto-save AI Chats & Shared AI Memory (Desktop & Extension)
 
 > Download Chat Memo for desktop, or install the browser extension from Chrome and Microsoft Edge stores.
 

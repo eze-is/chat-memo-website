@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" data-lang="en" data-catalog-version="0c132076661b"><head>
+<!DOCTYPE html><html lang="en" data-lang="en" data-catalog-version="820a71a09c97"><head>
     <meta charset="utf-8"><script data-early-language-route="">// 官网语言规则只在这里解释；页面词条和版本记录各由自己的数据文件拥有。
 (function () {
     'use strict';
@@ -15,9 +15,11 @@
     function routeInfo(pathname) {
         const legal = pathname.match(/^\/(?:(zh-CN|en)\/)?(desktop\/(?:privacy|terms))(?:\.html)?\/?$/);
         if (legal) return { locale: legal[1] || null, page: legal[2] };
-        const localized = pathname.match(/^\/(zh-CN|en|ja|es)(?:\/(welcome|updates|pricing|downloads)(?:\.html)?)?\/?$/);
+        const blogPost = pathname.match(/^\/(?:(zh-CN|en|ja|es)\/)?(blog\/[a-z0-9-]+)(?:\.html)?\/?$/);
+        if (blogPost) return { locale: blogPost[1] || null, page: blogPost[2] };
+        const localized = pathname.match(/^\/(zh-CN|en|ja|es)(?:\/(welcome|updates|pricing|downloads|blog)(?:\.html)?)?\/?$/);
         if (localized) return { locale: localized[1], page: localized[2] || 'home' };
-        const base = pathname.match(/^\/(welcome|updates|pricing|downloads|get)(?:\.html)?\/?$/);
+        const base = pathname.match(/^\/(welcome|updates|pricing|downloads|get|blog)(?:\.html)?\/?$/);
         if (base) return { locale: null, page: base[1] === 'get' ? 'downloads' : base[1] };
         if (pathname === '/') return { locale: null, page: 'home' };
         return null;
@@ -164,7 +166,8 @@
     }
 
     async function init(pageName) {
-        if (!['home', 'welcome', 'updates', 'pricing', 'downloads', 'desktop/privacy', 'desktop/terms'].includes(pageName)) throw new Error(`Unsupported page: ${pageName}`);
+        const isSupported = ['home', 'welcome', 'updates', 'pricing', 'downloads', 'blog', 'desktop/privacy', 'desktop/terms'].includes(pageName) || /^blog\/[a-z0-9-]+$/.test(pageName);
+        if (!isSupported) throw new Error(`Unsupported page: ${pageName}`);
         page = pageName;
         if (redirectToCanonical(pageName)) return detectInitialLocale();
         const requestedLocale = detectInitialLocale();
@@ -173,8 +176,8 @@
             url.searchParams.delete('lang');
             window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
         }
-        if (page.startsWith('desktop/')) {
-            // 法律正文由已审阅的双语静态页拥有，不加载营销词包或覆盖正文。
+        if (page.startsWith('desktop/') || page.startsWith('blog/')) {
+            // 法律与博客文章正文由静态页拥有，不加载营销词包或覆盖正文。
             locale = requestedLocale;
             updateLocaleSelection();
             return locale;
@@ -206,14 +209,14 @@
 })();
 SiteI18n.redirectToCanonical("downloads");</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Download Chat Memo · Desktop and browser extensions</title>
+    <title>Download Chat Memo - Auto-save AI Chats &amp; Shared AI Memory (Desktop &amp; Extension)</title>
     <meta name="description" content="Download Chat Memo for desktop, or install the browser extension from Chrome and Microsoft Edge stores.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://chatmemo.ai/en/downloads">
     <link rel="icon" href="/favicon.ico">
     <link rel="stylesheet" href="/resource/download-page/page.css?v=efb41e275ea8">
-    <script src="/site-nav.js?v=58b85aba016e" defer=""></script>
-<meta name="language" content="en"><meta property="og:url" content="https://chatmemo.ai/en/downloads"><meta property="og:image" content="https://chatmemo.ai/resource/social/chatmemo-brand-square-20261106-v2.png"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="og:title" content="Download Chat Memo · Desktop and browser extensions"><meta property="og:description" content="Download Chat Memo for desktop, or install the browser extension from Chrome and Microsoft Edge stores."><meta property="og:locale" content="en_US"><meta property="twitter:url" content="https://chatmemo.ai/en/downloads"><meta property="twitter:card" content="summary_large_image"><meta property="twitter:image" content="https://chatmemo.ai/resource/social/chatmemo-context-20261105-v2-en.png"><meta property="twitter:image:alt" content="Chat Memo: real-time backup and context across AIs. A Claude Code conversation with Continue in another AI."><meta property="twitter:title" content="Download Chat Memo · Desktop and browser extensions"><meta property="twitter:description" content="Download Chat Memo for desktop, or install the browser extension from Chrome and Microsoft Edge stores."><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chat Memo","description":"Download Chat Memo for desktop, or install the browser extension from Chrome and Microsoft Edge stores.","url":"https://chatmemo.ai/en/downloads","downloadUrl":"https://chatmemo.ai/en/downloads","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, macOS","browserRequirements":"Chromium browsers (Chrome, Microsoft Edge, Arc, Brave, and more)","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"},{"@type":"Offer","name":"Pro (Annual)","price":"49","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"},{"@type":"Offer","name":"Pro (Annual · Early bird)","price":"99","priceCurrency":"CNY","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"}],"publisher":{"@id":"https://chatmemo.ai/#organization"},"softwareVersion":"1.0.18","screenshot":"https://chatmemo.ai/resource/home-prism/hero-desktop-poster-en.webp"}</script><link rel="stylesheet" href="/resource/site-chrome.css?v=bac966689aae"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=e5ba8c077173"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/downloads"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/downloads"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/downloads"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/downloads"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/downloads"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/en/downloads.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head><body data-page="downloads">
+    <script src="/site-nav.js?v=f12d8386ead5" defer=""></script>
+<meta name="language" content="en"><meta property="og:url" content="https://chatmemo.ai/en/downloads"><meta property="og:image" content="https://chatmemo.ai/resource/social/chatmemo-brand-square-20261106-v2.png"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="og:title" content="Download Chat Memo - Auto-save AI Chats &amp; Shared AI Memory (Desktop &amp; Extension)"><meta property="og:description" content="Download Chat Memo for desktop, or install the browser extension from Chrome and Microsoft Edge stores."><meta property="og:locale" content="en_US"><meta property="twitter:url" content="https://chatmemo.ai/en/downloads"><meta property="twitter:card" content="summary_large_image"><meta property="twitter:image" content="https://chatmemo.ai/resource/social/chatmemo-context-20261105-v2-en.png"><meta property="twitter:image:alt" content="Chat Memo: real-time backup and context across AIs. A Claude Code conversation with Continue in another AI."><meta property="twitter:title" content="Download Chat Memo - Auto-save AI Chats &amp; Shared AI Memory (Desktop &amp; Extension)"><meta property="twitter:description" content="Download Chat Memo for desktop, or install the browser extension from Chrome and Microsoft Edge stores."><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chat Memo","description":"Download Chat Memo for desktop, or install the browser extension from Chrome and Microsoft Edge stores.","url":"https://chatmemo.ai/en/downloads","downloadUrl":"https://chatmemo.ai/en/downloads","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, macOS","browserRequirements":"Chromium browsers (Chrome, Microsoft Edge, Arc, Brave, and more)","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"},{"@type":"Offer","name":"Pro (Annual)","price":"49","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"},{"@type":"Offer","name":"Pro (Annual · Early bird)","price":"99","priceCurrency":"CNY","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"}],"publisher":{"@id":"https://chatmemo.ai/#organization"},"softwareVersion":"1.0.18","screenshot":"https://chatmemo.ai/resource/home-prism/hero-desktop-poster-en.webp"}</script><meta property="og:type" content="website"><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/downloads"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/downloads"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/downloads"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/downloads"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/downloads"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/en/downloads.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head><body data-page="downloads">
     <a href="#main-content" class="downloads-skip" data-key="skip-content">Skip to content</a>
     <div id="navbar-container"><!-- Navigation Component (Prism Shared Chrome) -->
 <header class="cm-site-nav fixed top-0 left-0 right-0 z-50">
@@ -231,6 +234,17 @@ SiteI18n.redirectToCanonical("downloads");</script>
             <a href="/en/updates" class="cm-nav-link" data-nav-page="updates" data-key="nav-updates">Updates</a>
             <a href="/en/pricing" class="cm-nav-link" data-nav-page="pricing" data-key="nav-pricing">Pricing</a>
             <a href="/en/downloads" class="cm-nav-link" data-nav-page="downloads" data-key="nav-downloads" aria-current="page">Downloads</a>
+            <div data-site-resources-menu="" class="relative shrink-0">
+                <button type="button" data-site-resources-trigger="" aria-expanded="false" aria-controls="site-resources-options" class="cm-nav-link cm-nav-dropdown-trigger inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg">
+                    <span data-key="nav-resources">Resources</span>
+                    <svg aria-hidden="true" focusable="false" class="cm-nav-chevron h-3.5 w-3.5 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <div id="site-resources-options" data-site-resources-options="" hidden="" class="cm-lang-menu cm-resources-menu absolute left-0 top-full z-[60] mt-2 w-36 rounded-2xl p-1.5">
+                    <a href="/en/blog" data-nav-page="blog" class="cm-resources-item flex min-h-[38px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                        <span data-key="nav-blog">Blog</span>
+                    </a>
+                </div>
+            </div>
             <a href="/feedback" target="_blank" rel="noopener noreferrer" class="cm-nav-link" data-key="nav-feedback">Feedback</a>
         </nav>
         <div class="cm-nav-right flex shrink-0 items-center gap-2.5">
@@ -278,6 +292,7 @@ SiteI18n.redirectToCanonical("downloads");</script>
             <a href="/en/updates" class="cm-mobile-link" data-nav-page="updates" data-key="nav-updates">Updates</a>
             <a href="/en/pricing" class="cm-mobile-link" data-nav-page="pricing" data-key="nav-pricing">Pricing</a>
             <a href="/en/downloads" class="cm-mobile-link" data-nav-page="downloads" data-key="nav-downloads" aria-current="page">Downloads</a>
+            <a href="/en/blog" class="cm-mobile-link" data-nav-page="blog" data-key="nav-blog">Blog</a>
             <a href="/feedback" target="_blank" rel="noopener noreferrer" class="cm-mobile-link" data-key="nav-feedback">Feedback</a>
             <div class="pt-2">
                 <a href="/en/downloads" data-desktop-download-primary="" class="cm-nav-dl cm-nav-dl--mobile flex w-full items-center justify-center font-semibold transition text-sm min-h-[46px]">
@@ -366,6 +381,7 @@ SiteI18n.redirectToCanonical("downloads");</script>
             <nav aria-labelledby="footer-support-title" class="cm-foot-col min-w-0">
                 <p class="cm-foot-col-title" id="footer-support-title" data-key="footer-group-support">Support</p>
                 <ul>
+                    <li><a href="/en/blog" data-key="footer-blog">Blog</a></li>
                     <li><a href="/en/welcome" data-key="footer-guide">Getting started</a></li>
                     <li><a href="/feedback" target="_blank" rel="noopener noreferrer" data-key="footer-feedback">Feedback and requests</a></li>
                 </ul>

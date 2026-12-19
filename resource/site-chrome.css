@@ -138,6 +138,36 @@
   font-weight: 600;
 }
 
+#navbar-container .cm-nav-dropdown-trigger {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+#navbar-container .cm-nav-dropdown-trigger[aria-expanded="true"] {
+  color: var(--cm-ink);
+}
+
+#navbar-container .cm-nav-dropdown-trigger[aria-expanded="true"] .cm-nav-chevron {
+  transform: rotate(180deg);
+}
+
+#navbar-container .cm-resources-menu a.cm-resources-item {
+  color: var(--cm-ink2);
+  text-decoration: none;
+}
+
+#navbar-container .cm-resources-menu a.cm-resources-item:hover {
+  background: #f3f4f8;
+  color: var(--cm-ink);
+}
+
+#navbar-container .cm-resources-menu a.cm-resources-item[aria-current="page"] {
+  background: var(--cm-brand-soft);
+  color: var(--cm-brand);
+  font-weight: 600;
+}
+
 #navbar-container .cm-nav-dl {
   height: 36px;
   padding: 0 17px;

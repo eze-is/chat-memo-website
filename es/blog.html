@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="es" class="scroll-smooth" data-lang="es" data-catalog-version="820a71a09c97"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://chatmemo.ai/es/blog">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="/resource/blog.css?v=776d536c537a">
+    <script src="/site-i18n.js?v=8d1107e88d28" defer=""></script><script src="/site-nav.js?v=f12d8386ead5" defer=""></script>
+    <script src="/resource/refraction-bg.js?v=f5662ff18b69" defer=""></script>
+    <title>Blog · Chat Memo</title>
+<meta name="description" content="Lanzamientos oficiales, arquitectura de memoria compartida entre IAs y guías prácticas de Chat Memo."><meta name="language" content="es"><meta property="og:type" content="website"><meta property="og:url" content="https://chatmemo.ai/es/blog"><meta property="og:image" content="https://chatmemo.ai/resource/social/chatmemo-brand-square-20261106-v2.png"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="og:title" content="Blog · Chat Memo"><meta property="og:description" content="Lanzamientos oficiales, arquitectura de memoria compartida entre IAs y guías prácticas de Chat Memo."><meta property="og:locale" content="es_ES"><meta property="twitter:url" content="https://chatmemo.ai/es/blog"><meta property="twitter:card" content="summary_large_image"><meta property="twitter:image" content="https://chatmemo.ai/resource/social/chatmemo-context-20261105-v2-en.png"><meta property="twitter:image:alt" content="Chat Memo: real-time backup and context across AIs. A Claude Code conversation with Continue in another AI."><meta property="twitter:title" content="Blog · Chat Memo"><meta property="twitter:description" content="Lanzamientos oficiales, arquitectura de memoria compartida entre IAs y guías prácticas de Chat Memo."><script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"Blog · Chat Memo — Cross-AI Memory & Auto-Save Guides","description":"Official launches, architecture notes on cross-AI shared memory, and multi-agent workflows from Chat Memo.","url":"https://chatmemo.ai/en/blog","inLanguage":"en","publisher":{"@type":"Organization","name":"Chat Memo","url":"https://chatmemo.ai"}}</script><script data-site-analytics="blog">// 统计只消费已发生的事件；SDK 下载与失败不参与页面初始化或交互。
+(function () {
+    'use strict';
+
+    const page = document.currentScript.dataset.siteAnalytics;
+    const gaId = 'G-C4C06BSVNL';
+
+    function init() {
+        if (!window.SiteI18n?.isCanonicalPath(page) || window.SiteAnalytics) return;
+        const queue = [];
+        let started = false;
+        let gaReady = false;
+        let flushScheduled = false;
+        const gtag = function () { window.dataLayer.push(arguments); };
+
+        function flush() {
+            flushScheduled = false;
+            for (const [name, params] of queue.splice(0)) {
+                if (!gaReady && window.dataLayer.length >= 64) break;
+                try {
+                    gtag('event', name, params);
+                } catch (error) {
+                    console.warn('官网统计事件提交失败', error);
+                    break;
+                }
+            }
+        }
+
+        window.SiteAnalytics = {
+            track(name, params) {
+                if (queue.length >= 32) return;
+                queue.push([name, params]);
+                // 第三方可能接管 dataLayer.push；官网点击处理只写本地队列。
+                if (started && !flushScheduled) {
+                    flushScheduled = true;
+                    setTimeout(flush, 0);
+                }
+            }
+        };
+
+        // 统一出口转化追踪：只记稳定语义动作（插件商店、桌面安装包、反馈），不依赖翻译文案，不干扰导航或下载弹窗。
+        const DESKTOP_OS = { mac: true, 'mac-intel': true, win: true };
+        const GATEWAY_HOSTS = ['chatmemo.ai', 'www.chatmemo.ai', 'localhost', '127.0.0.1', '[::1]'];
+        function resolveDownloadOs(anchor, target) {
+            const attrOs = anchor.getAttribute?.('data-download-os');
+            if (attrOs && DESKTOP_OS[attrOs]) return attrOs;
+            if (GATEWAY_HOSTS.includes(target.hostname) && target.search === '?link=website') {
+                const match = /^\/desktop\/download\/(mac|mac-intel|win)\/?$/.exec(target.pathname);
+                if (match) return match[1];
+            }
+            return null;
+        }
+
+        document.addEventListener?.('click', event => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const anchor = event.target?.closest?.('a[href]');
+            if (!anchor) return;
+            const href = anchor.getAttribute?.('href');
+            if (!href || href.startsWith('#')) return;
+            let target;
+            try { target = new URL(href, window.location.href); } catch { return; }
+            const uiLanguage = document.documentElement?.lang || window.SiteI18n?.getLocale?.() || 'en';
+            const os = resolveDownloadOs(anchor, target);
+            if (os) {
+                window.SiteAnalytics.track('desktop_download_click', { event_category: 'conversion', os, page, ui_language: uiLanguage });
+            } else if (target.hostname === 'chromewebstore.google.com' && target.pathname.startsWith('/detail/')) {
+                window.SiteAnalytics.track('add_to_chrome', { event_category: 'conversion', store: 'chrome', page, ui_language: uiLanguage });
+            } else if (target.hostname === 'microsoftedge.microsoft.com' && target.pathname.startsWith('/addons/detail/')) {
+                window.SiteAnalytics.track('add_to_edge', { event_category: 'conversion', store: 'edge', page, ui_language: uiLanguage });
+            } else if (target.origin === window.location.origin && target.pathname === '/feedback') {
+                window.SiteAnalytics.track('feedback_click', { event_category: 'engagement', page, ui_language: uiLanguage });
+            }
+        });
+
+        function start() {
+            window.dataLayer ||= [];
+            window.gtag = gtag;
+            gtag('js', new Date());
+            if (page === 'pricing') {
+                // 定价页只记一次规范地址，保留原有的查询参数、片段及 referrer 排除规则。
+                const location = window.location.origin + window.location.pathname;
+                const context = { page_location: location, page_referrer: '' };
+                gtag('config', gaId, { ...context, send_page_view: false });
+                gtag('event', 'page_view', context);
+            } else {
+                gtag('config', gaId);
+            }
+            started = true;
+            flush();
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+            script.addEventListener('load', () => { gaReady = true; }, { once: true });
+            script.addEventListener('error', () => console.warn('官网 GA4 脚本加载失败'), { once: true });
+            document.head.append(script);
+        }
+
+        // 另起任务，保证 load 已完成；欢迎页等现有 load 回调也无需等统计网络。
+        const afterLoad = () => setTimeout(start, 0);
+        if (document.readyState === 'complete') afterLoad();
+        else window.addEventListener('load', afterLoad, { once: true });
+    }
+
+    // site-i18n.js 使用 defer 非阻塞加载时，待其执行完毕后再按规范路径初始化统计。
+    if (window.SiteI18n) init();
+    else document.addEventListener?.('DOMContentLoaded', init, { once: true });
+})();</script><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/blog"><meta property="og:locale:alternate" content="en_US"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/blog"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/blog"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/blog"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/blog"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/es/blog.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
+<body class="bg-white text-[#161433] antialiased" data-page="blog">
+    <a href="#main" class="sr-only focus:not-sr-only" data-key="skip-content">Saltar al contenido</a>
+    <div id="navbar-container"><!-- Navigation Component (Prism Shared Chrome) -->
+<header class="cm-site-nav fixed top-0 left-0 right-0 z-50">
+    <div class="cm-nav-canopy" aria-hidden="true">
+        <div class="cm-nav-frost"></div>
+        <div class="cm-nav-prism" id="l-nav-prism" data-prism-bg="" data-prism-mode="canopy" data-prism-particles="false" data-prism-sleep="1"></div>
+    </div>
+    <div class="cm-nav-in">
+        <a href="/es/" class="cm-nav-brand flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+            <img src="/resource/icons/logo.png" alt="Chat Memo" width="28" height="28" class="h-7 w-7 block">
+            <span>Chat Memo</span>
+        </a>
+        <nav class="cm-nav-links hidden lg:flex items-center whitespace-nowrap">
+            <a href="/es/" class="cm-nav-link" data-nav-page="home" data-key="nav-overview">Inicio</a>
+            <a href="/es/updates" class="cm-nav-link" data-nav-page="updates" data-key="nav-updates">Novedades</a>
+            <a href="/es/pricing" class="cm-nav-link" data-nav-page="pricing" data-key="nav-pricing">Precios</a>
+            <a href="/es/downloads" class="cm-nav-link" data-nav-page="downloads" data-key="nav-downloads">Descargas</a>
+            <div data-site-resources-menu="" class="relative shrink-0">
+                <button type="button" data-site-resources-trigger="" aria-expanded="false" aria-controls="site-resources-options" class="cm-nav-link cm-nav-dropdown-trigger inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg">
+                    <span data-key="nav-resources">Recursos</span>
+                    <svg aria-hidden="true" focusable="false" class="cm-nav-chevron h-3.5 w-3.5 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <div id="site-resources-options" data-site-resources-options="" hidden="" class="cm-lang-menu cm-resources-menu absolute left-0 top-full z-[60] mt-2 w-36 rounded-2xl p-1.5">
+                    <a href="/es/blog" data-nav-page="blog" class="cm-resources-item flex min-h-[38px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" aria-current="page">
+                        <span data-key="nav-blog">Blog</span>
+                    </a>
+                </div>
+            </div>
+            <a href="/feedback" target="_blank" rel="noopener noreferrer" class="cm-nav-link" data-key="nav-feedback">Comentarios</a>
+        </nav>
+        <div class="cm-nav-right flex shrink-0 items-center gap-2.5">
+            <div data-site-locale-menu="" class="relative shrink-0">
+                <button type="button" data-site-locale-trigger="" aria-label="Idioma" data-aria-label-key="language-label" aria-expanded="false" aria-controls="site-locale-options" class="cm-lang-btn flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                    <!-- Lucide Languages (ISC): Copyright (c) 2026 Lucide Icons and Contributors. -->
+                    <svg aria-hidden="true" focusable="false" class="h-[17px] w-[17px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="m5 8 6 6"></path>
+                        <path d="m4 14 6-6 2-3"></path>
+                        <path d="M2 5h12"></path>
+                        <path d="M7 2h1"></path>
+                        <path d="m22 22-5-10-5 10"></path>
+                        <path d="M14 18h6"></path>
+                    </svg>
+                </button>
+                <div id="site-locale-options" data-site-locale-options="" hidden="" class="cm-lang-menu absolute right-0 top-full z-[60] mt-2 w-40 rounded-2xl p-1.5">
+                    <button type="button" data-site-locale-option="zh-CN" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                        <span>简体中文</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
+                    </button>
+                    <button type="button" data-site-locale-option="en" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                        <span>English</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
+                    </button>
+                    <button type="button" data-site-locale-option="ja" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                        <span>日本語</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
+                    </button>
+                    <button type="button" data-site-locale-option="es" class="group flex min-h-[36px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" aria-current="true">
+                        <span>Español</span><svg aria-hidden="true" class="h-4 w-4 opacity-0 group-aria-[current=true]:opacity-100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
+                    </button>
+                </div>
+            </div>
+            <a href="/es/downloads" data-desktop-download-primary="" class="hidden lg:flex cm-nav-dl items-center justify-center font-semibold transition text-sm whitespace-nowrap">
+                <span class="text-center" data-key="nav-desktop">Descargar Chat Memo</span>
+            </a>
+            <button type="button" id="mobile-menu-button" aria-label="Menú" data-aria-label-key="nav-menu" aria-expanded="false" aria-controls="mobile-menu" class="cm-lang-btn lg:hidden flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                <svg aria-hidden="true" focusable="false" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <!-- 移动端导航菜单 -->
+    <div id="mobile-menu" class="cm-mobile-menu hidden lg:hidden">
+        <nav class="flex flex-col space-y-1.5 px-5 py-4">
+            <a href="/es/" class="cm-mobile-link" data-nav-page="home" data-key="nav-overview">Inicio</a>
+            <a href="/es/updates" class="cm-mobile-link" data-nav-page="updates" data-key="nav-updates">Novedades</a>
+            <a href="/es/pricing" class="cm-mobile-link" data-nav-page="pricing" data-key="nav-pricing">Precios</a>
+            <a href="/es/downloads" class="cm-mobile-link" data-nav-page="downloads" data-key="nav-downloads">Descargas</a>
+            <a href="/es/blog" class="cm-mobile-link" data-nav-page="blog" data-key="nav-blog" aria-current="page">Blog</a>
+            <a href="/feedback" target="_blank" rel="noopener noreferrer" class="cm-mobile-link" data-key="nav-feedback">Comentarios</a>
+            <div class="pt-2">
+                <a href="/es/downloads" data-desktop-download-primary="" class="cm-nav-dl cm-nav-dl--mobile flex w-full items-center justify-center font-semibold transition text-sm min-h-[46px]">
+                    <span data-key="nav-desktop-mobile">Descargar Chat Memo</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+</header>
+</div>
+    <main id="main">
+        <section id="blog-page-head" class="cm-blog-hero">
+            <div class="cm-blog-glow" data-prism-bg="" data-prism-mode="balanced" data-prism-intensity="1.55" data-prism-particles="false" data-prism-sleep="1" aria-hidden="true"></div>
+            <div class="cm-blog-hero-in">
+                <h1 class="cm-blog-title" data-key="blog-title">Blog</h1>
+            </div>
+        </section>
+        <section class="cm-blog-stage">
+            <div class="cm-blog-wrap">
+                <div id="blog-container"><article class="cm-blog-featured">
+    <a href="/es/blog/auto-save-ai-chats-shared-memory" class="cm-blog-featured-link">
+        <div class="cm-blog-featured-media"><div class="cm-blog-poster cm-blog-poster--featured">
+    <img src="/resource/home-prism/launch-film-cover.webp" alt="Chat Memo: Auto-Save Every AI Chat, Let Every AI Share Your Memory" class="cm-blog-poster-img" decoding="async">
+</div></div>
+        <div class="cm-blog-featured-body">
+            <div class="cm-blog-meta">
+                <span>Product Launch</span>
+                <span class="cm-blog-dot" aria-hidden="true">·</span>
+                <time datetime="2026-12-17">17 dic 2026</time>
+            </div>
+            <h2 class="cm-blog-featured-title">Chat Memo: Auto-Save Every AI Chat, Let Every AI Share Your Memory</h2>
+            <p class="cm-blog-featured-desc">Connect 18+ web AIs and local coding agents into one 100% local memory hub. Preserve full original conversations—not lossy summaries—so every AI shares your context via MCP.</p>
+        </div>
+    </a>
+</article></div>
+            </div>
+        </section>
+    </main>
+    <div id="footer-container"><!-- 共享页脚：定稿三列分组（产品 3 项 / 支持 2 项 / 文档 2 项） -->
+<footer class="cm-site-footer bg-white">
+    <div class="cm-foot-in">
+        <div class="cm-foot-grid">
+            <div class="cm-foot-brand-col">
+                <a href="/es/" class="cm-foot-brand">
+                    <img src="/resource/icons/logo.png" alt="Chat Memo" width="24" height="24" loading="lazy" decoding="async">
+                    <span>Chat Memo</span>
+                </a>
+                <div class="cm-foot-social flex items-center space-x-4">
+                    <a href="https://discord.gg/hWU7DpvyUw" target="_blank" rel="noopener noreferrer" class="cm-foot-ico text-gray-400 hover:text-[#5865F2] transition-colors" title="Discord" aria-label="Discord">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path>
+                        </svg>
+                    </a>
+                    <a href="https://x.com/eze_is_1" target="_blank" rel="noopener noreferrer" class="cm-foot-ico text-gray-400 hover:text-gray-900 transition-colors" title="X (Twitter)" aria-label="X (Twitter)">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.80l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                        </svg>
+                    </a>
+                    <div class="relative group cm-foot-wx">
+                        <a href="#" class="cm-foot-ico text-gray-400 hover:text-green-600 transition-all duration-200" aria-label="WeChat">
+                            <img src="/resource/images/wechat.png" alt="WeChat" width="16" height="16" loading="lazy" decoding="async" class="w-4 h-4 filter grayscale hover:grayscale-0 transition-all duration-200">
+                        </a>
+                        <div class="cm-foot-wx-pop absolute bottom-full opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-events-none z-50">
+                            <div class="cm-foot-wx-card flex w-full flex-col items-center">
+                                <div class="cm-foot-wx-plate">
+                                    <img src="/resource/images/author-wechat.png?v=0835588a83ea" alt="Código QR de WeChat de Eze" data-alt-key="wechat-qr-alt" width="138" height="138" loading="lazy" decoding="async" class="cm-foot-wx-qr">
+                                </div>
+                                <p class="cm-foot-wx-title" data-key="footer-wechat-text">Cuenta oficial de Eze en WeChat</p>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="https://okjk.co/hLZBMP" target="_blank" rel="noopener noreferrer" class="cm-foot-ico text-gray-400 hover:text-gray-900 transition-colors" title="Jike" aria-label="Jike">
+                        <img src="/resource/icons/jike_icon.png" alt="Jike" width="16" height="16" loading="lazy" decoding="async" class="w-4 h-4 filter grayscale hover:grayscale-0 transition-all">
+                    </a>
+                </div>
+                <p class="cm-foot-copy" data-key="footer-copyright">© Chat Memo de Eze. Todos los derechos reservados.</p>
+            </div>
+            <nav aria-labelledby="footer-product-title" class="cm-foot-col min-w-0">
+                <p class="cm-foot-col-title" id="footer-product-title" data-key="footer-group-product">Producto</p>
+                <ul>
+                    <li><a href="/es/downloads" data-key="footer-downloads">Descargar app y extensión</a></li>
+                    <li><a href="/es/pricing" data-key="footer-pricing">Precios</a></li>
+                    <li><a href="/es/updates" data-key="nav-updates">Novedades</a></li>
+                </ul>
+            </nav>
+            <nav aria-labelledby="footer-support-title" class="cm-foot-col min-w-0">
+                <p class="cm-foot-col-title" id="footer-support-title" data-key="footer-group-support">Ayuda</p>
+                <ul>
+                    <li><a href="/es/blog" data-key="footer-blog">Blog</a></li>
+                    <li><a href="/es/welcome" data-key="footer-guide">Primeros pasos</a></li>
+                    <li><a href="/feedback" target="_blank" rel="noopener noreferrer" data-key="footer-feedback">Comentarios y sugerencias</a></li>
+                </ul>
+            </nav>
+            <nav aria-labelledby="footer-docs-title" class="cm-foot-col min-w-0">
+                <p class="cm-foot-col-title" id="footer-docs-title" data-key="footer-group-docs">Documentación</p>
+                <ul>
+                    <li><a href="/en/desktop/terms" data-key="footer-terms">Términos del servicio</a></li>
+                    <li><a href="/en/desktop/privacy" data-key="footer-desktop-privacy">Política de privacidad</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</footer>
+</div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            window.SiteNav?.init();
+            window.SiteI18n?.init(document.body.dataset.page || 'blog');
+            document.querySelectorAll('[data-blog-copy]').forEach((btn) => {
+                const label = btn.textContent;
+                let reset;
+                btn.addEventListener('click', async () => {
+                    const code = btn.closest('.cm-blog-prompt')?.querySelector('code');
+                    if (!code) return;
+                    clearTimeout(reset);
+                    btn.disabled = true;
+                    try {
+                        await navigator.clipboard.writeText(code.textContent || '');
+                        btn.textContent = btn.dataset.copiedLabel;
+                        btn.dataset.copied = 'true';
+                    } catch {
+                        btn.textContent = btn.dataset.failedLabel;
+                        btn.dataset.copied = 'false';
+                    }
+                    btn.disabled = false;
+                    reset = setTimeout(() => {
+                        btn.textContent = label;
+                        delete btn.dataset.copied;
+                    }, 1800);
+                });
+            });
+        });
+    </script><dialog class="download-dialog" id="download-dialog" aria-labelledby="download-dialog-title" data-fallback-version="1.0.18">
+    <div class="download-dialog-top"><div class="download-dialog-brand"><img src="/resource/icons/logo.png" alt=""><span>Chat Memo</span></div><button type="button" class="download-dialog-close" data-download-close="" aria-label="Cerrar" data-aria-label-key="download-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+    <h2 id="download-dialog-title"><span data-download-choose-title="" data-key="download-choose-title">Elige tu sistema</span><span data-download-failure-title="" data-key="download-failure-title" hidden="">La descarga automática no está disponible. Elige una descarga manual.</span></h2>
+    <div class="download-dialog-platforms">
+        <a href="https://chatmemo.ai/desktop/download/mac?link=website" data-download-os="mac"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c.02 2.33 2.05 3.1 2.07 3.11-.02.06-.33 1.12-1.09 2.21-.65.94-1.33 1.88-2.4 1.9-1.05.02-1.39-.62-2.59-.62-1.21 0-1.58.6-2.58.64-1.03.04-1.82-1.02-2.48-1.96-1.35-1.91-2.38-5.39-.99-7.76.69-1.17 1.92-1.91 3.25-1.93 1.02-.02 1.98.68 2.6.68.62 0 1.8-.84 3.02-.72.51.02 1.96.2 2.9 1.56-.07.05-1.72 1-1.71 2.89ZM15.08 6.87c.55-.65.92-1.55.82-2.44-.79.03-1.75.52-2.33 1.17-.51.58-.96 1.5-.84 2.38.88.07 1.79-.44 2.35-1.11Z"></path></svg><span class="download-dialog-platform-name"><strong>macOS</strong><small data-key="download-mac-chip">Apple silicon</small></span><span class="download-dialog-action" data-key="download-action">Descargar</span></a>
+        <a href="https://chatmemo.ai/desktop/download/mac-intel?link=website" data-download-os="mac-intel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c.02 2.33 2.05 3.1 2.07 3.11-.02.06-.33 1.12-1.09 2.21-.65.94-1.33 1.88-2.4 1.9-1.05.02-1.39-.62-2.59-.62-1.21 0-1.58.6-2.58.64-1.03.04-1.82-1.02-2.48-1.96-1.35-1.91-2.38-5.39-.99-7.76.69-1.17 1.92-1.91 3.25-1.93 1.02-.02 1.98.68 2.6.68.62 0 1.8-.84 3.02-.72.51.02 1.96.2 2.9 1.56-.07.05-1.72 1-1.71 2.89ZM15.08 6.87c.55-.65.92-1.55.82-2.44-.79.03-1.75.52-2.33 1.17-.51.58-.96 1.5-.84 2.38.88.07 1.79-.44 2.35-1.11Z"></path></svg><span class="download-dialog-platform-name"><strong>macOS</strong><small data-key="download-intel-chip">Intel</small></span><span class="download-dialog-action" data-key="download-action">Descargar</span></a>
+        <a href="https://chatmemo.ai/desktop/download/win?link=website" data-download-os="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.37 10.43 4.3v7.2H3V5.37Zm8.35-1.2L21 2.75v8.75h-9.65V4.17ZM3 12.5h7.43v7.2L3 18.63V12.5Zm8.35 0H21v8.75l-9.65-1.42V12.5Z"></path></svg><span class="download-dialog-platform-name"><strong>Windows</strong><small data-key="download-win-arch">64 bits</small></span><span class="download-dialog-action" data-key="download-action">Descargar</span></a>
+    </div>
+    <p class="download-dialog-error" data-download-error="" role="alert" hidden="" data-key="download-retry-error">No se pudo obtener el instalador. Inténtalo de nuevo más tarde.</p>
+</dialog></body></html>

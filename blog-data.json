@@ -1,0 +1,350 @@
+{
+  "posts": [
+    {
+      "slug": "auto-save-ai-chats-shared-memory",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-19",
+      "cover": {
+        "zh-CN": "/resource/home-prism/launch-film-cover.webp",
+        "en": "/resource/home-prism/launch-film-cover.webp"
+      },
+      "author": {
+        "zh-CN": "一泽Eze",
+        "en": "Eze"
+      },
+      "category": {
+        "zh-CN": "产品发布",
+        "en": "Product Launch"
+      },
+      "readingTime": {
+        "zh-CN": "约 6 分钟阅读",
+        "en": "6 min read"
+      },
+      "title": {
+        "zh-CN": "Chat Memo：自动保存 AI 对话，让所有 AI 共享记忆",
+        "en": "Chat Memo: Auto-Save Every AI Chat, Let Every AI Share Your Memory"
+      },
+      "description": {
+        "zh-CN": "打通 18+ 全球主流网页 AI 与本地 Agent 对话，保留完整原始上下文而非有损摘要，100% 存储在自己电脑本地，让所有 AI 共享记忆。",
+        "en": "Connect 18+ web AIs and local coding agents into one 100% local memory hub. Preserve full original conversations—not lossy summaries—so every AI shares your context via MCP."
+      },
+      "lead": {
+        "zh-CN": "你终于可以一键打通各家 AI 记忆，实时同步你的 AI 对话，换哪个 AI 都能接着聊了。",
+        "en": "You can finally connect memory across every AI you use—auto-saving conversations in real time so you can switch models and keep going without starting over."
+      },
+      "sections": {
+        "zh-CN": [
+          {
+            "type": "intro",
+            "paragraphs": [
+              "过去一年里，不知道你有没有被这些事困扰过：同一件事和多个 AI 讨论，每次换 AI 都得从头讲一遍背景；Claude 等 AI 账号突然被封，聊了大半年的对话全部丢了；模型每个月换代，想换个更强的，却舍不得旧 AI 里攒下来的记忆。",
+              "全新 Chat Memo 能一键打通 **18+ 全球主流网页 AI 与本地 Agent 客户端**。无论是网页里的 ChatGPT、Claude、Gemini、DeepSeek，还是电脑上的 Codex、Claude Code、WorkBuddy、Grok Bot，都能实时同步保存你的所有 AI 对话。每个接入的 AI，都能实时了解你在别的地方聊过什么——换个 AI 接着聊，在任何 AI 里复盘工作、找回灵感、洞察自己。"
+            ]
+          },
+          {
+            "number": "01",
+            "heading": "各家 AI 都有记忆，为什么还要 Chat Memo？",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "历经过去一年，各家 AI 早已明确记忆对 Context 的重要性。ChatGPT 会记你的偏好和旧聊天，Claude Code 有项目记忆，各种新来的 Personal Agent 也在努力记住你。但你依旧容易遇到两个老问题："
+              },
+              {
+                "type": "h3",
+                "text": "1. 记忆分散在各个 AI 平台，不属于自己"
+              },
+              {
+                "type": "p",
+                "text": "曾以为，未来一个超级 AI 就能解决我们日常所有问题。但最近几个月，AI 模型间的换代竞争愈发激烈——没有恒强的模型，只有用钱投票迁移的用户群。由于不同模型与 Harness 的差异，大家也分化出了更细分的习惯：在网页 Gemini 里聊方案、查资料；在 Claude Code、Codex 里写代码；在 WorkBuddy 里做 PPT、表格；用 Personal Agent 跟进事务和邮件。"
+              },
+              {
+                "type": "p",
+                "text": "但同一家公司的 AI 产品间，记忆都未必能够共享，跨厂商、跨平台更是只能自求多福。换个 AI 聊，就得重新交代项目背景和对话进度，不少人也因此被旧平台的记忆绑定，没法轻松切换到更好的模型与工具。"
+              },
+              {
+                "type": "h3",
+                "text": "2. 大多数 AI 的记忆过度依赖「摘要」"
+              },
+              {
+                "type": "p",
+                "text": "越来越多人发现，过早预压缩的记忆摘要并不可靠。现在的 Agent 记忆大都由历史对话压缩出的全局记忆、项目摘要组成，更多原始对话历史很少被真正回忆。这在纯代码开发里或许够用，但回到日常思考与多 AI 协作，记忆就会大幅失真："
+              },
+              {
+                "type": "ul",
+                "items": [
+                  "大量原始想法、讨论过程、信心程度等情绪，以及发给模型的图片与附件，都只留在当时的原始对话里。",
+                  "人的记忆结论并非一成不变，哪怕是同一句话，隔几天再回看，往往都能得到不同的复盘结果。"
+                ]
+              },
+              {
+                "type": "quote",
+                "text": "模型在变强，新模型更能从跨会话、跨领域的原始对话中洞察过去被忽略的细节。过早抛弃「原始对话记忆」，无异于放弃「模型进步 × 个人 Context 积累」的红利。"
+              },
+              {
+                "type": "p",
+                "text": "所以 Chat Memo 不主张做过度的、用户不可控的记忆预压缩。我们要解决的，是把散落在各 AI 平台的原始对话语料统一、实时地保存下来，组成你自己的**跨 AI 记忆中枢**，让所有 AI 都能互通回忆。"
+              },
+              {
+                "type": "image",
+                "src": "/resource/home-prism/desktop-chats-zh.webp",
+                "width": 2240,
+                "height": 1440,
+                "alt": "Chat Memo 桌面端的多平台对话列表和 Claude 中的书店开业邀请函原文",
+                "caption": "在同一个列表里，打开任意一段对话的原文。"
+              }
+            ]
+          },
+          {
+            "number": "02",
+            "heading": "全新 Chat Memo：从 Chrome 精选插件，到跨 AI 记忆中枢",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "早在 2025 年 6 月，我就发布了 Chat Memo 的第一个版本。彼时它还是一个轻量浏览器插件，只做了一件事：实时保存各家网页 AI 里的对话，方便随时检索和导出。凭借丝滑的体验，它获得了 Chrome 商店官方精选与两万多名用户的日常使用。"
+              },
+              {
+                "type": "image",
+                "src": "/resource/home-prism/ext-demo-poster-zh.webp",
+                "width": 2240,
+                "height": 1440,
+                "alt": "Claude 网页旁的 Chat Memo 插件侧栏，显示已保存的对话和搜索框"
+              },
+              {
+                "type": "p",
+                "text": "而在过去一年里，AI 协作早已不只在网页里，而是延伸到了 Claude Code、Codex、WorkBuddy 以及各类 Personal Agent 中。因此 Chat Memo 迎来了全面升级："
+              },
+              {
+                "type": "ul",
+                "items": [
+                  "**全新桌面端 App**：只需一键打开「本地备份」开关，自动同步 Codex、Claude Code、WorkBuddy、Grok Bot 等主流 Agent 客户端与网页 AI 对话，并支持一键导入 ChatGPT、DeepSeek、Gemini 官方历史导出包。",
+                  "**浏览器插件全格式焕新**：主流网页 AI 均已支持表格、代码、LaTeX 公式与原图的全格式实时保存，自动同步标题，重新打开旧对话也能自动补齐格式与图片。",
+                  "**MCP 跨 AI 共享记忆**：在桌面端一键授权支持 `MCP` 的本地 Agent、云端 Personal Agent 或网页 AI，接入后像平时一样聊天即可，无需反复提醒。",
+                  "**100% 纯本机隐私与极致轻量**：全部对话只存在你自己的电脑硬盘，不上云、不用于模型训练，断网也能秒搜；每 1 GB 原始对话提纯后只占不到 20 MB（省 98% 硬盘空间）。"
+                ]
+              },
+              {
+                "type": "image",
+                "src": "/resource/home-prism/desktop-connect-on-zh.webp",
+                "width": 2240,
+                "height": 1440,
+                "alt": "连接页中 Codex、Claude Code 等客户端的本地备份开关已打开，浏览器插件已配对",
+                "caption": "在「连接」里管理本地备份，切到「跨 AI 互通」即可设置记忆授权。"
+              }
+            ]
+          },
+          {
+            "number": "03",
+            "heading": "当所有 AI 都记得你，原来还能这样用",
+            "blocks": [
+              {
+                "type": "h3",
+                "text": "1. 账号被封也能救回对话，不怕丢记忆"
+              },
+              {
+                "type": "p",
+                "text": "你和 Claude 等 AI 聊的每一轮对话都实时存在你本地。就算账号突然受限或被封，换个新号或者换一家模型，依然能直接接回完整工作上下文："
+              },
+              {
+                "type": "prompt",
+                "label": "示例提示词 · 换号 / 换 AI 恢复上下文",
+                "text": "使用 Chat Memo 找回我在另一个账号上关于【填写项目或主题】的历史对话，帮我快速恢复工作上下文。请整理成一份简明交接摘要：\n- 项目背景、核心目标与已经敲定的结论\n- 当前推进到的阶段，以及待处理的下一步\n- 我之前提过的常用偏好、风格或明确约束\n整理完后先和我确认一遍，确认无误再接着往下推进，不要编造记录里没有的细节。"
+              },
+              {
+                "type": "h3",
+                "text": "2. Personal Agent 的最佳伴侣"
+              },
+              {
+                "type": "p",
+                "text": "Chat Memo 汇聚了你在各家 AI 里聊过的、正在聊的内容，让你的 Personal Agent 更懂你的过往与当下进度，实现「流水的 PA，铁打的记忆」。"
+              },
+              {
+                "type": "h3",
+                "text": "3. 跨 Harness 接力开发"
+              },
+              {
+                "type": "p",
+                "text": "在 Claude Code 聊项目规划，让 Codex 发挥严谨执行优势排查代码库，最后交叉审查代码与架构——用 Chat Memo 就能把多工具接力流程自然串起来。"
+              },
+              {
+                "type": "h3",
+                "text": "4. 写长文一键召回散落灵感 & 照亮思维盲区"
+              },
+              {
+                "type": "p",
+                "text": "所有多轮对话里的情绪流动、想法演变和反复出现的模式，都是独一无二的自我镜像。连上 Chat Memo 后，你可以直接试试这段复盘提示词："
+              },
+              {
+                "type": "prompt",
+                "label": "示例提示词 · 跨平台深度自我复盘",
+                "text": "你是专业的认知心理与心理动力学咨询师。请使用 Chat Memo，检索我过去的对话与记忆，按不同时期和主题抽样选取有代表性的对话深入阅读（无需逐条读完所有历史），留意其中反复出现的模式，以及我的发言方式、话题切换、消息时间等任何可能的信息。像一位直言不讳的老友的来信风格，自然、温柔但犀利地写出一份详略得当、力出一孔、直击灵魂的分析。"
+              },
+              {
+                "type": "image",
+                "src": "/resource/home-prism/desktop-chats-search-zh.webp",
+                "width": 2240,
+                "height": 1440,
+                "alt": "搜索「书店」后，多平台对话列表和当前对话原文同时高亮匹配词",
+                "caption": "只记得「书店」两个字，也能找回当时的讨论。"
+              },
+              {
+                "type": "quote",
+                "text": "你的下一个想法，源于所有过去的想法。模型还会不断换代，但你的记忆不该分散在旧平台。"
+              },
+              {
+                "type": "p",
+                "text": "全新 Chat Memo 的全平台记忆备份、全局秒搜、官方历史导入与随时自由导出均永久免费；跨 AI 记忆互通作为 Pro 能力提供，用来支撑我们长期稳定地把这件事做好。"
+              }
+            ]
+          }
+        ],
+        "en": [
+          {
+            "type": "intro",
+            "paragraphs": [
+              "Over the past year, almost every heavy AI user has run into the same three frustrations: re-explaining the same project background every time you switch AIs, losing months of work when an account gets limited or suspended, and feeling locked into an older model because all your context is trapped there.",
+              "The new Chat Memo connects **18+ leading web AIs and local coding agents**—including ChatGPT, Claude, Gemini, DeepSeek, Codex, Claude Code, WorkBuddy, and Personal Agents—into one 100% local memory hub. Every connected AI can share context, pick up where another left off, review your work, and surface past insights."
+            ]
+          },
+          {
+            "number": "01",
+            "heading": "Every AI Has Built-in Memory—Why Build Chat Memo?",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "AI vendors now understand how valuable personal context is. ChatGPT remembers preferences, Claude Code keeps project notes, and personal agents try to learn your habits. Yet two structural problems remain unsolved:"
+              },
+              {
+                "type": "h3",
+                "text": "1. Your memory is fragmented across platforms—and doesn't belong to you"
+              },
+              {
+                "type": "p",
+                "text": "No single model stays ahead forever. People naturally split workflows across tools: brainstorming in Gemini or ChatGPT, coding in Claude Code or Codex, building decks in another agent, and managing daily tasks in a Personal Agent. Built-in memory rarely crosses products—even from the same vendor—leaving you locked in or constantly repeating yourself."
+              },
+              {
+                "type": "h3",
+                "text": "2. Premature summary compression destroys original signal"
+              },
+              {
+                "type": "p",
+                "text": "Most agent memory systems aggressively compress past chats into short summaries and rarely look back at the raw threads. In everyday thinking and multi-AI collaboration, that loses critical nuance:"
+              },
+              {
+                "type": "ul",
+                "items": [
+                  "Original ideas, reasoning steps, tone, uncertainty, and attached images live only in the raw conversation.",
+                  "Your own takeaways evolve over time—re-reading the same original exchange weeks later often sparks new insight."
+                ]
+              },
+              {
+                "type": "quote",
+                "text": "Models keep getting smarter at extracting insight from cross-session raw conversations. Throwing away original chats too early means giving up the compounding return of better models × your personal context."
+              },
+              {
+                "type": "p",
+                "text": "Instead of opaque, lossy pre-compression, Chat Memo preserves your **complete original conversations** locally and lets any authorized AI recall them on demand via `MCP`."
+              },
+              {
+                "type": "image",
+                "src": "/resource/home-prism/desktop-chats-en.webp",
+                "width": 2240,
+                "height": 1440,
+                "alt": "Chat Memo Desktop showing chats from multiple AIs beside a bookshop invitation written in Claude",
+                "caption": "Open the original conversation from any AI in one list."
+              }
+            ]
+          },
+          {
+            "number": "02",
+            "heading": "From Chrome Web Store Featured Extension to Cross-AI Memory Hub",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Chat Memo started in June 2025 as a lightweight browser extension built to auto-save web AI chats for instant search and export. It grew organically to 20,000+ power users and was featured by Google on the Chrome Web Store."
+              },
+              {
+                "type": "image",
+                "src": "/resource/home-prism/ext-demo-poster-en.webp",
+                "width": 2240,
+                "height": 1440,
+                "alt": "The Chat Memo extension sidebar beside Claude, with saved chats and a search field"
+              },
+              {
+                "type": "p",
+                "text": "As AI work expanded from web tabs into local coding agents and personal assistants, Chat Memo evolved into a complete local-first system:"
+              },
+              {
+                "type": "ul",
+                "items": [
+                  "**Chat Memo Desktop (macOS & Windows)**: Zero-config auto-archiving for local agents like Codex, Claude Code, WorkBuddy, and Grok Bot, plus one-click import of official ChatGPT, DeepSeek, and Gemini export ZIPs.",
+                  "**Full-Format Browser Extension**: Real-time lossless capture of Markdown, code blocks, tables, LaTeX math equations, and original images across major web AIs.",
+                  "**Cross-AI Shared Memory via MCP**: Authorize any `MCP`-compatible local or cloud AI client once, then chat naturally—your AI recalls relevant past context across tools automatically.",
+                  "**100% On-Device & 98% Lighter**: Everything stays on your computer, searchable offline, never uploaded for training, and compressed so 1 GB of raw chat history takes under 20 MB."
+                ]
+              },
+              {
+                "type": "image",
+                "src": "/resource/home-prism/desktop-connect-on-en.webp",
+                "width": 2240,
+                "height": 1440,
+                "alt": "Local backup enabled for Codex, Claude Code and other clients, with the browser extension paired",
+                "caption": "Manage local backups in Connections and switch to Cross-AI context to authorize access."
+              }
+            ]
+          },
+          {
+            "number": "03",
+            "heading": "What Unlocks When Every AI Remembers You",
+            "blocks": [
+              {
+                "type": "h3",
+                "text": "1. Recover context immediately if an account hits limits or gets locked"
+              },
+              {
+                "type": "p",
+                "text": "Because every turn is saved locally in real time, switching to a new account or another model takes one prompt instead of hours of reconstruction:"
+              },
+              {
+                "type": "prompt",
+                "label": "Example Prompt · Hand off context to a new AI or account",
+                "text": "Use Chat Memo to find my past conversations about [Project / Topic] from another account or AI, and summarize:\n- Core goals and decisions already made\n- Current progress and open next steps\n- My stated preferences and constraints\nConfirm the summary with me before we continue, without inventing missing details."
+              },
+              {
+                "type": "h3",
+                "text": "2. Seamless multi-agent coding & Personal Agent companion"
+              },
+              {
+                "type": "p",
+                "text": "Plan architecture in Claude Code, implement or audit in Codex, and keep your Personal Agent aware of what you worked on across every AI—without tying your memory to a single tool."
+              },
+              {
+                "type": "h3",
+                "text": "3. Surface scattered ideas & spot your own thinking blind spots"
+              },
+              {
+                "type": "p",
+                "text": "With months of cross-platform conversations unified locally, you can pull together scattered writing ideas in seconds—or ask an AI to review your prompts like a candid partner and surface recurring patterns."
+              },
+              {
+                "type": "image",
+                "src": "/resource/home-prism/desktop-chats-search-en.webp",
+                "width": 2240,
+                "height": 1440,
+                "alt": "Search results for “bookshop” highlighted in the conversation list and the original thread",
+                "caption": "A single keyword like “bookshop” brings back the original discussion."
+              },
+              {
+                "type": "quote",
+                "text": "Your next idea grows out of all your past ideas. Models will keep changing, but your memory should always stay yours."
+              },
+              {
+                "type": "p",
+                "text": "Core auto-saving, offline cross-AI search, official export ZIP import, and full local export are free with no chat limit. Pro unlocks proactive cross-AI memory recall via `MCP` to fund long-term development."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

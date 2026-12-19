@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" class="scroll-smooth" data-lang="en" data-catalog-version="0c132076661b"><head>
+<!DOCTYPE html><html lang="en" class="scroll-smooth" data-lang="en" data-catalog-version="820a71a09c97"><head>
     <meta charset="UTF-8"><script data-early-language-route="">// 官网语言规则只在这里解释；页面词条和版本记录各由自己的数据文件拥有。
 (function () {
     'use strict';
@@ -15,9 +15,11 @@
     function routeInfo(pathname) {
         const legal = pathname.match(/^\/(?:(zh-CN|en)\/)?(desktop\/(?:privacy|terms))(?:\.html)?\/?$/);
         if (legal) return { locale: legal[1] || null, page: legal[2] };
-        const localized = pathname.match(/^\/(zh-CN|en|ja|es)(?:\/(welcome|updates|pricing|downloads)(?:\.html)?)?\/?$/);
+        const blogPost = pathname.match(/^\/(?:(zh-CN|en|ja|es)\/)?(blog\/[a-z0-9-]+)(?:\.html)?\/?$/);
+        if (blogPost) return { locale: blogPost[1] || null, page: blogPost[2] };
+        const localized = pathname.match(/^\/(zh-CN|en|ja|es)(?:\/(welcome|updates|pricing|downloads|blog)(?:\.html)?)?\/?$/);
         if (localized) return { locale: localized[1], page: localized[2] || 'home' };
-        const base = pathname.match(/^\/(welcome|updates|pricing|downloads|get)(?:\.html)?\/?$/);
+        const base = pathname.match(/^\/(welcome|updates|pricing|downloads|get|blog)(?:\.html)?\/?$/);
         if (base) return { locale: null, page: base[1] === 'get' ? 'downloads' : base[1] };
         if (pathname === '/') return { locale: null, page: 'home' };
         return null;
@@ -164,7 +166,8 @@
     }
 
     async function init(pageName) {
-        if (!['home', 'welcome', 'updates', 'pricing', 'downloads', 'desktop/privacy', 'desktop/terms'].includes(pageName)) throw new Error(`Unsupported page: ${pageName}`);
+        const isSupported = ['home', 'welcome', 'updates', 'pricing', 'downloads', 'blog', 'desktop/privacy', 'desktop/terms'].includes(pageName) || /^blog\/[a-z0-9-]+$/.test(pageName);
+        if (!isSupported) throw new Error(`Unsupported page: ${pageName}`);
         page = pageName;
         if (redirectToCanonical(pageName)) return detectInitialLocale();
         const requestedLocale = detectInitialLocale();
@@ -173,8 +176,8 @@
             url.searchParams.delete('lang');
             window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
         }
-        if (page.startsWith('desktop/')) {
-            // 法律正文由已审阅的双语静态页拥有，不加载营销词包或覆盖正文。
+        if (page.startsWith('desktop/') || page.startsWith('blog/')) {
+            // 法律与博客文章正文由静态页拥有，不加载营销词包或覆盖正文。
             locale = requestedLocale;
             updateLocaleSelection();
             return locale;
@@ -206,8 +209,8 @@
 })();
 SiteI18n.redirectToCanonical("home");</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chat Memo - Auto-save every AI chat, continue with any AI</title>
-    <meta name="description" content="Auto-save 18+ web &amp; local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.">
+    <title>Chat Memo - Auto-save AI Chats &amp; Share Memory Across AIs</title>
+    <meta name="description" content="Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex &amp; agent chats so every AI shares context locally. Featured on Chrome.">
 
     <!-- SEO Meta Tags -->
     <meta name="author" content="一泽Eze">
@@ -219,8 +222,8 @@ SiteI18n.redirectToCanonical("home");</script>
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://chatmemo.ai/en/">
-    <meta property="og:title" content="Chat Memo - Auto-save every AI chat, continue with any AI">
-    <meta property="og:description" content="Auto-save 18+ web &amp; local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.">
+    <meta property="og:title" content="Chat Memo - Auto-save AI Chats &amp; Share Memory Across AIs">
+    <meta property="og:description" content="Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex &amp; agent chats so every AI shares context locally. Featured on Chrome.">
     <meta property="og:image" content="https://chatmemo.ai/resource/social/chatmemo-brand-square-20261106-v2.png">
     <meta property="og:site_name" content="Chat Memo">
     <meta property="og:locale" content="en_US">
@@ -228,8 +231,8 @@ SiteI18n.redirectToCanonical("home");</script>
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://chatmemo.ai/en/">
-    <meta property="twitter:title" content="Chat Memo - Auto-save every AI chat, continue with any AI">
-    <meta property="twitter:description" content="Auto-save 18+ web &amp; local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.">
+    <meta property="twitter:title" content="Chat Memo - Auto-save AI Chats &amp; Share Memory Across AIs">
+    <meta property="twitter:description" content="Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex &amp; agent chats so every AI shares context locally. Featured on Chrome.">
     <meta property="twitter:image" content="https://chatmemo.ai/resource/social/chatmemo-context-20261105-v2-en.png">
 
     <!-- Favicon and Icons -->
@@ -242,7 +245,7 @@ SiteI18n.redirectToCanonical("home");</script>
     <meta name="msapplication-TileColor" content="#ffffff">
     <meta name="theme-color" content="#ffffff">
     <link rel="manifest" href="/manifest.json">
-    <link rel="preload" as="style" href="/resource/marketing-utilities.css?v=e5ba8c077173">
+    <link rel="preload" as="style" href="/resource/marketing-utilities.css?v=9293c59dd3b8">
 
     <link rel="stylesheet" href="/resource/download-effects.css?v=93affb5629d0">
     <link rel="stylesheet" href="/resource/download-cta.css?v=e994abd2e22a">
@@ -252,11 +255,11 @@ SiteI18n.redirectToCanonical("home");</script>
     <link rel="dns-prefetch" href="//chromewebstore.google.com">
 
     <!-- JSON-LD Structured Data -->
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chat Memo","description":"Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.","url":"https://chatmemo.ai/en/","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, macOS","author":{"@type":"Person","name":"Eze","jobTitle":"Developer & Maker"},"screenshot":"https://chatmemo.ai/resource/home-prism/hero-desktop-poster-en.webp","browserRequirements":"Chromium browsers (Chrome, Microsoft Edge, Arc, Brave, and more)","downloadUrl":"https://chatmemo.ai/en/downloads","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"},{"@type":"Offer","name":"Pro (Annual)","price":"49","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"},{"@type":"Offer","name":"Pro (Annual · Early bird)","price":"99","priceCurrency":"CNY","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"}],"publisher":{"@id":"https://chatmemo.ai/#organization"},"featureList":["Auto-save web and local AI chats with full formatting, code blocks, LaTeX equations, tables, and original images","One-click setup across 18+ leading web and local AI tools including ChatGPT, Claude, Gemini, DeepSeek, Codex, and Claude Code","Instant cross-AI search, one-click import of official ChatGPT, DeepSeek, and Gemini export ZIPs, and seamless continuation in any AI","100% local private storage with 98% less disk space (under 20 MB per 1 GB of raw chats) and unlimited free core features"],"keywords":["AI chat backup","Export and import ChatGPT, DeepSeek, and Gemini chat history","Share memory between ChatGPT, Claude, and Codex","Continue AI conversation in another AI"],"softwareVersion":"1.0.18"}</script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Chat Memo","url":"https://chatmemo.ai/en/","description":"Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.","inLanguage":["en","zh-CN","ja","es"],"publisher":{"@id":"https://chatmemo.ai/#organization"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chat Memo","description":"Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex & agent chats so every AI shares context locally. Featured on Chrome.","url":"https://chatmemo.ai/en/","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, macOS","author":{"@type":"Person","name":"Eze","jobTitle":"Developer & Maker"},"screenshot":"https://chatmemo.ai/resource/home-prism/hero-desktop-poster-en.webp","browserRequirements":"Chromium browsers (Chrome, Microsoft Edge, Arc, Brave, and more)","downloadUrl":"https://chatmemo.ai/en/downloads","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"},{"@type":"Offer","name":"Pro (Annual)","price":"49","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"},{"@type":"Offer","name":"Pro (Annual · Early bird)","price":"99","priceCurrency":"CNY","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/en/pricing"}],"publisher":{"@id":"https://chatmemo.ai/#organization"},"featureList":["Auto-save and back up web AI and local agent chats with full formatting, code blocks, LaTeX equations, tables, and original images","One-click setup across 18+ web AI platforms and local agents including ChatGPT, Claude, Gemini, DeepSeek, Codex, and Claude Code","Cross-AI shared memory via MCP: search past chats offline, import official ChatGPT, DeepSeek, and Gemini export ZIPs, and switch AIs to keep going","100% local private storage with 98% less disk space (under 20 MB per 1 GB of raw chats) and unlimited free core features"],"keywords":["auto-save AI chats","save AI chat history","cross-AI shared memory","shared AI memory","share memory between ChatGPT and Claude","export ChatGPT DeepSeek Gemini chats","local MCP memory hub"],"softwareVersion":"1.0.18"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Chat Memo","url":"https://chatmemo.ai/en/","description":"Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex & agent chats so every AI shares context locally. Featured on Chrome.","inLanguage":["en","zh-CN","ja","es"],"publisher":{"@id":"https://chatmemo.ai/#organization"}}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does Chat Memo compare with the built-in memory in ChatGPT or Claude?","acceptedAnswer":{"@type":"Answer","text":"Built-in AI memory only keeps brief preference summaries locked to one platform and one account. Chat Memo connects 18+ leading AI tools and stores your complete conversations, code, equations, and images locally on your computer. Search them offline in seconds, or pick up with a different model or account."}},{"@type":"Question","name":"Do I need to remind AI to use Chat Memo when switching tools?","acceptedAnswer":{"@type":"Answer","text":"No. Connect in one click and chat as usual. Whenever your question touches past chats or personal context, your AI can look them up on its own. If it doesn’t trigger automatically, simply start with “Use Chat Memo to recall this.”"}},{"@type":"Question","name":"Where are my conversations stored? Are they private?","acceptedAnswer":{"@type":"Answer","text":"Every saved chat, code block, and image stays 100% locally on your own computer. Chat Memo never uploads them to servers, collects them, or uses them to train models, and you can read and search them offline anytime."}},{"@type":"Question","name":"What is free, and what does Pro unlock?","acceptedAnswer":{"@type":"Answer","text":"Auto-saving across supported platforms, local reading, instant search, official export import, and full export are free with no chat limit. Pro unlocks proactive recall so your AI remembers context across windows and long time gaps, and lets you pick up seamlessly across different AI tools. See Pricing."}},{"@type":"Question","name":"Do I need both the desktop app and the browser extension?","acceptedAnswer":{"@type":"Answer","text":"We strongly recommend using both together. The browser extension saves web AI chats in real time, while the desktop app automatically gathers local agent sessions and unifies everything for instant search and cross-AI continuation."}},{"@type":"Question","name":"How do I move my history to a new computer?","acceptedAnswer":{"@type":"Answer","text":"Your data lives 100% locally on your computer with no lock-in. Back up the entire database or copy standard export files to a new device anytime. Your saved chats stay accessible even if an AI account is suspended or a service shuts down. (Cross-device backup is also planned.)"}},{"@type":"Question","name":"What if sign-in is slow or times out on certain networks?","acceptedAnswer":{"@type":"Answer","text":"Chat Memo’s cloud services run on Cloudflare. On restricted networks or split-tunnel proxies, add chatmemo.ai to your proxy rules or switch to global TUN mode to restore the connection. Once signed in, all core features work offline."}}]}</script>
 
-    <script src="/site-nav.js?v=58b85aba016e" defer=""></script>
+    <script src="/site-nav.js?v=f12d8386ead5" defer=""></script>
     <script>
         async function loadNavbar() {
             const container = document.getElementById('navbar-container');
@@ -276,7 +279,7 @@ SiteI18n.redirectToCanonical("home");</script>
             await i18nReady;
         });
     </script>
-<meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="twitter:image:alt" content="Chat Memo: real-time backup and context across AIs. A Claude Code conversation with Continue in another AI."><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://chatmemo.ai/#organization","name":"Chat Memo","url":"https://chatmemo.ai","description":"Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.","sameAs":["https://github.com/eze-is/Chat-Memo","https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici","https://microsoftedge.microsoft.com/addons/detail/cfmmkmfimmmfikomegalpmgookideojo","https://discord.gg/hWU7DpvyUw","https://x.com/eze_is_1"],"logo":{"@type":"ImageObject","url":"https://chatmemo.ai/resource/icons/logo.png"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Chat Memo launch film","description":"Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.","thumbnailUrl":"https://chatmemo.ai/resource/home-prism/launch-film-cover.webp","uploadDate":"2026-12-07T12:16:20Z","duration":"PT1M21S","contentUrl":"https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4","embedUrl":"https://chatmemo.ai/en/","inLanguage":"en","publisher":{"@id":"https://chatmemo.ai/#organization"}}</script><link rel="stylesheet" href="/resource/site-chrome.css?v=bac966689aae"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=e5ba8c077173"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/en/index.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
+<meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="twitter:image:alt" content="Chat Memo: real-time backup and context across AIs. A Claude Code conversation with Continue in another AI."><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://chatmemo.ai/#organization","name":"Chat Memo","url":"https://chatmemo.ai","description":"Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex & agent chats so every AI shares context locally. Featured on Chrome.","sameAs":["https://github.com/eze-is/Chat-Memo","https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici","https://microsoftedge.microsoft.com/addons/detail/cfmmkmfimmmfikomegalpmgookideojo","https://discord.gg/hWU7DpvyUw","https://x.com/eze_is_1"],"logo":{"@type":"ImageObject","url":"https://chatmemo.ai/resource/icons/logo.png"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Chat Memo launch film","description":"Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex & agent chats so every AI shares context locally. Featured on Chrome.","thumbnailUrl":"https://chatmemo.ai/resource/home-prism/launch-film-cover.webp","uploadDate":"2026-12-07T12:16:20Z","duration":"PT1M21S","contentUrl":"https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4","embedUrl":"https://chatmemo.ai/en/","inLanguage":"en","publisher":{"@id":"https://chatmemo.ai/#organization"}}</script><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/en/index.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
 <body data-page="home">
     <div id="navbar-container"><!-- Navigation Component (Prism Shared Chrome) -->
 <header class="cm-site-nav fixed top-0 left-0 right-0 z-50">
@@ -294,6 +297,17 @@ SiteI18n.redirectToCanonical("home");</script>
             <a href="/en/updates" class="cm-nav-link" data-nav-page="updates" data-key="nav-updates">Updates</a>
             <a href="/en/pricing" class="cm-nav-link" data-nav-page="pricing" data-key="nav-pricing">Pricing</a>
             <a href="/en/downloads" class="cm-nav-link" data-nav-page="downloads" data-key="nav-downloads">Downloads</a>
+            <div data-site-resources-menu="" class="relative shrink-0">
+                <button type="button" data-site-resources-trigger="" aria-expanded="false" aria-controls="site-resources-options" class="cm-nav-link cm-nav-dropdown-trigger inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg">
+                    <span data-key="nav-resources">Resources</span>
+                    <svg aria-hidden="true" focusable="false" class="cm-nav-chevron h-3.5 w-3.5 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <div id="site-resources-options" data-site-resources-options="" hidden="" class="cm-lang-menu cm-resources-menu absolute left-0 top-full z-[60] mt-2 w-36 rounded-2xl p-1.5">
+                    <a href="/en/blog" data-nav-page="blog" class="cm-resources-item flex min-h-[38px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                        <span data-key="nav-blog">Blog</span>
+                    </a>
+                </div>
+            </div>
             <a href="/feedback" target="_blank" rel="noopener noreferrer" class="cm-nav-link" data-key="nav-feedback">Feedback</a>
         </nav>
         <div class="cm-nav-right flex shrink-0 items-center gap-2.5">
@@ -341,6 +355,7 @@ SiteI18n.redirectToCanonical("home");</script>
             <a href="/en/updates" class="cm-mobile-link" data-nav-page="updates" data-key="nav-updates">Updates</a>
             <a href="/en/pricing" class="cm-mobile-link" data-nav-page="pricing" data-key="nav-pricing">Pricing</a>
             <a href="/en/downloads" class="cm-mobile-link" data-nav-page="downloads" data-key="nav-downloads">Downloads</a>
+            <a href="/en/blog" class="cm-mobile-link" data-nav-page="blog" data-key="nav-blog">Blog</a>
             <a href="/feedback" target="_blank" rel="noopener noreferrer" class="cm-mobile-link" data-key="nav-feedback">Feedback</a>
             <div class="pt-2">
                 <a href="/en/downloads" data-desktop-download-primary="" class="cm-nav-dl cm-nav-dl--mobile flex w-full items-center justify-center font-semibold transition text-sm min-h-[46px]">
@@ -359,7 +374,7 @@ SiteI18n.redirectToCanonical("home");</script>
 
             <section class="l-hero" id="hero">
                 <div class="l-rail">
-                    <h1 data-key="hero-title">Connect memory across every AI.<br class="cm-br-d"> Turn chats into knowledge you own</h1>
+                    <h1 data-key="hero-title">Auto-save every AI chat.<br class="cm-br-d"> Share memory across every AI</h1>
                     <p class="l-hero-sub" data-key="hero-subtitle">Chat Memo automatically backs up your chats across ChatGPT, Claude, DeepSeek, Codex, and more into private, searchable local memory. Pick up in any AI, review past work, and uncover insights anytime.</p>
 
                     <div class="hero-actions">
@@ -1261,6 +1276,7 @@ Begin your analysis directly." data-copied-label="Copied">
             <nav aria-labelledby="footer-support-title" class="cm-foot-col min-w-0">
                 <p class="cm-foot-col-title" id="footer-support-title" data-key="footer-group-support">Support</p>
                 <ul>
+                    <li><a href="/en/blog" data-key="footer-blog">Blog</a></li>
                     <li><a href="/en/welcome" data-key="footer-guide">Getting started</a></li>
                     <li><a href="/feedback" target="_blank" rel="noopener noreferrer" data-key="footer-feedback">Feedback and requests</a></li>
                 </ul>

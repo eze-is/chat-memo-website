@@ -20,6 +20,10 @@
     "downloads": {
       "title": "Chat Memo をダウンロード · デスクトップとブラウザ拡張機能",
       "description": "Chat Memo のデスクトップ版をダウンロード、または Chrome と Microsoft Edge のストアから拡張機能をインストール。"
+    },
+    "blog": {
+      "title": "ブログ · Chat Memo",
+      "description": "Chat Memo の公式リリース記事、クロス AI 共有メモリの設計思想、活用ガイド。"
     }
   },
   "common": {
@@ -65,7 +69,11 @@
     "hero-chrome-btn": "拡張機能を追加",
     "hero-desktop-btn": "Chat Memo をダウンロード",
     "cta-desc": "パソコンやブラウザに数秒でインストール。<br class=\"cm-br-d\">すべての AI 会話を、あとから何度でも活かせる記憶に",
-    "prism-cta-title": "あなたの記憶は、あなただけのもの"
+    "prism-cta-title": "あなたの記憶は、あなただけのもの",
+    "nav-resources": "リソース",
+    "nav-blog": "ブログ",
+    "nav-github-docs": "GitHub ドキュメント",
+    "footer-blog": "ブログ"
   },
   "home": {
     "hero-title": "すべての AI の記憶をつなぎ、<br class=\"cm-br-d\">対話を長期資産へ。",
@@ -368,5 +376,11 @@
     "download-chrome-badge": "おすすめ・更新が早い",
     "download-chrome-store-name": "Chrome ウェブストア",
     "download-edge-store-name": "Microsoft Edge アドオン"
+  },
+  "blog": {
+    "blog-title": "ブログ",
+    "blog-subtitle": "Chat Memo のリリース記事、クロス AI メモリに関する考察、実践ワークフローを紹介します。",
+    "blog-read-more": "記事を読む",
+    "blog-back-to-list": "記事一覧に戻る"
   }
 }

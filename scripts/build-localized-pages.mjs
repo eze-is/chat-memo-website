@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { parse, parseFragment, serialize } from 'parse5';
 import { loadCatalog, pricingMarkup, publicOffers } from './pro-pricing.mjs';
 import { markdownPath, renderLlmsTxt, renderPageMarkdown } from './agent-markdown.mjs';
+import { pickLocaleField, renderBlogIndexHtml, renderBlogPostHtml } from './blog-renderer.mjs';
 import { i18nSource, earlyLanguageScript, analyticsScript } from './site-entry.mjs';
 import { marketingStyles } from './marketing-styles.mjs';
 
@@ -16,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const { render: renderUpdates } = require(path.join(root, 'updates-renderer.js'));
 const locales = ['en', 'zh-CN', 'ja', 'es'];
-const pages = { home: 'index.html', welcome: 'welcome.html', updates: 'updates.html', pricing: 'pricing.html', downloads: 'downloads.html' };
+const pages = { home: 'index.html', welcome: 'welcome.html', updates: 'updates.html', pricing: 'pricing.html', downloads: 'downloads.html', blog: 'blog.html' };
 const origin = 'https://chatmemo.ai';
 // 旧 Agent /download* Worker 退役后，下载页中立入口统一为 /downloads（仍保留 get.html 兼容历史外链）。
 const neutralPath = page => page === 'home' ? '/' : `/${page}`;
@@ -32,38 +33,46 @@ const organizationSameAs = [
 ];
 // 各页面最近一次实质内容更新日期（用于 sitemap <lastmod>，避免构建时伪造当天时间戳；updates 页优先自动取 updates-data.json 最新日期）。
 const pageLastModified = {
-    home: '2026-12-16',
-    downloads: '2026-12-10',
-    pricing: '2026-12-07',
-    welcome: '2026-11-26'
+    home: '2026-12-19',
+    downloads: '2026-12-19',
+    pricing: '2026-12-19',
+    welcome: '2026-11-26',
+    blog: '2026-12-19'
 };
 // 这些面向真实搜索词的短语只写入中英首页 JSON-LD，严格遵循新首页可见事实，不进入可见正文，也不写入 meta description。
 const homeSoftwareCopy = {
     en: {
         featureList: [
-            'Auto-save web and local AI chats with full formatting, code blocks, LaTeX equations, tables, and original images',
-            'One-click setup across 18+ leading web and local AI tools including ChatGPT, Claude, Gemini, DeepSeek, Codex, and Claude Code',
-            'Instant cross-AI search, one-click import of official ChatGPT, DeepSeek, and Gemini export ZIPs, and seamless continuation in any AI',
+            'Auto-save and back up web AI and local agent chats with full formatting, code blocks, LaTeX equations, tables, and original images',
+            'One-click setup across 18+ web AI platforms and local agents including ChatGPT, Claude, Gemini, DeepSeek, Codex, and Claude Code',
+            'Cross-AI shared memory via MCP: search past chats offline, import official ChatGPT, DeepSeek, and Gemini export ZIPs, and switch AIs to keep going',
             '100% local private storage with 98% less disk space (under 20 MB per 1 GB of raw chats) and unlimited free core features'
         ],
         keywords: [
-            'AI chat backup',
-            'Export and import ChatGPT, DeepSeek, and Gemini chat history',
-            'Share memory between ChatGPT, Claude, and Codex',
-            'Continue AI conversation in another AI'
+            'auto-save AI chats',
+            'save AI chat history',
+            'cross-AI shared memory',
+            'shared AI memory',
+            'share memory between ChatGPT and Claude',
+            'export ChatGPT DeepSeek Gemini chats',
+            'local MCP memory hub'
         ]
     },
     'zh-CN': {
         featureList: [
-            '边聊边存，全格式无损保存网页与本机 AI 对话（保留图片、LaTeX 公式、代码与表格）',
-            '一键接入 18+ 主流网页 AI（ChatGPT、Claude、Gemini、DeepSeek、豆包、Kimi 等）与本机 Agent（Codex、Claude Code、WorkBuddy、Manus 等）',
-            '跨 AI 全局秒级检索原文，支持一键导入 ChatGPT、DeepSeek、Gemini 官方历史导出包，换任意 AI 无缝续聊',
+            '自动保存并备份网页 AI 与本地 Agent 聊天记录，原貌留存图片、LaTeX 公式、代码与表格',
+            '一键接入 18+ 主流网页 AI（ChatGPT、Claude、Gemini、DeepSeek、豆包、Kimi 等）与本地 Agent（Codex、Claude Code、WorkBuddy、Manus 等）',
+            '跨 AI 共享记忆：全局秒级检索原文，支持一键导入 ChatGPT、DeepSeek、Gemini 官方历史导出包，通过 MCP 换个 AI 也能接着聊',
             '100% 纯本机隐私存储，省 98% 硬盘空间（每 1 GB 原始对话不到 20 MB），基础保存、搜索与导入导出免费不限条数'
         ],
         keywords: [
-            'AI 聊天记录备份与导出',
-            'ChatGPT DeepSeek Gemini 聊天记录导入保存',
-            '跨 AI 记忆同步',
+            '自动保存 AI 对话',
+            '保存 AI 对话',
+            '跨 AI 共享记忆',
+            'AI 共享记忆',
+            'ChatGPT 对话导出与备份',
+            'DeepSeek 聊天记录保存',
+            'MCP 本地记忆中枢',
             '换个 AI 接着聊'
         ]
     }
@@ -74,6 +83,8 @@ const catalogs = Object.fromEntries(locales.map((locale) => [
     JSON.parse(fs.readFileSync(path.join(root, 'locales', `${locale}.json`), 'utf8'))
 ]));
 const updates = JSON.parse(fs.readFileSync(path.join(root, 'updates-data.json'), 'utf8'));
+const blogData = JSON.parse(fs.readFileSync(path.join(root, 'blog-data.json'), 'utf8'));
+const blogPosts = blogData.posts || [];
 const latestDesktopVersion = String(updates.desktopUpdates?.[0]?.version || '').replace(/^v/, '');
 if (!/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(latestDesktopVersion)) {
     throw new Error(`Invalid latest desktop version in updates-data.json: ${updates.desktopUpdates?.[0]?.version}`);
@@ -206,8 +217,8 @@ function escapeAttr(value) {
     return String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }
 
-function updateHead(document, page, locale, dictionary) {
-    const metadata = { ...catalogs.en.meta[page], ...catalogs[locale].meta[page] };
+function updateHead(document, page, locale, dictionary, customMeta = null, blogPost = null) {
+    const metadata = customMeta || { ...catalogs.en.meta[page], ...catalogs[locale].meta[page] };
     const canonical = `${origin}${pathFor(locale, page)}`;
     // 根地址跟随英文静态页；中文使用中文卡片，其他语言暂复用英文图。
     const imageLocale = locale === 'zh-CN' ? 'zh-CN' : 'en';
@@ -227,22 +238,24 @@ function updateHead(document, page, locale, dictionary) {
     if (!title || !canonicalLink) throw new Error(`Missing title or canonical: ${page}`);
     setText(title, metadata.title);
     setAttr(canonicalLink, 'href', canonical);
+    const postCover = blogPost ? pickLocaleField(blogPost.cover, locale) : null;
     for (const [key, value] of Object.entries({
         description: metadata.description,
         language: locale,
+        'og:type': blogPost ? 'article' : 'website',
         'og:url': canonical,
-        'og:image': squareImage,
+        'og:image': postCover ? `${origin}${postCover}` : squareImage,
         'og:image:width': '1024',
         'og:image:height': '1024',
-        'og:image:type': 'image/png',
-        'og:image:alt': 'Chat Memo',
+        'og:image:type': postCover ? 'image/webp' : 'image/png',
+        'og:image:alt': blogPost ? metadata.title : 'Chat Memo',
         'og:title': metadata.title,
         'og:description': metadata.description,
         'og:locale': { en: 'en_US', 'zh-CN': 'zh_CN', ja: 'ja_JP', es: 'es_ES' }[locale],
         'twitter:url': canonical,
         'twitter:card': 'summary_large_image',
-        'twitter:image': twitterImage,
-        'twitter:image:alt': twitterImageAlt,
+        'twitter:image': postCover ? `${origin}${postCover}` : twitterImage,
+        'twitter:image:alt': blogPost ? metadata.title : twitterImageAlt,
         'twitter:title': metadata.title,
         'twitter:description': metadata.description
     })) setMeta(document, key, value);
@@ -259,6 +272,44 @@ function updateHead(document, page, locale, dictionary) {
     }
     if (page === 'welcome' && !jsonLdScripts(head).some((node) => readJsonLd(node)['@type'] === 'FAQPage')) {
         appendMarkup(head, '<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage"}</script>');
+    }
+    if (blogPost && !jsonLdScripts(head).some((node) => readJsonLd(node)['@type'] === 'BlogPosting')) {
+        const postLd = {
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            headline: pickLocaleField(blogPost.title, locale),
+            description: metadata.description,
+            image: `${origin}${postCover}`,
+            datePublished: blogPost.publishedAt,
+            dateModified: blogPost.updatedAt || blogPost.publishedAt,
+            inLanguage: locale,
+            mainEntityOfPage: canonical,
+            author: { '@type': 'Person', name: pickLocaleField(blogPost.author, locale) },
+            publisher: { '@type': 'Organization', name: 'Chat Memo', url: origin }
+        };
+        const breadcrumbLd = {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Chat Memo', item: `${origin}/${locale}/` },
+                { '@type': 'ListItem', position: 2, name: dictionary['nav-blog'] || 'Blog', item: `${origin}/${locale}/blog` },
+                { '@type': 'ListItem', position: 3, name: pickLocaleField(blogPost.title, locale), item: canonical }
+            ]
+        };
+        appendMarkup(head, `<script type="application/ld+json">${JSON.stringify(postLd).replaceAll('<', '\\u003c')}</script>`);
+        appendMarkup(head, `<script type="application/ld+json">${JSON.stringify(breadcrumbLd).replaceAll('<', '\\u003c')}</script>`);
+    }
+    if (page === 'blog' && !jsonLdScripts(head).some((node) => readJsonLd(node)['@type'] === 'Blog')) {
+        const blogLd = {
+            '@context': 'https://schema.org',
+            '@type': 'Blog',
+            name: metadata.title,
+            description: metadata.description,
+            url: canonical,
+            inLanguage: locale,
+            publisher: { '@type': 'Organization', name: 'Chat Memo', url: origin }
+        };
+        appendMarkup(head, `<script type="application/ld+json">${JSON.stringify(blogLd).replaceAll('<', '\\u003c')}</script>`);
     }
     head.childNodes = head.childNodes.filter((node) => {
         if (node.tagName === 'link' && attr(node, 'rel') === 'alternate' && attr(node, 'hreflang')) return false;
@@ -280,7 +331,9 @@ function updateHead(document, page, locale, dictionary) {
     appendMarkup(head, `<link rel="describedby" href="${origin}/llms.txt">`);
 
     for (const node of jsonLdScripts(head)) {
-        writeJsonLd(node, localizedJsonLd(readJsonLd(node), page, locale, dictionary, metadata, canonical, document));
+        const parsed = readJsonLd(node);
+        if (['Blog', 'BlogPosting', 'BreadcrumbList'].includes(parsed['@type'])) continue;
+        writeJsonLd(node, localizedJsonLd(parsed, page, locale, dictionary, metadata, canonical, document));
     }
 }
 
@@ -494,7 +547,8 @@ function localizeAttributesAndText(document, page, locale, dictionary) {
             if (zhSrcset && enSrcset) setAttr(node, 'srcset', locale === 'zh-CN' ? zhSrcset : enSrcset);
             const navPage = attr(node, 'data-nav-page');
             if (navPage !== undefined) {
-                if (navPage === page) setAttr(node, 'aria-current', 'page');
+                const active = navPage === page || (navPage === 'blog' && page.startsWith('blog/'));
+                if (active) setAttr(node, 'aria-current', 'page');
                 else removeAttr(node, 'aria-current');
             }
             if (node.tagName === 'button' && attr(node, 'data-site-locale-option') !== undefined) {
@@ -523,8 +577,9 @@ function localizeAttributesAndText(document, page, locale, dictionary) {
     walk(document);
 }
 
-function render(page, locale, neutral = false) {
-    const document = parse(source[page]);
+function render(page, locale, neutral = false, blogPost = null) {
+    const templateKey = blogPost ? 'blog' : page;
+    const document = parse(source[templateKey]);
     const head = byIdHead(document);
     head.childNodes = head.childNodes.filter(node => !(
         (node.tagName === 'link' && attr(node, 'rel') === 'stylesheet' &&
@@ -549,7 +604,7 @@ function render(page, locale, neutral = false) {
     // 旧 CDN 将工具类插在 head 末尾，保持它与手写样式的覆盖顺序。
     appendMarkup(head, '<link rel="stylesheet" href="/resource/marketing-utilities.css">');
     const catalog = catalogs[locale];
-    const dictionary = translated(catalog, page);
+    const dictionary = translated(catalog, templateKey);
     let htmlElement = null;
     visit(document, (node) => { if (node.tagName === 'html') htmlElement = node; });
     setAttr(htmlElement, 'lang', locale);
@@ -575,6 +630,14 @@ function render(page, locale, neutral = false) {
         setHtml(container, renderUpdates(updates, locale, dictionary));
         setAttr(container, 'data-rendered-locale', locale);
     }
+    if (page === 'blog') {
+        setHtml(byId(document, 'blog-container'), renderBlogIndexHtml(blogPosts, locale, dictionary));
+    }
+    if (blogPost) {
+        const headBox = byId(document, 'blog-page-head');
+        headBox.parentNode.childNodes = headBox.parentNode.childNodes.filter(n => n !== headBox);
+        setHtml(byId(document, 'blog-container'), renderBlogPostHtml(blogPost, locale, dictionary));
+    }
     if (page === 'home') {
         const filmVideo = byId(document, 'cm-film-video');
         if (filmVideo) {
@@ -596,6 +659,7 @@ function render(page, locale, neutral = false) {
     {
         const assets = ['/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/site-chrome.css', '/resource/download-page/dialog.css', '/resource/images/author-wechat.png'];
         if (hasDownloadCta) assets.push('/resource/download-cta.css', '/resource/download-cta.js', '/resource/download-effects.css', '/resource/refraction-bg.js');
+        if (page === 'blog' || blogPost) assets.push('/resource/blog.css', '/resource/refraction-bg.js', '/resource/hero-desktop/poster.webp', '/resource/home-prism/hero-desktop-poster-en.webp');
         if (page === 'downloads') assets.push(
             '/resource/download-page/page.css', '/resource/refraction-bg.js',
             '/resource/download-page/dl-desk-zh.webp', '/resource/download-page/dl-desk-en.webp',
@@ -633,18 +697,24 @@ function render(page, locale, neutral = false) {
             }
         });
     }
-    updateHead(document, page, locale, dictionary);
+    const customMeta = blogPost ? {
+        title: `${pickLocaleField(blogPost.title, locale)} · Chat Memo`,
+        description: pickLocaleField(blogPost.description, locale)
+    } : null;
+    updateHead(document, page, locale, dictionary, customMeta, blogPost);
     // parse5 会把 </html> 后的换行重新归入 body；不保留末尾换行可保证二次生成字节稳定。
     const html = serialize(document).replace(/[ \t]+(?=\n)/g, '').trimEnd();
     const markdown = neutral ? null : renderPageMarkdown({
         page,
         locale,
-        metadata: catalog.meta[page],
+        metadata: customMeta || catalog.meta[page],
         dictionary,
         canonical: `${origin}${pathFor(locale, page)}`,
         proCatalog,
         updatesData: updates,
         welcomeFaqs: page === 'welcome' ? extractWelcomeFaqs(document) : [],
+        blogPosts: page === 'blog' ? blogPosts : [],
+        blogPost,
         homeFacts: page === 'home' ? {
             faqs: extractHomeFaqs(document),
             platforms: extractHomePlatforms(document),
@@ -671,7 +741,14 @@ function latestUpdatesDate() {
 
 function sitemap() {
     const lastmodByPage = { ...pageLastModified, updates: latestUpdatesDate() };
-    const urls = Object.keys(pages).flatMap((page) => locales.map((locale) => {
+    const allSitemapPages = [
+        ...Object.keys(pages),
+        ...blogPosts.map(post => `blog/${post.slug}`)
+    ];
+    for (const post of blogPosts) {
+        lastmodByPage[`blog/${post.slug}`] = post.updatedAt || post.publishedAt;
+    }
+    const urls = allSitemapPages.flatMap((page) => locales.map((locale) => {
         const alternates = locales.map((alternate) => `        <xhtml:link rel="alternate" hreflang="${alternate}" href="${origin}${pathFor(alternate, page)}"/>`);
         const defaultPath = neutralPath(page);
         alternates.push(`        <xhtml:link rel="alternate" hreflang="x-default" href="${origin}${defaultPath}"/>`);
@@ -699,6 +776,21 @@ for (const page of Object.keys(pages)) {
         }
     }
 }
+for (const post of blogPosts) {
+    const page = `blog/${post.slug}`;
+    for (const locale of locales) {
+        const { html, markdown } = render(page, locale, false, post);
+        expected.set(path.join(root, locale, 'blog', `${post.slug}.html`), html);
+        htmlOutputs.push(html);
+        expected.set(path.join(root, markdownPath(locale, page).slice(1)), markdown);
+        if (locale === 'en') {
+            const { html: neutralHtml } = render(page, locale, true, post);
+            expected.set(path.join(root, 'blog', `${post.slug}.html`), neutralHtml);
+            htmlOutputs.push(neutralHtml);
+            expected.set(path.join(root, markdownPath(locale, page, true).slice(1)), markdown);
+        }
+    }
+}
 const utilityCss = await marketingStyles(
     htmlOutputs,
     ['site-nav.js', 'hero-preview.js'].map(file => fs.readFileSync(path.join(root, file), 'utf8'))
@@ -711,7 +803,7 @@ for (const [file, content] of expected) {
 }
 expected.set(path.join(root, utilityPath), utilityCss);
 expected.set(path.join(root, 'sitemap.xml'), sitemap());
-expected.set(path.join(root, 'llms.txt'), renderLlmsTxt(proCatalog));
+expected.set(path.join(root, 'llms.txt'), renderLlmsTxt(proCatalog, blogPosts));
 
 let stale = false;
 for (const [file, output] of expected) {

@@ -1,6 +1,6 @@
-# Chat Memo - Auto-save every AI chat, continue with any AI
+# Chat Memo - Auto-save AI Chats & Share Memory Across AIs
 
-> Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.
+> Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex & agent chats so every AI shares context locally. Featured on Chrome.
 
 - Canonical: https://chatmemo.ai/en/
 - Downloads: https://chatmemo.ai/en/downloads
@@ -8,7 +8,7 @@
 - Updates: https://chatmemo.ai/en/updates
 - Chat Memo launch film (1:21): https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4
 
-## Connect memory across every AI. Turn chats into knowledge you own
+## Auto-save every AI chat. Share memory across every AI
 
 Chat Memo automatically backs up your chats across ChatGPT, Claude, DeepSeek, Codex, and more into private, searchable local memory. Pick up in any AI, review past work, and uncover insights anytime.
 

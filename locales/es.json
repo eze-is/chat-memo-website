@@ -20,6 +20,10 @@
     "downloads": {
       "title": "Descargar Chat Memo · Escritorio y extensiones",
       "description": "Descarga Chat Memo para escritorio o instala la extensión desde las tiendas de Chrome y Microsoft Edge."
+    },
+    "blog": {
+      "title": "Blog · Chat Memo",
+      "description": "Lanzamientos oficiales, arquitectura de memoria compartida entre IAs y guías prácticas de Chat Memo."
     }
   },
   "common": {
@@ -65,7 +69,11 @@
     "hero-chrome-btn": "Instalar extensión",
     "hero-desktop-btn": "Descargar Chat Memo",
     "cta-desc": "Instala Chat Memo en tu equipo o navegador en segundos y convierte cada chat de IA en conocimiento duradero",
-    "prism-cta-title": "Tu memoria te pertenece solo a ti"
+    "prism-cta-title": "Tu memoria te pertenece solo a ti",
+    "nav-resources": "Recursos",
+    "nav-blog": "Blog",
+    "nav-github-docs": "Documentación GitHub",
+    "footer-blog": "Blog"
   },
   "home": {
     "hero-title": "Conecta la memoria de todas tus IAs.<br class=\"cm-br-d\"> Convierte tus chats en conocimiento propio",
@@ -368,5 +376,11 @@
     "download-chrome-badge": "Recomendada · Se actualiza antes",
     "download-chrome-store-name": "Chrome Web Store",
     "download-edge-store-name": "Complementos de Microsoft Edge"
+  },
+  "blog": {
+    "blog-title": "Blog",
+    "blog-subtitle": "Lanzamientos oficiales, ideas sobre memoria entre IAs y flujos de trabajo prácticos.",
+    "blog-read-more": "Leer artículo",
+    "blog-back-to-list": "Todos los artículos"
   }
 }
