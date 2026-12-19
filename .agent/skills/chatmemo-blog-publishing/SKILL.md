@@ -6,7 +6,7 @@ description: >
   触发关键词：发博客、官网博客、博客规范、把文章发到官网、飞书原稿发博客、博客配图、博客 SEO、blog。
 metadata:
   author: 一泽Eze
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Chat Memo 官网博客发布规范
@@ -26,9 +26,10 @@ Chat Memo 官网博客同时服务两类读者：**人类访客**（顺畅沉浸
 | 资产类型 | 规范路径 | 说明 |
 | --- | --- | --- |
 | 文章源稿 | `content/blog/<slug>/<locale>.md` | `<slug>` 使用永久英文语义短语（如 `auto-save-ai-chats-shared-memory`）；遵循官网 `doc/I18N.md` 规范，提供 `zh-CN.md`、`en.md`、`ja.md`、`es.md` 四语地道正文译文 |
-| 多媒体分语策略 | 中文 / 英文两套素材 | `zh-CN.md` 使用中文图片与中文视频；`en.md`、`ja.md`、`es.md` 的文字按目标语言本地化，多媒体素材（封面、配图、视频）统一复用英文版，控制维护成本 |
+| 双套媒体策略（强制） | 中文版 + 纯英文版两套 | **默认制作纯英文素材图**；若官方博客原稿起草于中文，必须同步产出完整的纯英文对应素材（零中文穿帮、动图保持同等动效）。`zh-CN.md` 使用中文图片与中文视频；`en.md`、`ja.md`、`es.md` 及其他非中文语种正文按目标语言本地化，多媒体素材（配图、动图、视频）统一复用纯英文版 |
 | 缺译兜底 | 自动回退 `en.md` | 若临时缺少某一语言译文，构建器自动回退 `en.md` 正文，同时保持页面导航、页脚与 `hreflang` 互链完整 |
-| 文章配图与动图 | `resource/blog/<slug>/` | 使用英文语义化文件名（如 `mcp-cross-ai-connect.webp`），便于图片搜索与长期维护 |
+| 图片与轻动图 | `resource/blog/<slug>/` 与 `resource/blog/<slug>/en/` | 随官网仓库托管于 Cloudflare Pages，中文素材放根目录、英文素材放 `en/` 子目录，两套保持同名英文语义化文件名（如 `01-cross-ai-sync-demo.webp`）；构建时自动注入 `?v=<hash>` 内容指纹并启用 1 年 `immutable` 缓存 |
+| 长视频 / 宣传片 | Cloudflare R2（`https://assets.chatmemo.ai/website/videos/`） | 大体积 MP4 视频存放于 R2（区分 `-zh-` 与 `-en-` 两版），对象需设置 `Cache-Control: public, max-age=31536000, immutable`；文章 Frontmatter 通过 `coverVideo` 引用，构建时自动输出 `VideoObject` JSON-LD |
 
 ### 2. Frontmatter 字段规范
 
@@ -50,9 +51,11 @@ cover: "/resource/home-prism/launch-film-cover.webp"
 
 ### 3. 图片、动图与媒体规范
 
-- **封面图**：优先使用文章对应的官方视觉封面（如发布片原图 `/resource/home-prism/launch-film-cover.webp`），保持 16:10（列表页）与 16:9（文章页）比例，外加细腻 1px 浅边框与轻盈留白。
-- **静态截图**：统一转为高清 WebP，写入真实描述性 `alt`；构建时自动写入显式 `width` / `height` 防止布局抖动（CLS = 0）。封面图高优先级加载（保 LCP），正文图采用 `loading="lazy" decoding="async"`。
-- **动图与演示视频**：小于 1 MB 的轻量动图可直接保留 GIF；超过 1 MB 的大动图转为静音自动循环的 MP4/WebM（`<video autoplay loop muted playsinline>` 并配 WebP 海报帧），显著降低首屏与滚动加载体积，并在 `.md` 镜像中保留清晰媒体链接与说明。
+- **默认英文 + 双套交付**：新建官网或博客素材时默认产出英文版；面向官网官方博客发布中文文章时，始终同步交付 `resource/blog/<slug>/`（中文版）与 `resource/blog/<slug>/en/`（纯英文版）两套同名素材。英文版中界面文案、日期、示例对话与卡片标签全部为纯英文，做到零中文穿帮。
+- **封面图与首屏视频**：列表页封面优先使用文章对应的官方视觉封面（如发布片原图 `/resource/home-prism/launch-film-cover.webp`）；文章详情页支持在 Frontmatter 填写 `coverVideo` 展示首屏播放器（并自动输出 `VideoObject` JSON-LD）。封面图保持 16:10（列表页）与 16:9（文章页）比例，高优先级加载（保 LCP）。
+- **无外框净边**：由于文章页 `.cm-blog-figure` 容器自带 12px 圆角与 1px 细腻边框，所有导出或截取的配图与动图保持干净平齐的画面边缘，去掉原图自带的灰边外框、圆角白角或滚动条，避免渲染后出现双层边框线。
+- **静态截图**：统一转为高清 WebP，写入真实描述性 `alt`；构建时自动写入显式 `width` / `height`（CLS = 0）与 `?v=<hash>` 缓存指纹，正文图采用 `loading="lazy" decoding="async"`。
+- **动图同等动效**：中文版中的动态演示在英文版必须同步制作为多帧循环动图（推荐轻量多帧 WebP，单张控制在 1 MB 以内、首帧具备完整可读内容）；大体积长视频存放于 R2（区分中英两版 MP4），并在 `.md` 镜像中保留清晰媒体链接与说明。
 
 ### 4. Markdown 语法与排版规范
 
@@ -77,7 +80,7 @@ cover: "/resource/home-prism/launch-film-cover.webp"
 
 - **规范链与多语言**：输出 4 语 `hreflang`、`x-default` 与自引用 `canonical`。
 - **社交卡片**：文章页输出 `og:type="article"`、`article:published_time`、`article:modified_time`、`og:image`（含 `og:image:width`、`og:image:height`、`og:image:alt`）与 `twitter:card="summary_large_image"`。
-- **结构化数据与 Agent 镜像**：自动输出 `BlogPosting` + `BreadcrumbList` JSON-LD、同路径 `.md` 镜像，以及按 `updatedAt` 更新的 `sitemap.xml`。
+- **结构化数据与 Agent 镜像**：自动输出 `BlogPosting` + `BreadcrumbList`（含 `coverVideo` 时自动补齐 `VideoObject`）JSON-LD、同路径 `.md` 镜像，以及按 `updatedAt` 更新的 `sitemap.xml`。
 - **自然内链**：在正文中自然链接至 `/downloads`、`/pricing`、`/updates` 及相关博客文章，将博客搜索权重导流给核心产品与下载页。
 
 ### 明确边界（需要避免的事项）
@@ -92,14 +95,15 @@ cover: "/resource/home-prism/launch-film-cover.webp"
 
 ## 分阶段发布工作流
 
-### 阶段 1：采集原稿与整理素材
+### 阶段 1：采集原稿与准备双套素材
 1. 从飞书文档或用户提供的 Markdown 原稿完整提取正文与全部图片/动图。
-2. 过滤纯站外元素（如公众号关注二维码），将有效静态图压缩为语义化命名的 WebP，大 GIF 转为静音循环视频 + 海报帧，存入 `resource/blog/<slug>/`。
-3. 按 Frontmatter 与标准 Markdown 规范写入 `content/blog/<slug>/zh-CN.md`。
+2. 过滤纯站外元素（如公众号关注二维码），将中文静态图与动图转为净边、语义化命名的 WebP 存入 `resource/blog/<slug>/`；长视频上传至 R2 并配置 1 年 `immutable` 缓存头。
+3. 同步制作同名、零中文穿帮的纯英文素材存入 `resource/blog/<slug>/en/`，确保中文版每一张动图在英文版同样是多帧动画 WebP。
+4. 按 Frontmatter 与标准 Markdown 规范写入 `content/blog/<slug>/zh-CN.md`。
 
 ### 阶段 2：多语言与 SEO 补齐
-1. 生成或校对 `en.md`（重点发布文章可同步补齐 `ja.md`、`es.md`），保证标题、摘要、图片 `alt` 与正文自然地道。
-2. 核对自然内链（下载页、定价页、更新日志）、封面图路径与 `updatedAt`。
+1. 按官网 `doc/I18N.md` 规范生成 `en.md`、`ja.md`、`es.md`，正文、标题、摘要与 `alt` 按目标语言地道本地化，配图与视频统一引用纯英文版（社交卡片可按语种引用本地化版）。
+2. 核对自然内链（下载页、定价页、更新日志）、封面图/视频路径与 `updatedAt`。
 
 ### 阶段 3：静态构建与自动化校验
 在 `website/` 根目录运行并确保全部通过：
@@ -113,7 +117,7 @@ npm test
 ### 阶段 4：实机视觉验收
 启动本地静态预览服务，在 Ego Lite 中逐屏核验并查看截图：
 - 列表页：居中 Prism Hero、封面清晰度、无框排版、短页 Footer 贴底；
-- 详情页：首屏层次、全部实机配图加载完整、大动图流畅循环、标准浅灰代码块复制正常、移动端（390px）与桌面端（1440px）无横向溢出。
+- 详情页：中英文对照核验首屏层次、全部实机配图加载完整、英文版零中文穿帮、中英文对应动图均正常循环、无双层外框线、标准浅灰代码块复制正常、移动端（390px）与桌面端（1440px）无横向溢出。
 
 ---
 
