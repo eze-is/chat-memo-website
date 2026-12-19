@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { parseFragment } from 'parse5';
 import { formatPublicPrice } from './pro-pricing.mjs';
-import { pickLocaleField, renderBlogIndexMarkdown, renderBlogPostMarkdown } from './blog-renderer.mjs';
+import { pickPostLocale, renderBlogIndexMarkdown, renderBlogPostMarkdown } from './blog-renderer.mjs';
 
 const appPresentation = JSON.parse(readFileSync(new URL('../resource/pro-plan-presentation.json', import.meta.url), 'utf8'));
 const origin = 'https://chatmemo.ai';
@@ -341,10 +341,14 @@ export function renderPageMarkdown({ page, locale, metadata, dictionary, canonic
 }
 
 export function renderLlmsTxt(proCatalog, blogPosts = []) {
-    const blogLines = blogPosts.flatMap(post => [
-        `- [${pickLocaleField(post.title, 'en')}](${origin}/en/blog/${post.slug}.md) (${post.publishedAt}): ${pickLocaleField(post.description, 'en')}`,
-        `- [${pickLocaleField(post.title, 'zh-CN')}](${origin}/zh-CN/blog/${post.slug}.md) (${post.publishedAt}): ${pickLocaleField(post.description, 'zh-CN')}`
-    ]).join('\n');
+    const blogLines = blogPosts.flatMap((post) => {
+        const en = pickPostLocale(post, 'en');
+        const zh = pickPostLocale(post, 'zh-CN');
+        return [
+            `- [${en.title}](${origin}/en/blog/${post.slug}.md) (${post.publishedAt}): ${en.description}`,
+            `- [${zh.title}](${origin}/zh-CN/blog/${post.slug}.md) (${post.publishedAt}): ${zh.description}`
+        ];
+    }).join('\n');
     const globalPrice = formatPublicPrice(proCatalog, 'global', 'en');
     const cnPrice = formatPublicPrice(proCatalog, 'cn', 'en');
     const cnOffer = proCatalog.offer.prices.find(item => item.market === 'cn');

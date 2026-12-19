@@ -47,7 +47,7 @@ Chat Memo is not limited to a fixed list of workflows. Here are common starting 
 - [Blog (English)](https://chatmemo.ai/en/blog.md): Official product launches and cross-AI memory notes.
 - [博客 (简体中文)](https://chatmemo.ai/zh-CN/blog.md): 官方产品发布文章与跨 AI 记忆深度思考。
 - [Chat Memo: Auto-Save Every AI Chat, Let Every AI Share Your Memory](https://chatmemo.ai/en/blog/auto-save-ai-chats-shared-memory.md) (2026-12-17): Connect 18+ web AIs and local coding agents into one 100% local memory hub. Preserve full original conversations—not lossy summaries—so every AI shares your context via MCP.
-- [Chat Memo：自动保存 AI 对话，让所有 AI 共享记忆](https://chatmemo.ai/zh-CN/blog/auto-save-ai-chats-shared-memory.md) (2026-12-17): 打通 18+ 全球主流网页 AI 与本地 Agent 对话，保留完整原始上下文而非有损摘要，100% 存储在自己电脑本地，让所有 AI 共享记忆。
+- [Chat Memo：自动保存 AI 对话，让所有 AI 共享记忆](https://chatmemo.ai/zh-CN/blog/auto-save-ai-chats-shared-memory.md) (2026-12-17): 一键打通 18+ 全球主流网页 AI 与本地 Agent 对话，保留完整原始上下文而非有损摘要，100% 存储在自己电脑本地，让所有 AI 共享记忆。
 - [Getting Started (English)](https://chatmemo.ai/en/welcome.md): Extension quick start guide and FAQ.
 - [入门指南 (简体中文)](https://chatmemo.ai/zh-CN/welcome.md): 浏览器插件快速上手与常见问题。
 

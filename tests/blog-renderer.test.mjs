@@ -1,17 +1,34 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
-import { renderBlogPostHtml, renderBlogPostMarkdown } from '../scripts/blog-renderer.mjs';
+import {
+    loadBlogPosts,
+    parseFrontmatter,
+    readImageSize,
+    renderBlogPostMarkdown,
+    renderMarkdownToHtml,
+    resolveSafeAssetPath,
+    slugifyHeading
+} from '../scripts/blog-renderer.mjs';
 
-const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const post = JSON.parse(read('blog-data.json')).posts.find(p => p.slug === 'auto-save-ai-chats-shared-memory');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (file) => readFileSync(path.join(root, file), 'utf8');
+const posts = loadBlogPosts(root);
+const post = posts.find((p) => p.slug === 'auto-save-ai-chats-shared-memory');
 
-test('博客列表与详情直接接共享页脚，四语配图与 Markdown 镜像一致', () => {
+test('纯 Markdown 博客管线：列表与详情直连页脚、官方封面、OG 文章元数据、31 张配图、llms.txt 与 .md 镜像一致', () => {
+    assert.ok(post, 'launch post loaded from content/blog/<slug>/*.md');
+    const llms = read('llms.txt');
+    assert.match(llms, /\[Chat Memo: Auto-Save Every AI Chat, Let Every AI Share Your Memory\]\(https:\/\/chatmemo\.ai\/en\/blog\/auto-save-ai-chats-shared-memory\.md\)/);
+    assert.match(llms, /\[Chat Memo：自动保存 AI 对话，让所有 AI 共享记忆\]\(https:\/\/chatmemo\.ai\/zh-CN\/blog\/auto-save-ai-chats-shared-memory\.md\)/);
+
     for (const locale of ['', 'zh-CN', 'en', 'ja', 'es']) {
-        const prefix = locale ? locale + '/' : '';
-        const detail = prefix + 'blog/' + post.slug;
-        for (const file of [prefix + 'blog.html', detail + '.html']) {
+        const prefix = locale ? `${locale}/` : '';
+        const detail = `${prefix}blog/${post.slug}`;
+        for (const file of [`${prefix}blog.html`, `${detail}.html`]) {
             const html = read(file);
             assert.doesNotMatch(html, /id="cta"|\/resource\/download-cta\./, file);
             assert.match(html, /<\/main>\s*<div id="footer-container">\s*(?:<!--[\s\S]*?-->)?\s*<footer class="cm-site-footer /, file);
@@ -19,66 +36,116 @@ test('博客列表与详情直接接共享页脚，四语配图与 Markdown 镜�
             assert.match(html, /\/resource\/home-prism\/launch-film-cover\.webp/, file);
         }
         const lang = locale || 'en';
+        // 列表页 Blog JSON-LD 必须与页面语言一致
+        const indexHtml = read(`${prefix}blog.html`);
+        assert.match(indexHtml, new RegExp(`"@type":"Blog"[^<]*"url":"https://chatmemo\\.ai/${lang}/blog"[^<]*"inLanguage":"${lang}"`));
+
         const canonical = `https://chatmemo.ai/${lang}/blog/${post.slug}`;
-        const md = read(detail + '.md');
+        const md = read(`${detail}.md`);
         assert.equal(md, renderBlogPostMarkdown(post, lang, canonical));
-        const html = read(detail + '.html');
-        const figures = [...html.matchAll(/<figure class="cm-blog-figure">\s*<img src="([^"]+)" alt="([^"]+)"[^>]*loading="lazy" decoding="async"/g)];
-        assert.equal(figures.length, 4);
-        for (const [, src, alt] of figures) {
-            assert.ok(src.endsWith(lang === 'zh-CN' ? '-zh.webp' : '-en.webp'));
-            assert.equal(readFileSync(new URL('..' + src, import.meta.url)).toString('ascii', 8, 12), 'WEBP');
-            assert.ok(md.includes(`![${alt}](https://chatmemo.ai${src})`));
+        // 日语/西语 Markdown 内链与 HTML 保持同语言路由
+        assert.ok(md.includes(`https://chatmemo.ai/${lang}/downloads`), `${detail}.md internal downloads link`);
+
+        const html = read(`${detail}.html`);
+        assert.match(html, /property="og:type" content="article"/);
+        assert.match(html, /property="article:published_time" content="2026-12-17"/);
+        assert.match(html, /property="article:modified_time" content="2026-12-19"/);
+        assert.match(html, /<h2 id="[^"]+">/);
+        assert.match(html, /<video controls="" preload="metadata" playsinline=""/);
+
+        const expectedContentLang = lang === 'zh-CN' ? 'zh-CN' : 'en';
+        assert.match(html, new RegExp(`"@type":"BlogPosting"[^<]*"inLanguage":"${expectedContentLang}"`));
+
+        const figures = [...html.matchAll(/<figure class="cm-blog-figure">\s*<img src="([^"]+)" alt="([^"]+)" width="(\d+)" height="(\d+)" loading="lazy" decoding="async"/g)];
+        assert.equal(figures.length, 31, `${detail} should have 31 figures`);
+        for (const [, src, alt, w, h] of figures) {
+            assert.ok(Number(w) > 0 && Number(h) > 0, `valid dimensions for ${src}`);
+            assert.ok(readImageSize(src, root), `image exists on disk: ${src}`);
+            assert.ok(md.includes(`https://chatmemo.ai${src}`), `md includes ${src}`);
+            assert.ok(alt.length > 0, `non-empty alt for ${src}`);
         }
-        assert.match(html, /<strong>[^<]+<\/strong>/);
-        assert.match(html, /<code>MCP<\/code>/);
     }
 });
 
-function example(blocks) {
-    return { ...post, sections: { en: [{ heading: 'Example', blocks }] } };
-}
+test('YAML Frontmatter 解析支持行尾注释、含逗号引号数组与正文分离', () => {
+    const { data, body } = parseFrontmatter(`---
+title: "Hello: World"
+seoTitle: "SEO Title" # optional comment
+tags: ["A, B", "C"]
+publishedAt: "2026-12-17"
+---
 
-test('行内格式只生成安全标签，代码、原始 HTML 和非 HTTPS 地址保持字面内容', () => {
-    const article = example([
-        { type: 'p', text: '**A & B** `**literal**` [docs](https://example.org/?a=1&b=2)' },
-        { type: 'p', text: '<script>alert(1)</script> **<img onerror="x">** [x](javascript:alert) [y](data:text/html,foo)' },
-        { type: 'quote', text: '[<svg onload=x>](https://example.org/"onload="x)' },
-        { type: 'prompt', text: '**literal** [docs](https://example.org) </code>' }
-    ]);
-    const html = renderBlogPostHtml(article, 'en', {});
+Body paragraph.`);
+    assert.equal(data.title, 'Hello: World');
+    assert.equal(data.seoTitle, 'SEO Title');
+    assert.deepEqual(data.tags, ['A, B', 'C']);
+    assert.equal(data.publishedAt, '2026-12-17');
+    assert.equal(body, 'Body paragraph.');
+});
+
+test('Markdown 解析器对四反引号、含空格图片与弯引号绝不死循环', () => {
+    const tricky = [
+        '````md Demo',
+        '```js',
+        'console.log(1)',
+        '```',
+        '````',
+        '',
+        '![alt](/resource/no space.webp)',
+        '',
+        '![alt](/resource/demo.webp “弯引号说明”)'
+    ].join('\n');
+    const html = renderMarkdownToHtml(tricky, { locale: 'zh-CN', root, strictAssets: false });
+    assert.ok(html.includes('console.log(1)'));
+    assert.ok(html.includes('<p>![alt](/resource/no space.webp)</p>'));
+    assert.ok(html.includes('弯引号说明'));
+});
+
+test('素材路径校验严格拦截目录穿越（..），防止读取 resource 外文件', () => {
+    const subRoot = path.join(root, 'content');
+    assert.equal(resolveSafeAssetPath('/resource/../home-prism/launch-film-cover.webp', root), null);
+    assert.equal(readImageSize('/resource/../../resource/home-prism/launch-film-cover.webp', subRoot), null);
+    assert.throws(() => renderMarkdownToHtml('![x](/resource/../icons/logo.png)', { locale: 'en', root }));
+});
+
+test('H2 锚点基于标题内容确定性生成，前置插节不改变已有锚点', () => {
+    const html1 = renderMarkdownToHtml('## Core Feature\n\n## Core Feature', { locale: 'en', root, strictAssets: false });
+    const html2 = renderMarkdownToHtml('## New Intro\n\n## Core Feature\n\n## Core Feature', { locale: 'en', root, strictAssets: false });
+    assert.ok(html1.includes('<h2 id="core-feature">'));
+    assert.ok(html1.includes('<h2 id="core-feature-2">'));
+    assert.ok(html2.includes('<h2 id="core-feature">'));
+    assert.ok(html2.includes('<h2 id="core-feature-2">'));
+    assert.equal(slugifyHeading('各家 AI 都有记忆？', new Set()), '各家-ai-都有记忆');
+});
+
+test('行内 Markdown 只生成安全标签，拒绝脚本、危险协议与双斜杠外链', () => {
+    const md = [
+        '**A & B** `**literal**` [docs](https://example.org/?a=1&b=2) [dl](/zh-CN/downloads) [bad](//evil.example/x)',
+        '',
+        '<script>alert(1)</script> **<img onerror="x">** [x](javascript:alert) [y](data:text/html,foo)',
+        '',
+        '```prompt Sample',
+        '[code-link](/en/downloads) </code>',
+        '```'
+    ].join('\n');
+    const html = renderMarkdownToHtml(md, { locale: 'en', root, strictAssets: false });
     assert.match(html, /<strong>A &amp; B<\/strong> <code>\*\*literal\*\*<\/code>/);
-    assert.ok(html.includes('<a href="https://example.org/?a=1&amp;b=2">docs</a>'));
-    assert.ok(html.includes('<pre><code>**literal** [docs](https://example.org) &lt;/code&gt;</code></pre>'));
+    assert.ok(html.includes('<a href="https://example.org/?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">docs</a>'));
+    assert.ok(html.includes('<a href="/zh-CN/downloads">dl</a>'));
+    assert.ok(!html.includes('href="//evil.example/x"'));
     const links = [];
     function visit(node) {
         assert.ok(!['script', 'svg'].includes(node.tagName));
-        assert.ok(!node.attrs?.some(a => a.name.startsWith('on')));
-        if (node.tagName === 'a') links.push(node.attrs.find(a => a.name === 'href').value);
+        assert.ok(!node.attrs?.some((a) => a.name.startsWith('on')));
+        if (node.tagName === 'a') links.push(node.attrs.find((a) => a.name === 'href').value);
         node.childNodes?.forEach(visit);
     }
     visit(parse(html));
-    assert.deepEqual(links, ['/en/blog', 'https://example.org/?a=1&b=2']);
-});
+    assert.deepEqual(links, ['https://example.org/?a=1&b=2', '/zh-CN/downloads']);
 
-test('表格、有序列表、代码和本地化插图支持双格式输出', () => {
-    const article = example([
-        { type: 'h4', text: 'Steps' },
-        { type: 'ol', items: ['**Connect**', 'Search'] },
-        { type: 'table', headers: ['Name', 'Value'], rows: [['A|B', '`MCP`']] },
-        { type: 'hr' },
-        { type: 'code', text: 'a < b' },
-        { type: 'image', src: { 'zh-CN': '/resource/demo-zh.webp', en: '/resource/demo-en.webp' }, alt: '[demo]', caption: 'A & B' }
-    ]);
-    const html = renderBlogPostHtml(article, 'zh-CN', {});
-    assert.ok(html.includes('<h4>Steps</h4>'));
-    assert.ok(html.includes('<ol><li><strong>Connect</strong></li><li>Search</li></ol>'));
-    assert.ok(html.includes('<td>A|B</td><td><code>MCP</code></td>'));
-    assert.ok(html.includes('<pre><code>a &lt; b</code></pre>'));
-    assert.ok(html.includes('src="/resource/demo-zh.webp"'));
-    assert.ok(html.includes('<figcaption>A &amp; B</figcaption>'));
-    const md = renderBlogPostMarkdown(article, 'es', 'https://chatmemo.ai/es/blog/example');
-    assert.ok(md.includes('#### Steps\n\n1. **Connect**\n2. Search'));
-    assert.ok(md.includes('| A\\|B | `MCP` |\n\n---\n\n'));
-    assert.ok(md.includes('![\\[demo\\]](https://chatmemo.ai/resource/demo-en.webp)\n\nA & B'));
+    // Markdown 镜像不改写代码块内的示例链接
+    const fakePost = { slug: 'demo', publishedAt: '2026-12-17', updatedAt: '2026-12-17', locales: { en: { title: 'Demo', description: 'Desc', author: 'Eze', body: md } } };
+    const mdOut = renderBlogPostMarkdown(fakePost, 'ja', 'https://chatmemo.ai/ja/blog/demo');
+    assert.ok(mdOut.includes('[code-link](/en/downloads)'));
+    assert.ok(mdOut.includes('[dl](https://chatmemo.ai/ja/downloads)'));
 });

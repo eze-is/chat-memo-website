@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parse, parseFragment, serialize } from 'parse5';
+import { loadBlogPosts } from '../scripts/blog-renderer.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const origin = 'https://chatmemo.ai';
@@ -183,8 +184,8 @@ test('四语更新记录在初始 HTML 中完整可见，结构化 FAQ 与正文
 test('sitemap 只列全部公开页与博客 canonical，并带与页面一致的 hreflang', () => {
     const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
     assert.match(sitemap, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
-    const blogData = JSON.parse(fs.readFileSync(path.join(root, 'blog-data.json'), 'utf8'));
-    const sitemapPages = [...Object.keys(pages), 'blog', ...(blogData.posts || []).map((post) => `blog/${post.slug}`)];
+    const blogPosts = loadBlogPosts(root);
+    const sitemapPages = [...Object.keys(pages), 'blog', ...blogPosts.map((post) => `blog/${post.slug}`)];
     const blocks = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1]);
     const expected = sitemapPages.flatMap((page) => locales.map((locale) => `${origin}${route(locale, page)}`));
     const locations = blocks.map((block) => block.match(/<loc>([^<]+)<\/loc>/)[1]);

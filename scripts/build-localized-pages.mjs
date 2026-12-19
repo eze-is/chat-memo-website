@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { parse, parseFragment, serialize } from 'parse5';
 import { loadCatalog, pricingMarkup, publicOffers } from './pro-pricing.mjs';
 import { markdownPath, renderLlmsTxt, renderPageMarkdown } from './agent-markdown.mjs';
-import { pickLocaleField, renderBlogIndexHtml, renderBlogPostHtml } from './blog-renderer.mjs';
+import { loadBlogPosts, pickPostLocale, readImageSize, renderBlogIndexHtml, renderBlogPostHtml } from './blog-renderer.mjs';
 import { i18nSource, earlyLanguageScript, analyticsScript } from './site-entry.mjs';
 import { marketingStyles } from './marketing-styles.mjs';
 
@@ -83,8 +83,7 @@ const catalogs = Object.fromEntries(locales.map((locale) => [
     JSON.parse(fs.readFileSync(path.join(root, 'locales', `${locale}.json`), 'utf8'))
 ]));
 const updates = JSON.parse(fs.readFileSync(path.join(root, 'updates-data.json'), 'utf8'));
-const blogData = JSON.parse(fs.readFileSync(path.join(root, 'blog-data.json'), 'utf8'));
-const blogPosts = blogData.posts || [];
+const blogPosts = loadBlogPosts(root);
 const latestDesktopVersion = String(updates.desktopUpdates?.[0]?.version || '').replace(/^v/, '');
 if (!/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(latestDesktopVersion)) {
     throw new Error(`Invalid latest desktop version in updates-data.json: ${updates.desktopUpdates?.[0]?.version}`);
@@ -201,7 +200,7 @@ function setMeta(document, key, value) {
     if (target) {
         setAttr(target, 'content', value);
     } else {
-        const kind = key.startsWith('og:') || key.startsWith('twitter:') ? 'property' : 'name';
+        const kind = key.startsWith('og:') || key.startsWith('twitter:') || key.startsWith('article:') ? 'property' : 'name';
         appendMarkup(byIdHead(document), `<meta ${kind}="${key}" content="${escapeAttr(value)}">`);
     }
 }
@@ -238,16 +237,18 @@ function updateHead(document, page, locale, dictionary, customMeta = null, blogP
     if (!title || !canonicalLink) throw new Error(`Missing title or canonical: ${page}`);
     setText(title, metadata.title);
     setAttr(canonicalLink, 'href', canonical);
-    const postCover = blogPost ? pickLocaleField(blogPost.cover, locale) : null;
-    for (const [key, value] of Object.entries({
+    const blogEntry = blogPost ? pickPostLocale(blogPost, locale) : null;
+    const postCover = blogEntry?.cover || null;
+    const coverDims = postCover ? readImageSize(postCover, root) : null;
+    const metaMap = {
         description: metadata.description,
         language: locale,
         'og:type': blogPost ? 'article' : 'website',
         'og:url': canonical,
         'og:image': postCover ? `${origin}${postCover}` : squareImage,
-        'og:image:width': '1024',
-        'og:image:height': '1024',
-        'og:image:type': postCover ? 'image/webp' : 'image/png',
+        'og:image:width': coverDims ? String(coverDims.width) : '1024',
+        'og:image:height': coverDims ? String(coverDims.height) : '1024',
+        'og:image:type': coverDims ? coverDims.mime : (postCover ? 'image/webp' : 'image/png'),
         'og:image:alt': blogPost ? metadata.title : 'Chat Memo',
         'og:title': metadata.title,
         'og:description': metadata.description,
@@ -258,7 +259,12 @@ function updateHead(document, page, locale, dictionary, customMeta = null, blogP
         'twitter:image:alt': blogPost ? metadata.title : twitterImageAlt,
         'twitter:title': metadata.title,
         'twitter:description': metadata.description
-    })) setMeta(document, key, value);
+    };
+    if (blogPost) {
+        metaMap['article:published_time'] = blogPost.publishedAt;
+        metaMap['article:modified_time'] = blogEntry.updatedAt || blogPost.updatedAt || blogPost.publishedAt;
+    }
+    for (const [key, value] of Object.entries(metaMap)) setMeta(document, key, value);
 
     // 放在重写 hreflang 之前，避免脚本落在语言链接之后、下次生成又被挪到前面。
     if (page === 'home' && !jsonLdScripts(head).some((node) => readJsonLd(node)['@type'] === 'Organization')) {
@@ -273,18 +279,25 @@ function updateHead(document, page, locale, dictionary, customMeta = null, blogP
     if (page === 'welcome' && !jsonLdScripts(head).some((node) => readJsonLd(node)['@type'] === 'FAQPage')) {
         appendMarkup(head, '<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage"}</script>');
     }
-    if (blogPost && !jsonLdScripts(head).some((node) => readJsonLd(node)['@type'] === 'BlogPosting')) {
+    if (blogPost) {
+        head.childNodes = head.childNodes.filter((node) => {
+            if (node.tagName !== 'script' || attr(node, 'type') !== 'application/ld+json') return true;
+            const kind = readJsonLd(node)['@type'];
+            return kind !== 'Blog' && kind !== 'BlogPosting' && kind !== 'BreadcrumbList';
+        });
         const postLd = {
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
-            headline: pickLocaleField(blogPost.title, locale),
+            headline: blogEntry.title,
             description: metadata.description,
-            image: `${origin}${postCover}`,
+            image: postCover ? `${origin}${postCover}` : squareImage,
             datePublished: blogPost.publishedAt,
-            dateModified: blogPost.updatedAt || blogPost.publishedAt,
-            inLanguage: locale,
+            dateModified: blogEntry.updatedAt || blogPost.updatedAt || blogPost.publishedAt,
+            inLanguage: blogEntry.contentLocale || locale,
             mainEntityOfPage: canonical,
-            author: { '@type': 'Person', name: pickLocaleField(blogPost.author, locale) },
+            ...(blogEntry.category ? { articleSection: blogEntry.category } : {}),
+            ...(blogEntry.tags?.length ? { keywords: blogEntry.tags.join(', ') } : {}),
+            author: { '@type': 'Person', name: blogEntry.author },
             publisher: { '@type': 'Organization', name: 'Chat Memo', url: origin }
         };
         const breadcrumbLd = {
@@ -293,13 +306,17 @@ function updateHead(document, page, locale, dictionary, customMeta = null, blogP
             itemListElement: [
                 { '@type': 'ListItem', position: 1, name: 'Chat Memo', item: `${origin}/${locale}/` },
                 { '@type': 'ListItem', position: 2, name: dictionary['nav-blog'] || 'Blog', item: `${origin}/${locale}/blog` },
-                { '@type': 'ListItem', position: 3, name: pickLocaleField(blogPost.title, locale), item: canonical }
+                { '@type': 'ListItem', position: 3, name: blogEntry.title, item: canonical }
             ]
         };
         appendMarkup(head, `<script type="application/ld+json">${JSON.stringify(postLd).replaceAll('<', '\\u003c')}</script>`);
         appendMarkup(head, `<script type="application/ld+json">${JSON.stringify(breadcrumbLd).replaceAll('<', '\\u003c')}</script>`);
     }
-    if (page === 'blog' && !jsonLdScripts(head).some((node) => readJsonLd(node)['@type'] === 'Blog')) {
+    if (page === 'blog') {
+        head.childNodes = head.childNodes.filter((node) => {
+            if (node.tagName !== 'script' || attr(node, 'type') !== 'application/ld+json') return true;
+            return readJsonLd(node)['@type'] !== 'Blog';
+        });
         const blogLd = {
             '@context': 'https://schema.org',
             '@type': 'Blog',
@@ -631,12 +648,12 @@ function render(page, locale, neutral = false, blogPost = null) {
         setAttr(container, 'data-rendered-locale', locale);
     }
     if (page === 'blog') {
-        setHtml(byId(document, 'blog-container'), renderBlogIndexHtml(blogPosts, locale, dictionary));
+        setHtml(byId(document, 'blog-container'), renderBlogIndexHtml(blogPosts, locale, root));
     }
     if (blogPost) {
         const headBox = byId(document, 'blog-page-head');
         headBox.parentNode.childNodes = headBox.parentNode.childNodes.filter(n => n !== headBox);
-        setHtml(byId(document, 'blog-container'), renderBlogPostHtml(blogPost, locale, dictionary));
+        setHtml(byId(document, 'blog-container'), renderBlogPostHtml(blogPost, locale, dictionary, root));
     }
     if (page === 'home') {
         const filmVideo = byId(document, 'cm-film-video');
@@ -697,9 +714,10 @@ function render(page, locale, neutral = false, blogPost = null) {
             }
         });
     }
-    const customMeta = blogPost ? {
-        title: `${pickLocaleField(blogPost.title, locale)} · Chat Memo`,
-        description: pickLocaleField(blogPost.description, locale)
+    const blogEntryForMeta = blogPost ? pickPostLocale(blogPost, locale) : null;
+    const customMeta = blogEntryForMeta ? {
+        title: `${blogEntryForMeta.seoTitle || blogEntryForMeta.title} · Chat Memo`,
+        description: blogEntryForMeta.description
     } : null;
     updateHead(document, page, locale, dictionary, customMeta, blogPost);
     // parse5 会把 </html> 后的换行重新归入 body；不保留末尾换行可保证二次生成字节稳定。
