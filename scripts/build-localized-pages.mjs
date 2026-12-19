@@ -285,7 +285,7 @@ function updateHead(document, page, locale, dictionary, customMeta = null, blogP
         head.childNodes = head.childNodes.filter((node) => {
             if (node.tagName !== 'script' || attr(node, 'type') !== 'application/ld+json') return true;
             const kind = readJsonLd(node)['@type'];
-            return kind !== 'Blog' && kind !== 'BlogPosting' && kind !== 'BreadcrumbList';
+            return kind !== 'Blog' && kind !== 'BlogPosting' && kind !== 'BreadcrumbList' && kind !== 'VideoObject';
         });
         const postLd = {
             '@context': 'https://schema.org',
@@ -313,6 +313,23 @@ function updateHead(document, page, locale, dictionary, customMeta = null, blogP
         };
         appendMarkup(head, `<script type="application/ld+json">${JSON.stringify(postLd).replaceAll('<', '\\u003c')}</script>`);
         appendMarkup(head, `<script type="application/ld+json">${JSON.stringify(breadcrumbLd).replaceAll('<', '\\u003c')}</script>`);
+        if (blogEntry.coverVideo) {
+            const filmSpec = launchFilmFor(locale);
+            const videoLd = {
+                '@context': 'https://schema.org',
+                '@type': 'VideoObject',
+                name: blogEntry.coverVideoLabel || blogEntry.title,
+                description: metadata.description,
+                thumbnailUrl: postCover ? `${origin}${postCover}` : `${origin}${filmSpec.thumbnailPath}`,
+                uploadDate: blogPost.publishedAt,
+                duration: filmSpec.duration,
+                contentUrl: blogEntry.coverVideo,
+                embedUrl: canonical,
+                inLanguage: blogEntry.contentLocale || locale,
+                publisher: { '@type': 'Organization', name: 'Chat Memo', url: origin }
+            };
+            appendMarkup(head, `<script type="application/ld+json">${JSON.stringify(videoLd).replaceAll('<', '\\u003c')}</script>`);
+        }
     }
     if (page === 'blog') {
         head.childNodes = head.childNodes.filter((node) => {
@@ -352,6 +369,7 @@ function updateHead(document, page, locale, dictionary, customMeta = null, blogP
     for (const node of jsonLdScripts(head)) {
         const parsed = readJsonLd(node);
         if (['Blog', 'BlogPosting', 'BreadcrumbList'].includes(parsed['@type'])) continue;
+        if (blogPost && parsed['@type'] === 'VideoObject') continue;
         writeJsonLd(node, localizedJsonLd(parsed, page, locale, dictionary, metadata, canonical, document));
     }
 }
@@ -678,7 +696,23 @@ function render(page, locale, neutral = false, blogPost = null) {
     {
         const assets = ['/site-i18n.js', '/site-nav.js', '/site-download.js', '/resource/site-chrome.css', '/resource/download-page/dialog.css', '/resource/images/author-wechat.png'];
         if (hasDownloadCta) assets.push('/resource/download-cta.css', '/resource/download-cta.js', '/resource/download-effects.css', '/resource/refraction-bg.js');
-        if (page === 'blog' || blogPost) assets.push('/resource/blog.css', '/resource/refraction-bg.js', '/resource/hero-desktop/poster.webp', '/resource/home-prism/hero-desktop-poster-en.webp');
+        if (page === 'blog' || blogPost) {
+            assets.push(
+                '/resource/blog.css', '/resource/refraction-bg.js',
+                '/resource/hero-desktop/poster.webp', '/resource/home-prism/hero-desktop-poster-en.webp',
+                '/resource/home-prism/launch-film-cover.webp', '/resource/images/avatar.jpg'
+            );
+            // 配合 _headers 对 /resource/blog/* 与社交卡片启用长缓存，为每张博客静态素材注入内容指纹。
+            const collectBlogAssets = (dir, webPrefix) => {
+                if (!fs.existsSync(dir)) return;
+                for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                    if (entry.isDirectory()) collectBlogAssets(path.join(dir, entry.name), `${webPrefix}/${entry.name}`);
+                    else if (/\.(webp|jpg|jpeg|png|gif|svg)$/i.test(entry.name)) assets.push(`${webPrefix}/${entry.name}`);
+                }
+            };
+            collectBlogAssets(path.join(root, 'resource', 'blog'), '/resource/blog');
+            collectBlogAssets(path.join(root, 'resource', 'social'), '/resource/social');
+        }
         if (page === 'downloads') assets.push(
             '/resource/download-page/page.css', '/resource/refraction-bg.js',
             '/resource/download-page/dl-desk-zh.webp', '/resource/download-page/dl-desk-en.webp',

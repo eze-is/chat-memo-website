@@ -51,14 +51,17 @@ test('纯 Markdown 博客管线：列表与详情直连页脚、官方封面、O
         assert.match(html, /property="article:published_time" content="2026-12-17"/);
         assert.match(html, /property="article:modified_time" content="2026-12-19"/);
         assert.match(html, /<h2 id="[^"]+">/);
-        assert.match(html, /<figure class="cm-blog-cover cm-blog-video">\s*<video controls="" preload="metadata" playsinline="" poster="\/resource\/home-prism\/launch-film-cover\.webp"/);
+        assert.match(html, /<figure class="cm-blog-cover cm-blog-video">\s*<video controls="" preload="metadata" playsinline="" poster="\/resource\/home-prism\/launch-film-cover\.webp\?v=[a-f0-9]{12}"/);
 
         const expectedContentLang = lang;
         assert.match(html, new RegExp(`"@type":"BlogPosting"[^<]*"inLanguage":"${expectedContentLang}"`));
+        assert.match(html, new RegExp(`"@type":"VideoObject"[^<]*"contentUrl":"https://assets\\.chatmemo\\.ai/website/videos/launch-film-[^"]+\\.mp4"[^<]*"inLanguage":"${expectedContentLang}"`));
 
         const figures = [...html.matchAll(/<figure class="cm-blog-figure">\s*<img src="([^"]+)" alt="([^"]+)" width="(\d+)" height="(\d+)" loading="lazy" decoding="async"/g)];
         assert.equal(figures.length, 32, `${detail} should have 32 figures`);
-        for (const [, src, alt, w, h] of figures) {
+        for (const [, rawSrc, alt, w, h] of figures) {
+            assert.match(rawSrc, /\?v=[a-f0-9]{12}$/, `cache-busted asset URL for ${rawSrc}`);
+            const src = rawSrc.split('?')[0];
             assert.ok(Number(w) > 0 && Number(h) > 0, `valid dimensions for ${src}`);
             assert.ok(readImageSize(src, root), `image exists on disk: ${src}`);
             assert.ok(md.includes(`https://chatmemo.ai${src}`), `md includes ${src}`);
@@ -153,4 +156,22 @@ test('行内 Markdown 只生成安全标签，拒绝脚本、危险协议与双�
     const mdOut = renderBlogPostMarkdown(fakePost, 'ja', 'https://chatmemo.ai/ja/blog/demo');
     assert.ok(mdOut.includes('[code-link](/en/downloads)'));
     assert.ok(mdOut.includes('[dl](https://chatmemo.ai/ja/downloads)'));
+});
+
+test('中英文博客关键演示素材均为多帧动画 WebP（VP8X animation flag）', () => {
+    const animatedAssets = [
+        'resource/blog/auto-save-ai-chats-shared-memory/01-cross-ai-sync-demo.webp',
+        'resource/blog/auto-save-ai-chats-shared-memory/04-web-to-local-agent-handoff.webp',
+        'resource/blog/auto-save-ai-chats-shared-memory/22-local-privacy-storage-demo.webp',
+        'resource/blog/auto-save-ai-chats-shared-memory/en/01-cross-ai-sync-demo.webp',
+        'resource/blog/auto-save-ai-chats-shared-memory/en/04-web-to-local-agent-handoff.webp',
+        'resource/blog/auto-save-ai-chats-shared-memory/en/22-local-privacy-storage-demo.webp'
+    ];
+    for (const rel of animatedAssets) {
+        const buf = readFileSync(path.join(root, rel));
+        assert.equal(buf.toString('ascii', 0, 4), 'RIFF', rel);
+        assert.equal(buf.toString('ascii', 8, 12), 'WEBP', rel);
+        assert.equal(buf.toString('ascii', 12, 16), 'VP8X', `${rel} should use extended VP8X header`);
+        assert.ok((buf[20] & 0x02) !== 0, `${rel} should have WebP animation bit set`);
+    }
 });
