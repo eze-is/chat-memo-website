@@ -32,12 +32,12 @@ test('纯 Markdown 博客管线：列表与详情直连页脚、官方封面、O
             const html = read(file);
             assert.doesNotMatch(html, /id="cta"|\/resource\/download-cta\./, file);
             assert.match(html, /<\/main>\s*<div id="footer-container">\s*(?:<!--[\s\S]*?-->)?\s*<footer class="cm-site-footer /, file);
-            assert.match(html, /class="cm-blog-poster-img"/, file);
             assert.match(html, /\/resource\/home-prism\/launch-film-cover\.webp/, file);
         }
         const lang = locale || 'en';
-        // 列表页 Blog JSON-LD 必须与页面语言一致
+        // 列表页 Blog JSON-LD 必须与页面语言一致，且使用官方封面图
         const indexHtml = read(`${prefix}blog.html`);
+        assert.match(indexHtml, /class="cm-blog-poster-img"/);
         assert.match(indexHtml, new RegExp(`"@type":"Blog"[^<]*"url":"https://chatmemo\\.ai/${lang}/blog"[^<]*"inLanguage":"${lang}"`));
 
         const canonical = `https://chatmemo.ai/${lang}/blog/${post.slug}`;
@@ -51,18 +51,23 @@ test('纯 Markdown 博客管线：列表与详情直连页脚、官方封面、O
         assert.match(html, /property="article:published_time" content="2026-12-17"/);
         assert.match(html, /property="article:modified_time" content="2026-12-19"/);
         assert.match(html, /<h2 id="[^"]+">/);
-        assert.match(html, /<video controls="" preload="metadata" playsinline=""/);
+        assert.match(html, /<figure class="cm-blog-cover cm-blog-video">\s*<video controls="" preload="metadata" playsinline="" poster="\/resource\/home-prism\/launch-film-cover\.webp"/);
 
         const expectedContentLang = lang;
         assert.match(html, new RegExp(`"@type":"BlogPosting"[^<]*"inLanguage":"${expectedContentLang}"`));
 
         const figures = [...html.matchAll(/<figure class="cm-blog-figure">\s*<img src="([^"]+)" alt="([^"]+)" width="(\d+)" height="(\d+)" loading="lazy" decoding="async"/g)];
-        assert.equal(figures.length, 31, `${detail} should have 31 figures`);
+        assert.equal(figures.length, 32, `${detail} should have 32 figures`);
         for (const [, src, alt, w, h] of figures) {
             assert.ok(Number(w) > 0 && Number(h) > 0, `valid dimensions for ${src}`);
             assert.ok(readImageSize(src, root), `image exists on disk: ${src}`);
             assert.ok(md.includes(`https://chatmemo.ai${src}`), `md includes ${src}`);
             assert.ok(alt.length > 0, `non-empty alt for ${src}`);
+            if (lang === 'zh-CN') {
+                assert.ok(!src.includes('/en/'), `zh-CN should use Chinese visuals: ${src}`);
+            } else {
+                assert.ok(src.includes('/en/') || src.endsWith(`-${lang}.png`), `${lang} should use non-Chinese visuals: ${src}`);
+            }
         }
     }
 });

@@ -206,6 +206,7 @@ export function loadBlogPosts(root = defaultRoot) {
                 authorRole: data.authorRole || '',
                 authorAvatar: data.authorAvatar || '',
                 cover: data.cover || '',
+                coverVideo: data.coverVideo || '',
                 body
             };
         }
@@ -512,6 +513,15 @@ export function renderBlogPostHtml(post, locale, dictionary, root = defaultRoot)
         </div>
     </footer>` : '';
 
+    const hasCoverVideo = entry.coverVideo && /^https:\/\/assets\.chatmemo\.ai\/[\w./-]+\.mp4$/.test(entry.coverVideo);
+    const coverHtml = hasCoverVideo
+        ? `<figure class="cm-blog-cover cm-blog-video">
+        <video controls preload="metadata" playsinline poster="${entry.cover || '/resource/home-prism/launch-film-cover.webp'}" aria-label="${escapeHtml(entry.title)}">
+            <source src="${entry.coverVideo}" type="video/mp4">
+        </video>
+    </figure>`
+        : `<figure class="cm-blog-cover">${renderPosterVisual(post, locale, 'article', root)}</figure>`;
+
     return `<div class="cm-blog-glow cm-blog-glow--article" data-prism-bg="" data-prism-mode="balanced" data-prism-intensity="1.45" data-prism-particles="false" data-prism-sleep="1" aria-hidden="true"></div>
 <article class="cm-blog-article">
     <header class="cm-blog-article-head">
@@ -522,7 +532,7 @@ export function renderBlogPostHtml(post, locale, dictionary, root = defaultRoot)
         </div>
         <h1 class="cm-blog-article-title">${escapeHtml(entry.title)}</h1>
     </header>
-    <figure class="cm-blog-cover">${renderPosterVisual(post, locale, 'article', root)}</figure>
+    ${coverHtml}
     <div class="cm-blog-prose">${entry.lead ? `
         <p>${renderInline(entry.lead)}</p>` : ''}
         ${bodyHtml}

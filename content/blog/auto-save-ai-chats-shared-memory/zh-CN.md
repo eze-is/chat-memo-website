@@ -10,6 +10,7 @@ author: "一泽Eze"
 authorRole: "Chat Memo 开发者"
 authorAvatar: "/resource/images/avatar.jpg"
 cover: "/resource/home-prism/launch-film-cover.webp"
+coverVideo: "https://assets.chatmemo.ai/website/videos/launch-film-zh-v3-1080p.mp4"
 ---
 
 过去一年里，不知道你有没有被这些事困扰过？
@@ -42,7 +43,7 @@ cover: "/resource/home-prism/launch-film-cover.webp"
 
 > **全新 Chat Memo**，我精心开发的产品，同类产品中最易用的跨 AI 记忆工具，适合所有人使用。前往 [下载页](/zh-CN/downloads) 即可免费获取。
 
-![video:全新 Chat Memo 产品发布片（01:21）](https://assets.chatmemo.ai/website/videos/launch-film-zh-v3-1080p.mp4 "/resource/home-prism/launch-film-cover.webp")
+![Chat Memo 自动保存 AI 对话，让所有 AI 共享上下文](/resource/social/chatmemo-context-20261219-v2-zh-CN.png)
 
 本文将向你分享这个产品，以及我对产品设计、AI Memory 的思考。
 

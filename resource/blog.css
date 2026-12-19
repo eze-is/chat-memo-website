@@ -442,11 +442,12 @@ body[data-page^="blog/"] .cm-blog-stage {
 }
 
 .cm-blog-figure img,
-.cm-blog-figure video {
+.cm-blog-figure video,
+.cm-blog-cover.cm-blog-video video {
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid var(--cm-blog-line);
   box-shadow: 0 2px 8px rgb(22 20 51 / 4%), 0 10px 28px -16px rgb(44 38 111 / 12%);
 }
