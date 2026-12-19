@@ -3,9 +3,9 @@
 当前分两类分享素材，由 `scripts/build-localized-pages.mjs` 统一生成标签：
 
 - 通用 Open Graph 使用 `resource/social/chatmemo-brand-square-20261219.png`（1024×1024）。各语言共用品牌图标和 Chat Memo 字标，标题与摘要跟随页面语言。浏览器 favicon 独立保留。
-- X 使用 `summary_large_image` 与 1200×630 的 `twitter:image`。中文使用 `chatmemo-context-20261219-zh-CN.png`（Claude、ChatGPT、WorkBuddy），根地址和英、日、西语页面使用 `chatmemo-context-20261219-en.png`（Claude、ChatGPT、Gemini）。
+- X 使用 `summary_large_image` 与 1200×630 的 `twitter:image`。中文使用 `chatmemo-context-20261219-v2-zh-CN.png`（Claude、ChatGPT、WorkBuddy），根地址和英、日、西语页面使用 `chatmemo-context-20261219-v2-en.png`（Claude、ChatGPT、Gemini）。
 
-HTML 源稿位于家族资产 `ChatMemo/assets/brand-and-marketing/channels/social/2026-12-17-share-cards/`。横图按 `A7/index.html?export=zh-CN` 和 `A7/index.html?export=en` 导出，保持默认布局。方图来自 `A5/index.html?export=square`。更换内容时使用新 URL，保留旧图片供历史链接访问。各平台可能缓存网页卡片，需分别验收。
+HTML 源稿位于家族资产 `ChatMemo/assets/brand-and-marketing/channels/social/2026-12-17-share-cards/`。横图按 `A7/index.html?export=zh-CN&more` 和 `A7/index.html?export=en&more` 导出，标题下方展示八个平台图标。方图来自 `A5/index.html?export=square`。更换内容时使用新 URL，保留旧图片供历史链接访问。各平台可能缓存网页卡片，需分别验收。
 
 ## 2026 年 11 月历史版本
 

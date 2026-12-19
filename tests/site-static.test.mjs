@@ -459,7 +459,7 @@ test('通用方形缩略图与 Twitter 横版产品图分开提供', () => {
     assert.ok(square.length < 1_000_000);
     for (const locale of locales) {
         const imageLocale = locale === 'zh-CN' ? 'zh-CN' : 'en';
-        const imagePath = `/resource/social/chatmemo-context-20261219-${imageLocale}.png`;
+        const imagePath = `/resource/social/chatmemo-context-20261219-v2-${imageLocale}.png`;
         const png = fs.readFileSync(path.join(root, imagePath));
         assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
         assert.equal(png.readUInt32BE(16), 1200);

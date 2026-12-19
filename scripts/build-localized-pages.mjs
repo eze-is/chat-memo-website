@@ -218,10 +218,10 @@ function updateHead(document, page, locale, dictionary) {
     const canonical = `${origin}${pathFor(locale, page)}`;
     // 根地址跟随英文静态页；中文使用中文卡片，其他语言暂复用英文图。
     const imageLocale = locale === 'zh-CN' ? 'zh-CN' : 'en';
-    const twitterImage = `${origin}/resource/social/chatmemo-context-20261219-${imageLocale}.png`;
+    const twitterImage = `${origin}/resource/social/chatmemo-context-20261219-v2-${imageLocale}.png`;
     const twitterImageAlt = imageLocale === 'zh-CN'
-        ? 'Chat Memo：自动保存 AI 对话，让所有 AI 共享上下文。右侧是多平台对话列表，可在 Claude、ChatGPT 或 WorkBuddy 接着聊。'
-        : 'Chat Memo: Auto-save AI chats. Share context across AIs. A list of saved chats with options to continue in Claude, ChatGPT or Gemini.';
+        ? 'Chat Memo：自动保存 AI 对话，让所有 AI 共享上下文。标题下方是八个平台的图标，右侧是多平台对话列表，可在 Claude、ChatGPT 或 WorkBuddy 接着聊。'
+        : 'Chat Memo: Auto-save AI chats. Share context across AIs. Eight platform logos and a list of saved chats with options to continue in Claude, ChatGPT or Gemini.';
     // 通用缩略图单独设计为方形，避免横版产品图在小卡片中被裁切。
     const squareImage = `${origin}/resource/social/chatmemo-brand-square-20261219.png`;
     let title = null;
