@@ -225,7 +225,7 @@ function updateHead(document, page, locale, dictionary) {
         es: 'Chat Memo guarda tus chats automáticamente. Cambia de IA sin perder el hilo. Se muestran los logotipos de ocho plataformas y una lista de chats que puedes retomar con Claude, ChatGPT o Gemini.'
     }[locale];
     // 通用缩略图单独设计为方形，避免横版产品图在小卡片中被裁切。
-    const squareImage = `${origin}/resource/social/chatmemo-brand-square-20261219.png`;
+    const squareImage = `${origin}/resource/social/chatmemo-brand-square-20261219-v2.png`;
     let title = null;
     let canonicalLink = null;
     const head = byIdHead(document);

@@ -451,7 +451,7 @@ test('官网各语言页面的App下载入口使用已登记的website来源', (
 });
 
 test('通用方形缩略图独立保留，Twitter 横图与替代文本匹配四种页面语言', () => {
-    const squarePath = '/resource/social/chatmemo-brand-square-20261219.png';
+    const squarePath = '/resource/social/chatmemo-brand-square-20261219-v2.png';
     const square = fs.readFileSync(path.join(root, squarePath));
     assert.equal(square.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
     assert.equal(square.readUInt32BE(16), 1024);
