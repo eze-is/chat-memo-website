@@ -451,7 +451,7 @@ test('官网各语言页面的App下载入口使用已登记的website来源', (
 });
 
 test('通用方形缩略图与 Twitter 横版产品图分开提供', () => {
-    const squarePath = '/resource/social/chatmemo-brand-square-20261106-v2.png';
+    const squarePath = '/resource/social/chatmemo-brand-square-20261219.png';
     const square = fs.readFileSync(path.join(root, squarePath));
     assert.equal(square.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
     assert.equal(square.readUInt32BE(16), 1024);
@@ -459,7 +459,7 @@ test('通用方形缩略图与 Twitter 横版产品图分开提供', () => {
     assert.ok(square.length < 1_000_000);
     for (const locale of locales) {
         const imageLocale = locale === 'zh-CN' ? 'zh-CN' : 'en';
-        const imagePath = `/resource/social/chatmemo-context-20261105${imageLocale === 'zh-CN' ? '-v3' : '-v2'}-${imageLocale}.png`;
+        const imagePath = `/resource/social/chatmemo-context-20261219-${imageLocale}.png`;
         const png = fs.readFileSync(path.join(root, imagePath));
         assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
         assert.equal(png.readUInt32BE(16), 1200);
@@ -478,7 +478,10 @@ test('通用方形缩略图与 Twitter 横版产品图分开提供', () => {
                 assert.equal(attribute(meta('og:image:height')[0], 'content'), '1024');
                 assert.equal(attribute(meta('og:image:type')[0], 'content'), 'image/png');
                 assert.equal(attribute(meta('og:image:alt')[0], 'content'), 'Chat Memo');
-                assert.ok(attribute(meta('twitter:image:alt')[0], 'content').includes('Claude Code'));
+                const alt = attribute(meta('twitter:image:alt')[0], 'content');
+                assert.match(alt, imageLocale === 'zh-CN'
+                    ? /自动保存 AI 对话，让所有 AI 共享上下文.*Claude、ChatGPT 或 WorkBuddy/
+                    : /Auto-save AI chats\. Share context across AIs.*Claude, ChatGPT or Gemini/);
                 const icon = find(document, node => node.tagName === 'link' && attribute(node, 'rel') === 'icon');
                 assert.ok(icon && !attribute(icon, 'href').includes('/social/'));
             }
