@@ -1,6 +1,6 @@
-# Chat Memo｜リアルタイム保存、AI をまたいで文脈を共有
+# Chat Memo｜AIとの会話を自動保存し、別のAIで続きを話せる
 
-> ChatGPT、Claude、DeepSeek、Codex など 18+ の Web・ローカル AI 会話を自動保存し、公式履歴も一括取込。100% ローカル・容量 98% 削減、基本無料で別の AI から続きを話せます。
+> ChatGPT、Claude、DeepSeek、Codex など、18 種類以上の AI サービスやツールでの会話を端末に自動保存。公式のエクスポートデータもまとめて取り込めます。基本機能は無料。会話の流れを引き継いで、別の AI で続きを話せます。
 
 - Canonical: https://chatmemo.ai/ja/
 - Downloads: https://chatmemo.ai/ja/downloads
