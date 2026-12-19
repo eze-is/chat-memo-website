@@ -6,7 +6,7 @@ publishedAt: "2026-12-17"
 updatedAt: "2026-12-19"
 category: "产品发布"
 tags: ["自动保存AI对话", "跨AI共享记忆", "AI记忆中枢", "MCP"]
-author: "一泽Eze"
+author: "Chat Memo 开发者：一泽Eze"
 cover: "/resource/home-prism/launch-film-cover.webp"
 ---
 
@@ -226,5 +226,3 @@ Orca、T3 Code 很适合高并发开发，但我会更习惯各家原生 Agent �
 全新 Chat Memo 的记忆备份功能，依旧**永久免费**。只需一键开关，就能把散落在各家 AI 的记忆自动保存下来，全格式备份，支持全局秒搜、官方历史导入与随时自由导出。跨 AI 记忆互通则作为 Pro 能力提供，用来支撑我们把这件事长期稳定地维护下去。
 
 模型还会不断换代，但你的记忆不该分散在旧平台。不妨去试试全新 Chat Memo，建好你自己的跨 AI 记忆中枢，让你的 AI 记忆，属于你自己。
-
-Chat Memo 开发者：一泽Eze

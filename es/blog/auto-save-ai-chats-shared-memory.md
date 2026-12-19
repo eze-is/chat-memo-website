@@ -5,7 +5,7 @@
 - Canonical: https://chatmemo.ai/es/blog/auto-save-ai-chats-shared-memory
 - Published: 2026-12-17
 - Updated: 2026-12-19
-- Author: Eze
+- Author: Eze, Creator of Chat Memo
 
 Over the past year, you have probably run into at least one of these frustrations:
 
@@ -209,5 +209,3 @@ Visit the [Downloads page](https://chatmemo.ai/es/downloads) to install Chat Mem
 Core local backup, full-format saving, instant offline search, official history import, and free export remain **permanently free**. Cross-AI memory sharing is offered as a Pro capability so we can keep building and maintaining Chat Memo sustainably for the long run.
 
 Models will keep changing—your memory should never be trapped on yesterday's platform.
-
-Eze, Creator of Chat Memo

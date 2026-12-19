@@ -114,13 +114,12 @@ body[data-page^="blog/"] .cm-blog-stage {
 }
 
 .cm-blog-featured-title {
-  font-size: clamp(24px, 2.7vw, 31px);
+  font-size: clamp(23px, 2.5vw, 29px);
   font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.32;
+  line-height: 1.35;
   color: var(--cm-blog-ink);
   margin: 0 0 16px;
-  text-wrap: balance;
   transition: color 160ms ease;
 }
 
@@ -288,23 +287,21 @@ body[data-page^="blog/"] .cm-blog-stage {
 .cm-blog-prose :is(h2, h3, h4) {
   color: var(--cm-blog-ink);
   font-weight: 700;
-  text-wrap: balance;
   scroll-margin-top: 96px;
 }
 
 .cm-blog-article-title {
-  margin: 0 0 18px;
-  font-size: clamp(28px, 4vw, 42px);
-  letter-spacing: -.032em;
-  line-height: 1.24;
+  margin: 0 0 16px;
+  font-size: clamp(23px, 2.8vw, 29px);
+  letter-spacing: -.024em;
+  line-height: 1.32;
 }
 
 .cm-blog-article-lead {
   margin: 0;
-  font-size: clamp(17px, 2vw, 19px);
-  line-height: 1.68;
+  font-size: clamp(15.5px, 1.6vw, 17px);
+  line-height: 1.72;
   color: var(--cm-blog-ink2);
-  text-wrap: balance;
 }
 
 .cm-blog-cover {
@@ -398,10 +395,9 @@ body[data-page^="blog/"] .cm-blog-stage {
   font-variant-numeric: tabular-nums;
 }
 
-/* 以去掉页边距后的可用宽度为上限，两侧最多各伸出正文 60px。 */
+/* 配图与视频严格与 680px 正文栏等宽对齐，保持长文阅读视线稳定。 */
 .cm-blog-figure {
-  margin-block: clamp(28px, 4vw, 40px);
-  margin-inline: clamp(-60px, 50% - 50cqi, 0px);
+  margin: clamp(24px, 3.5vw, 32px) 0;
 }
 
 .cm-blog-figure img,
@@ -409,9 +405,9 @@ body[data-page^="blog/"] .cm-blog-stage {
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid var(--cm-blog-line);
-  box-shadow: 0 3px 8px rgb(22 20 51 / 3%), 0 18px 42px -18px rgb(44 38 111 / 16%);
+  box-shadow: 0 2px 8px rgb(22 20 51 / 4%), 0 10px 28px -16px rgb(44 38 111 / 12%);
 }
 
 .cm-blog-video video {
@@ -429,14 +425,15 @@ body[data-page^="blog/"] .cm-blog-stage {
   color: var(--cm-blog-muted);
 }
 
+/* 飞书 / Notion 风格浅色强调块（四角圆角 + 柔和 Prism 浅底 + 1px 细腻边框） */
 .cm-blog-quote {
-  margin: 1.8em 0;
-  padding: 1.12em 1.4em;
-  border-left: 3px solid var(--cm-blog-brand);
-  background: var(--cm-blog-surface);
-  border-radius: 0 14px 14px 0;
+  margin: 1.65em 0;
+  padding: 16px 20px;
+  border: 1px solid rgb(85 72 217 / 13%);
+  background: #f6f7fe;
+  border-radius: 12px;
   color: var(--cm-blog-ink);
-  font-weight: 500;
+  font-weight: 450;
 }
 
 .cm-blog-prose code {

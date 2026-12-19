@@ -505,7 +505,9 @@ export function renderBlogPostHtml(post, locale, dictionary, root = defaultRoot)
         <div class="cm-blog-meta">
             <span>${escapeHtml(entry.category)}</span>
             <span class="cm-blog-dot" aria-hidden="true">·</span>
-            <time datetime="${escapeHtml(post.publishedAt)}">${escapeHtml(dateLabel)}</time>
+            <time datetime="${escapeHtml(post.publishedAt)}">${escapeHtml(dateLabel)}</time>${entry.author ? `
+            <span class="cm-blog-dot" aria-hidden="true">·</span>
+            <span>${escapeHtml(entry.author)}</span>` : ''}
         </div>
         <h1 class="cm-blog-article-title">${escapeHtml(entry.title)}</h1>
         ${entry.lead ? `<p class="cm-blog-article-lead">${renderInline(entry.lead)}</p>` : ''}

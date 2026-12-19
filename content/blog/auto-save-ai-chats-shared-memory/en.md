@@ -6,7 +6,7 @@ publishedAt: "2026-12-17"
 updatedAt: "2026-12-19"
 category: "Product Launch"
 tags: ["auto-save AI chats", "cross-AI memory", "shared AI memory", "MCP"]
-author: "Eze"
+author: "Eze, Creator of Chat Memo"
 cover: "/resource/home-prism/launch-film-cover.webp"
 ---
 
@@ -212,5 +212,3 @@ Visit the [Downloads page](/en/downloads) to install Chat Memo Desktop (macOS & 
 Core local backup, full-format saving, instant offline search, official history import, and free export remain **permanently free**. Cross-AI memory sharing is offered as a Pro capability so we can keep building and maintaining Chat Memo sustainably for the long run.
 
 Models will keep changing—your memory should never be trapped on yesterday's platform.
-
-Eze, Creator of Chat Memo
