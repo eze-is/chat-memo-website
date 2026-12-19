@@ -277,25 +277,27 @@ body[data-page^="blog/"] .cm-blog-stage {
   margin-bottom: 14px;
 }
 
-/* 文末人文落款：短折光笔触 + 作者头像 + 温和左对齐双层署名 */
+/* 文末人文落款：居中短折光笔触 + 作者头像 + 双层署名，与居中页头首尾呼应 */
 .cm-blog-signoff {
-  margin-top: 48px;
+  margin-top: 52px;
+  text-align: center;
 }
 
 .cm-blog-signoff-mark {
   display: block;
-  width: 28px;
+  width: 32px;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #5548d9 0%, #a78bfa 65%, transparent 100%);
-  opacity: 0.55;
-  margin-bottom: 18px;
+  background: linear-gradient(90deg, transparent 0%, #5548d9 50%, transparent 100%);
+  opacity: 0.45;
+  margin: 0 auto 20px;
 }
 
 .cm-blog-signoff-row {
   display: inline-flex;
   align-items: center;
   gap: 13px;
+  text-align: left;
 }
 
 .cm-blog-signoff-avatar {
