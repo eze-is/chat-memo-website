@@ -28,12 +28,12 @@ body[data-page^="blog"] #footer-container {
   margin-top: auto;
 }
 
-/* 与 updates.html 完全同款的 Prism 居中折光 Hero */
+/* 浅色 Prism 折光天幕 + 与正文画布左对齐的极简博客页头（参考 Manus 编辑网格） */
 .cm-blog-hero {
   position: relative;
   overflow: hidden;
-  padding: 136px 24px 68px;
-  text-align: center;
+  padding: 124px 28px 36px;
+  text-align: left;
 }
 
 .cm-blog-glow {
@@ -54,15 +54,15 @@ body[data-page^="blog"] #footer-container {
 .cm-blog-hero-in {
   position: relative;
   z-index: 1;
-  max-width: 720px;
+  max-width: 1020px;
   margin: 0 auto;
 }
 
 .cm-blog-title {
-  font-size: clamp(34px, 4.4vw, 48px);
+  font-size: clamp(32px, 3.6vw, 42px);
   font-weight: 700;
-  letter-spacing: -0.032em;
-  line-height: 1.16;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
   color: var(--cm-blog-ink);
   margin: 0;
 }
