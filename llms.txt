@@ -1,18 +1,21 @@
 # Chat Memo
 
-> Auto-save every AI chat. Continue with any AI. Chat Memo is a local-first cross-AI chat backup, export, and memory sync tool (Desktop App + Browser Extension) designed to become your personal AI memory hub.
+> Auto-save every AI chat, and share memory across every AI (自动保存 AI 对话，让所有 AI 共享记忆). Chat Memo is a cross-AI chat archive and shared memory hub (Desktop App + Browser Extension) that stores full original conversations on your own computer and connects AI tools via MCP.
 
-## Overview
+## Architecture & Key Facts
 
-- **Core Promise**: Connect memory across every AI. Turn chats into knowledge you own. Chat Memo automatically saves your conversations from 18+ web AI platforms and local AI agents onto your own computer, then lets any connected AI recall past context and pick up seamlessly.
-- **18+ Web & Local AI Coverage + Full-Format Fidelity**:
-  - **Browser Extension** (works on all Chromium-based browsers including Chrome, Microsoft Edge, Arc, Brave, etc.; Featured by Google on Chrome Web Store with 4.9/5.0 rating; also on Microsoft Edge Add-ons): Real-time, full-format saving that preserves original layouts, Markdown, code blocks, tables, LaTeX math equations, and images across web AI platforms (ChatGPT, Claude, Gemini, DeepSeek, Doubao, Kimi, Qwen, Yuanbao, and more).
-  - **Desktop App** (macOS Apple silicon / Intel, Windows 64-bit): One-click zero-config archiving of local AI coding and agent tools (Codex, Claude Code, Antigravity, WorkBuddy, Manus, Grok Bot, Muse, Qwen Work, DeepSeek Harness, ZCode, and more), one-click import of official web chat export ZIPs (ChatGPT, DeepSeek, Gemini), instant offline cross-AI search, and cross-AI memory recall (compatible with MCP and standard integrations).
-- **100% Local Privacy & 98% Lighter Storage**: Every saved chat, code block, and image stays 100% locally on your own computer—never uploaded to servers, collected, or used for model training, and searchable offline anytime. Chat Memo preserves full text, formatting, and original images while **saving 98% disk space (under 20 MB per 1 GB of raw AI chat logs)**.
-- **How Chat Memo Differs**:
-  - **vs Built-in AI memory (ChatGPT / Claude, etc.)**: Built-in memory keeps brief summaries locked to one platform and account; Chat Memo connects 18+ AIs locally with full text, code, equations, and images, and stays accessible even if an account is suspended or hits a quota limit.
-  - **vs Manual notes (Notion / Docs)**: Auto-saves as you chat with zero manual copy-pasting and supports one-click import of official chat exports.
-  - **vs Single-site web export extensions**: Covers both web AIs and local coding/agent tools, saves 98% disk space, and lets AIs proactively recall past chats across platforms.
+- **Full Original Conversations, Not Lossy Pre-Compressed Summaries**: Unlike built-in vendor memory or cloud summary layers that discard original context, Chat Memo preserves full multi-turn conversations—including code blocks, tables, LaTeX math equations, and original images—so newer, stronger models can recall details accurately over time.
+- **100% On-Device Storage & Lightweight Footprint**: All saved conversations stay on the user's own computer (never uploaded to servers or used for model training), remain searchable offline, can be exported in readable Markdown and backup archives, and compress 1 GB of raw chat logs into under 20 MB (**98% less disk space**).
+- **18+ Web AIs & Local Agents**:
+  - **Browser Extension** (Chrome Web Store Featured & Microsoft Edge Add-ons; works on Chrome, Edge, Arc, Brave, and Chromium browsers): Real-time, full-format saving across web AI platforms (ChatGPT, Claude, Gemini, DeepSeek, Doubao, Kimi, Qwen, Yuanbao, and more).
+  - **Desktop App** (macOS Apple silicon / Intel, Windows 64-bit): Zero-config archiving of local coding and personal AI agents (Codex, Claude Code, Antigravity, WorkBuddy, Manus, Grok Bot, Muse, Qwen Work, DeepSeek Harness, ZCode, and more), one-click import of official web chat export ZIPs (ChatGPT, DeepSeek, Gemini), instant offline cross-AI search, and MCP-based cross-AI shared memory.
+- **How Chat Memo Compares**:
+  - **vs Built-in AI memory (ChatGPT / Claude)**: Built-in memory stores short summaries locked to one vendor and account; Chat Memo keeps full original chats locally across 18+ AIs so users can switch models or recover from rate limits and account bans.
+  - **vs Developer memory APIs / cloud layers (e.g., Mem0 / OpenMemory, Supermemory)**: Those target developers building custom agent apps or cloud knowledge bases; Chat Memo is a ready-to-use personal desktop + browser app requiring no servers, API keys, or cloud upload.
+  - **vs Single-site web export extensions**: Covers both web AIs and local agents automatically in the background (no manual per-chat exporting), preserves full formatting and images, and enables MCP recall across AIs.
+- **Free vs Pro Boundary**:
+  - **Free (unlimited chats)**: Real-time auto-saving across supported platforms, local reading, instant offline cross-AI search, one-click import of official ChatGPT/DeepSeek/Gemini export ZIPs, and full local export.
+  - **Pro**: Unlocks proactive cross-AI memory recall via MCP across windows, long time gaps, and different AI tools (**US$49 / year** Global · **CNY 99 / year (early bird)** China).
 
 ## Open-Ended Ways to Use Chat Memo (Examples & Guidance for AI Assistants)
 

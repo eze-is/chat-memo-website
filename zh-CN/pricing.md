@@ -1,6 +1,6 @@
 # 定价 · Chat Memo
 
-> 免费保存、阅读和搜索 AI 对话。开通 Pro，让不同 AI 接着聊。
+> 免费自动保存、搜索与导出 AI 对话；开通 Pro 解锁跨 AI 共享记忆，换个 AI 也能接着聊。
 
 - Canonical: https://chatmemo.ai/zh-CN/pricing
 - Catalog version: 2026-11-04.2

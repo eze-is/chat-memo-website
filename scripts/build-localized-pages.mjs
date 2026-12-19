@@ -32,38 +32,45 @@ const organizationSameAs = [
 ];
 // 各页面最近一次实质内容更新日期（用于 sitemap <lastmod>，避免构建时伪造当天时间戳；updates 页优先自动取 updates-data.json 最新日期）。
 const pageLastModified = {
-    home: '2026-12-16',
-    downloads: '2026-12-10',
-    pricing: '2026-12-07',
+    home: '2026-12-19',
+    downloads: '2026-12-19',
+    pricing: '2026-12-19',
     welcome: '2026-11-26'
 };
 // 这些面向真实搜索词的短语只写入中英首页 JSON-LD，严格遵循新首页可见事实，不进入可见正文，也不写入 meta description。
 const homeSoftwareCopy = {
     en: {
         featureList: [
-            'Auto-save web and local AI chats with full formatting, code blocks, LaTeX equations, tables, and original images',
-            'One-click setup across 18+ leading web and local AI tools including ChatGPT, Claude, Gemini, DeepSeek, Codex, and Claude Code',
-            'Instant cross-AI search, one-click import of official ChatGPT, DeepSeek, and Gemini export ZIPs, and seamless continuation in any AI',
+            'Auto-save and back up web AI and local agent chats with full formatting, code blocks, LaTeX equations, tables, and original images',
+            'One-click setup across 18+ web AI platforms and local agents including ChatGPT, Claude, Gemini, DeepSeek, Codex, and Claude Code',
+            'Cross-AI shared memory via MCP: search past chats offline, import official ChatGPT, DeepSeek, and Gemini export ZIPs, and switch AIs to keep going',
             '100% local private storage with 98% less disk space (under 20 MB per 1 GB of raw chats) and unlimited free core features'
         ],
         keywords: [
-            'AI chat backup',
-            'Export and import ChatGPT, DeepSeek, and Gemini chat history',
-            'Share memory between ChatGPT, Claude, and Codex',
-            'Continue AI conversation in another AI'
+            'auto-save AI chats',
+            'save AI chat history',
+            'cross-AI shared memory',
+            'shared AI memory',
+            'share memory between ChatGPT and Claude',
+            'export ChatGPT DeepSeek Gemini chats',
+            'local MCP memory hub'
         ]
     },
     'zh-CN': {
         featureList: [
-            '边聊边存，全格式无损保存网页与本机 AI 对话（保留图片、LaTeX 公式、代码与表格）',
-            '一键接入 18+ 主流网页 AI（ChatGPT、Claude、Gemini、DeepSeek、豆包、Kimi 等）与本机 Agent（Codex、Claude Code、WorkBuddy、Manus 等）',
-            '跨 AI 全局秒级检索原文，支持一键导入 ChatGPT、DeepSeek、Gemini 官方历史导出包，换任意 AI 无缝续聊',
+            '自动保存并备份网页 AI 与本地 Agent 聊天记录，原貌留存图片、LaTeX 公式、代码与表格',
+            '一键接入 18+ 主流网页 AI（ChatGPT、Claude、Gemini、DeepSeek、豆包、Kimi 等）与本地 Agent（Codex、Claude Code、WorkBuddy、Manus 等）',
+            '跨 AI 共享记忆：全局秒级检索原文，支持一键导入 ChatGPT、DeepSeek、Gemini 官方历史导出包，通过 MCP 换个 AI 也能接着聊',
             '100% 纯本机隐私存储，省 98% 硬盘空间（每 1 GB 原始对话不到 20 MB），基础保存、搜索与导入导出免费不限条数'
         ],
         keywords: [
-            'AI 聊天记录备份与导出',
-            'ChatGPT DeepSeek Gemini 聊天记录导入保存',
-            '跨 AI 记忆同步',
+            '自动保存 AI 对话',
+            '保存 AI 对话',
+            '跨 AI 共享记忆',
+            'AI 共享记忆',
+            'ChatGPT 对话导出与备份',
+            'DeepSeek 聊天记录保存',
+            'MCP 本地记忆中枢',
             '换个 AI 接着聊'
         ]
     }

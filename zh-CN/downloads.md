@@ -1,4 +1,4 @@
-# 下载 Chat Memo · 桌面端与浏览器插件
+# 下载 Chat Memo - 自动保存 AI 对话与跨 AI 共享记忆（桌面端 & 浏览器插件）
 
 > 下载 Chat Memo 桌面端，或前往 Chrome 和 Microsoft Edge 商店安装浏览器插件。
 

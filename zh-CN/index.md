@@ -1,6 +1,6 @@
-# Chat Memo - 打通各家 AI 记忆，把对话变成长期资产
+# Chat Memo - 自动保存 AI 对话，让所有 AI 共享记忆
 
-> 自动备份 18+ 网页与本机 AI 对话（ChatGPT、Claude、DeepSeek、Codex 等），一键导入官方历史包。100% 本地省 98% 空间，基础免费，跨 AI 无缝续聊。
+> Chat Memo 是你的跨 AI 记忆中枢，自动保存 AI 对话，打通 ChatGPT、Claude、DeepSeek、Codex 等全球主流 AI 与 Agent，让所有 AI 共享记忆，换了 AI 也能保留对话记忆继续聊。获 Chrome 商店精选，记忆数据存在你的电脑上，支持随时搜索与导出。
 
 - Canonical: https://chatmemo.ai/zh-CN/
 - Downloads: https://chatmemo.ai/zh-CN/downloads
@@ -8,9 +8,9 @@
 - Updates: https://chatmemo.ai/zh-CN/updates
 - Chat Memo 产品发布片 (1:21): https://assets.chatmemo.ai/website/videos/launch-film-zh-v3-1080p.mp4
 
-## 打通各家 AI 记忆，把对话变成长期资产
+## 自动保存 AI 对话，让所有 AI 共享记忆
 
-Chat Memo 将你在 ChatGPT、Claude、DeepSeek 等平台的零散对话，实时存为私密、可检索的个人记忆资产，不再遗失，可供任意 AI 接续记忆、复盘与洞察。
+Chat Memo 自动保存你在 ChatGPT、Claude、DeepSeek 等平台的 AI 对话，存为私密、可检索的本机记忆库，让所有 AI 共享记忆，换个 AI 也能接着聊、复盘与洞察。
 
 - 4.9/5.0 Chrome Web Store · Google 精选扩展 · 20,000+ AI 深度用户正在使用
 
@@ -90,9 +90,9 @@ Chat Memo 将你在 ChatGPT、Claude、DeepSeek 等平台的零散对话，实�
 
 各家 AI 自带的记忆只存几条零散偏好摘要，且被锁在单一平台和单个账号里，换个 AI 就完全失效。Chat Memo 打通 18+ 主流 AI，把你的完整原文、代码、公式和图片 100% 留在本机，既能断网全局秒搜，也能换模型、换账号直接接着聊。
 
-### 跨 AI 续聊时，需要提醒 AI 用 Chat Memo 吗？
+### 跨 AI 共享记忆与续聊时，需要提醒 AI 用 Chat Memo 吗？
 
-不需要，一键开启互通后，像平时一样正常聊天就行。Chat Memo 已做好主动召回优化，只要问题涉及过往对话或个人背景，AI 会自行判断并主动查阅。如果偶尔没自动触发（比如同时装了其他记忆工具），在提问前加一句「用 Chat Memo 回忆」就能直接唤起。
+不需要，通过 MCP 一键开启互通后，像平时一样正常聊天就行。Chat Memo 已做好主动召回优化，只要问题涉及过往对话或个人背景，AI 会自行判断并主动查阅。如果偶尔没自动触发（比如同时装了其他记忆工具），在提问前加一句「用 Chat Memo 回忆」就能直接唤起。
 
 ### 我的对话记录存在哪里？隐私安全吗？
 

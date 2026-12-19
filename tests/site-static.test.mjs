@@ -226,34 +226,41 @@ test('robots.txt 允许搜索引擎和 AI 爬虫，声明 Content-Signal 并指�
 test('中英首页结构化数据可解析，且不把爬虫短语写进可见正文', () => {
     const copy = {
         en: {
-            title: 'Chat Memo - Auto-save every AI chat, continue with any AI',
-            description: 'Auto-save 18+ web & local AIs (ChatGPT, Claude, DeepSeek, Codex) and import official exports. 100% local, 98% lighter, free core features, continue in any AI.',
+            title: 'Chat Memo - Auto-save AI Chats & Share Memory Across AIs',
+            description: 'Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex & agent chats so every AI shares context locally. Featured on Chrome.',
             featureList: [
-                'Auto-save web and local AI chats with full formatting, code blocks, LaTeX equations, tables, and original images',
-                'One-click setup across 18+ leading web and local AI tools including ChatGPT, Claude, Gemini, DeepSeek, Codex, and Claude Code',
-                'Instant cross-AI search, one-click import of official ChatGPT, DeepSeek, and Gemini export ZIPs, and seamless continuation in any AI',
+                'Auto-save and back up web AI and local agent chats with full formatting, code blocks, LaTeX equations, tables, and original images',
+                'One-click setup across 18+ web AI platforms and local agents including ChatGPT, Claude, Gemini, DeepSeek, Codex, and Claude Code',
+                'Cross-AI shared memory via MCP: search past chats offline, import official ChatGPT, DeepSeek, and Gemini export ZIPs, and switch AIs to keep going',
                 '100% local private storage with 98% less disk space (under 20 MB per 1 GB of raw chats) and unlimited free core features'
             ],
             keywords: [
-                'AI chat backup',
-                'Export and import ChatGPT, DeepSeek, and Gemini chat history',
-                'Share memory between ChatGPT, Claude, and Codex',
-                'Continue AI conversation in another AI'
+                'auto-save AI chats',
+                'save AI chat history',
+                'cross-AI shared memory',
+                'shared AI memory',
+                'share memory between ChatGPT and Claude',
+                'export ChatGPT DeepSeek Gemini chats',
+                'local MCP memory hub'
             ]
         },
         'zh-CN': {
-            title: 'Chat Memo - 打通各家 AI 记忆，把对话变成长期资产',
-            description: '自动备份 18+ 网页与本机 AI 对话（ChatGPT、Claude、DeepSeek、Codex 等），一键导入官方历史包。100% 本地省 98% 空间，基础免费，跨 AI 无缝续聊。',
+            title: 'Chat Memo - 自动保存 AI 对话，让所有 AI 共享记忆',
+            description: 'Chat Memo 是你的跨 AI 记忆中枢，自动保存 AI 对话，打通 ChatGPT、Claude、DeepSeek、Codex 等全球主流 AI 与 Agent，让所有 AI 共享记忆，换了 AI 也能保留对话记忆继续聊。获 Chrome 商店精选，记忆数据存在你的电脑上，支持随时搜索与导出。',
             featureList: [
-                '边聊边存，全格式无损保存网页与本机 AI 对话（保留图片、LaTeX 公式、代码与表格）',
-                '一键接入 18+ 主流网页 AI（ChatGPT、Claude、Gemini、DeepSeek、豆包、Kimi 等）与本机 Agent（Codex、Claude Code、WorkBuddy、Manus 等）',
-                '跨 AI 全局秒级检索原文，支持一键导入 ChatGPT、DeepSeek、Gemini 官方历史导出包，换任意 AI 无缝续聊',
+                '自动保存并备份网页 AI 与本地 Agent 聊天记录，原貌留存图片、LaTeX 公式、代码与表格',
+                '一键接入 18+ 主流网页 AI（ChatGPT、Claude、Gemini、DeepSeek、豆包、Kimi 等）与本地 Agent（Codex、Claude Code、WorkBuddy、Manus 等）',
+                '跨 AI 共享记忆：全局秒级检索原文，支持一键导入 ChatGPT、DeepSeek、Gemini 官方历史导出包，通过 MCP 换个 AI 也能接着聊',
                 '100% 纯本机隐私存储，省 98% 硬盘空间（每 1 GB 原始对话不到 20 MB），基础保存、搜索与导入导出免费不限条数'
             ],
             keywords: [
-                'AI 聊天记录备份与导出',
-                'ChatGPT DeepSeek Gemini 聊天记录导入保存',
-                '跨 AI 记忆同步',
+                '自动保存 AI 对话',
+                '保存 AI 对话',
+                '跨 AI 共享记忆',
+                'AI 共享记忆',
+                'ChatGPT 对话导出与备份',
+                'DeepSeek 聊天记录保存',
+                'MCP 本地记忆中枢',
                 '换个 AI 接着聊'
             ]
         }
