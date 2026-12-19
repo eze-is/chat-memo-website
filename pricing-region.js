@@ -32,11 +32,11 @@
             });
             if (market) root.dataset.market = market;
             else delete root.dataset.market;
-            onMarket?.(available(market));
+            onMarket?.(available(market), market);
         }
         function selectChannel(market) {
             if (market !== 'cn' && market !== 'global') return;
-            if (liveOffers && !available(market)) return;
+            if (liveOffers?.length === 0) return;
             selectedMarket = market;
             loading.hidden = true;
             error.hidden = true;
@@ -81,7 +81,7 @@
             return load();
         });
         if (!onMarket) return load();
-        // 由可购买的实时渠道约束选择，单渠道无需等待地区请求。
+        // 两个渠道的公开价格都可查看。只有服务端实际返回的报价可以发起购买。
         const picker = document.querySelector('[data-payment-channels]');
         const unavailable = root.querySelector('[data-price-unavailable]');
         const catalog = Array.from(offers, element => {
@@ -93,7 +93,7 @@
         loading.hidden = false;
         return function refresh(next, preferred) {
             liveOffers = next;
-            picker.hidden = next !== null && next.length <= 1;
+            picker.hidden = next?.length === 0;
             unavailable.hidden = next?.length !== 0;
             for (const { market, price, label, badge } of catalog) {
                 const current = available(market);
@@ -110,9 +110,8 @@
                 applyMarket(null);
                 return;
             }
-            if (available(preferred)) return selectChannel(preferred);
+            if (preferred || selectedMarket) return selectChannel(preferred || selectedMarket);
             if (next?.length === 1) return selectChannel(next[0].expected.market);
-            if (selectedMarket) return selectChannel(selectedMarket);
             return load();
         };
     }

@@ -136,7 +136,9 @@ export function pricingMarkup(catalog, copy, locale) {
                 <p><span id="pro-renew" data-key="pro-renew">${t('pro-renew')}</span><span id="pro-once" data-key="pro-once">${t('pro-once')}</span>
                     <a href="/desktop/terms" target="_blank" rel="noopener noreferrer" data-key="pro-terms">${t('pro-terms')}</a></p>
                 <button type="button" id="pro-buy" class="account-primary">
-                    <span data-key="pro-buy">${t('pro-buy')}</span><span data-key="pro-active" hidden>${t('pro-active')}</span>
+                    <span data-key="pro-buy">${t('pro-buy')}</span>
+                    <span id="pro-unavailable" data-key="pro-unavailable" hidden>${t('pro-unavailable')}</span>
+                    <span data-key="pro-active" hidden>${t('pro-active')}</span>
                 </button>
             </div>
             <ul class="plan-features">${features(true)}</ul>

@@ -73,6 +73,12 @@ test('四语页面保留下载，邮箱先于 Google，计费和条款先于购�
             const html = read(language + '/' + page + '.html');
             assert.match(html, /data-desktop-download-primary/);
             assert.match(html, /id="account-trigger"/);
+            assert.match(html, /id="account-avatar"[^>]+aria-label=/);
+            assert.doesNotMatch(html.match(/<div id="account-panel"[\s\S]*?<\/div>/)[0], /href=/);
+            assert.match(html, /data-nav-page="pricing"/);
+            assert.match(html, /id="account-title"[\s\S]*?data-key="account-enter-email"/);
+            assert.match(html, /id="account-otp"[^>]*autocomplete="one-time-code"/);
+            assert.doesNotMatch(html, /id="account-otp"[^>]*maxlength="6"/);
             assert.match(html, /id="account-email"[\s\S]*data-key="account-send"[\s\S]*id="account-google"/);
             assert.equal((html.match(/src="\/site-account.js\?v=[0-9a-f]+"/g) || []).length, 1);
             assert.match(html, /href="\/site-account.css\?v=[0-9a-f]+"/);
@@ -88,16 +94,19 @@ test('四语页面保留下载，邮箱先于 Google，计费和条款先于购�
 // 在页面脚本边界观察 HTTP、同标签跳转和按钮状态。不请求真实身份或支付服务。
 import vm from 'node:vm';
 const flush = () => new Promise(resolve => setImmediate(resolve));
-async function page({ session = null, jar = { user: session }, BroadcastChannel, storage = new Map(), hash = '', price = offer, checkoutStatus = 200, holdCheckout } = {}) {
+async function page({ session = null, jar = { user: session }, BroadcastChannel, storage = new Map(), hash = '', price = offer, offers = [price], checkoutStatus = 200, holdCheckout } = {}) {
     const calls = [], visits = [], listeners = {};
+    let changeMarket;
     const copy = JSON.parse(readFileSync(new URL('../locales/en.json', import.meta.url), 'utf8')).account;
     const controls = {};
     const el = id => controls[id] ??= {
         dataset: {}, firstElementChild: {}, lastElementChild: {}, value: '', disabled: false,
-        setAttribute() {}, focus() {}, reset() {}, querySelector: el, showModal() { this.open = true; }, close() { this.open = false; }
+        get validity() { return { valid: id === 'account-otp' ? /^\d{6}$/.test(this.value) : /^.+@.+\..+$/.test(this.value) }; },
+        children: [], setAttribute() {}, focus() {}, reset() {}, querySelector: el, showModal() { this.open = true; }, close() { this.open = false; }
     };
     el('site-account').dataset.messages = JSON.stringify(copy);
     el('account-otp').disabled = true;
+    el('account-digits').children = Array.from({ length: 6 }, () => ({ classList: { toggle() {} } }));
     const location = new URL('http://localhost:5100/en/pricing' + hash);
     location.assign = url => visits.push(url);
     const fetch = async (url, options) => {
@@ -105,14 +114,15 @@ async function page({ session = null, jar = { user: session }, BroadcastChannel,
         const body = options.body && JSON.parse(options.body);
         calls.push({ url, endpoint, options, body });
         const result = data => ({ ok: true, json: async () => data });
-        if (endpoint === '/web/account') return result({ user: jar.user, google: true, offers: [price] });
+        if (endpoint === '/web/account') return result({ user: jar.user, google: true, offers });
         if (endpoint === '/web/google') return result({ url: 'https://accounts.google.com/signin' });
         if (endpoint === '/web/email/sign-in') jar.user = user;
         if (endpoint === '/web/sign-out') jar.user = null;
         if (endpoint === '/web/checkout') {
             if (holdCheckout) await holdCheckout;
             if (checkoutStatus !== 200) return { ok: false, status: checkoutStatus };
-            return result({ url: location.origin + '/checkout#ticket=test..ticket', quote: price.expected });
+            const selected = offers.find(item => item.paymentChannel === body.paymentChannel);
+            return result({ url: location.origin + '/checkout#ticket=test..ticket', quote: selected.expected });
         }
         return result({ ok: true });
     };
@@ -121,13 +131,98 @@ async function page({ session = null, jar = { user: session }, BroadcastChannel,
         document: { documentElement: { lang: 'en' }, body: { dataset: { page: 'pricing' } }, getElementById: el, querySelectorAll: () => [], addEventListener() {} },
         SiteI18n: { isCanonicalPath: () => true }, setTimeout() {}, clearTimeout() {},
         sessionStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
-        window: { fetch, BroadcastChannel, addEventListener(key, fn) { listeners[key] = fn; }, ChatMemoPricing: { init: (_doc, _fetch, select) => rows => select(rows[0]) } }
+        window: { fetch, BroadcastChannel, addEventListener(key, fn) { listeners[key] = fn; }, ChatMemoPricing: { init: (_doc, _fetch, select) => { changeMarket = select; return rows => select(rows?.[0], rows?.[0]?.expected.market); } } }
     };
     vm.runInNewContext(readFileSync(new URL('../site-account.js', import.meta.url), 'utf8'), context);
     await flush();
     const submit = async () => { el('account-form').onsubmit({ preventDefault() {} }); await flush(); };
-    return { el, calls, visits, storage, submit, listeners, orders: () => calls.filter(row => row.endpoint === '/web/checkout') };
+    return { el, calls, visits, storage, submit, listeners, changeMarket, orders: () => calls.filter(row => row.endpoint === '/web/checkout') };
 }
+
+test('邮箱和验证码按输入状态启用主按钮，六格共用一次输入，上一步不留旧验证码', async () => {
+    const h = await page();
+    await h.el('account-trigger').onclick();
+    const email = h.el('account-email'), otp = h.el('account-otp'), primary = h.el('[type=submit]');
+    const digits = () => h.el('account-digits').children.map(c => c.textContent).join('');
+    assert.equal(primary.disabled, true);
+    email.value = user.email;
+    email.oninput();
+    assert.equal(primary.disabled, false);
+    await h.submit();
+    assert.equal(primary.disabled, true);
+    assert.equal(h.el('account-legal').hidden, true);
+    otp.value = '12x';
+    otp.oninput();
+    assert.equal(digits(), '12');
+    assert.equal(primary.disabled, true);
+    for (const pasted of ['123456', ' 123456', '123 456', '123-456', '1234567']) {
+        otp.value = pasted;
+        otp.oninput();
+        assert.equal(otp.value, '123456');
+        assert.equal(digits(), '123456');
+        assert.equal(primary.disabled, false);
+    }
+    h.el('account-back').onclick();
+    assert.equal(digits(), '');
+    assert.equal(h.el('account-sent').textContent, '');
+    assert.equal(h.el('account-legal').hidden, false);
+    assert.equal(email.value, user.email);
+    assert.equal(h.orders().length, 0);
+});
+
+test('头像只显示邮箱首字母。退出后清空头像、邮箱，登录可再次使用', async () => {
+    const h = await page({ session: user });
+    assert.equal(h.el('account-avatar').textContent, 'T');
+    assert.equal(h.el('account-avatar').hidden, false);
+    assert.equal(h.el('account-address').textContent, user.email);
+    await h.el('account-out').onclick();
+    assert.equal(h.el('account-avatar').textContent, '');
+    assert.equal(h.el('account-avatar').hidden, true);
+    assert.equal(h.el('account-address').textContent, '');
+    await h.el('account-trigger').onclick();
+    assert.equal(h.el('account-dialog').open, true);
+});
+
+test('两个渠道都可用时，切换后只提交最后所选渠道的金额、币种和适用条款', async () => {
+    const local = { paymentChannel: 'alipay', expected: { market: 'cn', currency: 'CNY', amount: 12345, contentVersion: 'catalog' } };
+    for (const final of [local, offer]) {
+        const h = await page({ session: user, offers: [offer, local] });
+        h.changeMarket(local, 'cn');
+        if (final === offer) h.changeMarket(offer, 'global');
+        assert.equal(h.orders().length, 0);
+        await h.el('pro-buy').onclick();
+        assert.equal(h.orders().length, 1);
+        const { body } = h.orders()[0];
+        assert.equal(body.paymentChannel, final.paymentChannel);
+        assert.deepEqual(body.expected, final.expected);
+        assert.equal(body.subscriptionTermsVersion, final.subscriptionTermsVersion);
+        assert.equal(h.visits.length, 1);
+    }
+});
+
+test('查看未开放的渠道只展示价格和计费规则，不触发登录或沿用另一渠道下单', async () => {
+    for (const session of [null, user]) {
+        const h = await page({ session });
+        h.changeMarket(undefined, 'cn');
+        assert.equal(h.el('pro-purchase').hidden, false);
+        assert.equal(h.el('pro-once').hidden, false);
+        assert.equal(h.el('pro-renew').hidden, true);
+        assert.equal(h.el('pro-unavailable').hidden, false);
+        assert.equal(h.el('pro-buy').disabled, true);
+        await h.el('pro-buy').onclick();
+        assert.ok(!h.el('account-dialog').open);
+        assert.equal(h.orders().length, 0);
+        h.changeMarket(offer, 'global');
+        assert.equal(h.el('pro-unavailable').hidden, true);
+        assert.equal(h.el('pro-once').hidden, true);
+        assert.equal(h.el('pro-renew').hidden, false);
+        assert.equal(h.el('pro-buy').disabled, false);
+        await h.el('pro-buy').onclick();
+        assert.equal(h.orders().length, Number(!!session));
+        if (session) assert.deepEqual(h.orders()[0].body.expected, offer.expected);
+        else assert.equal(h.el('account-dialog').open, true);
+    }
+});
 
 test('邮箱登录留原页，主动购买登录后直达一次收银台，所有请求只用 Cookie', async () => {
     for (const buy of [false, true]) {

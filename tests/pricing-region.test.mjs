@@ -123,7 +123,7 @@ test('地区识别失败时，用户可直接点选支付渠道查看对应报�
     assert.deepEqual(ui.channels.map(button => button.attributes['aria-pressed']), ['false', 'true']);
 });
 
-test('可购买报价只有一档时直接显示该价，双渠道按地区或主动选择，报价消失时禁用购买', async () => {
+test('单渠道可下单时仍可切换公开年价，显示和购买资格分开，报价清空不沿用上一次价格', async () => {
     const single = { paymentChannel: 'creem', expected: { market: 'global', currency: 'USD', amount: 100 } };
     const local = { paymentChannel: 'alipay', expected: { market: 'cn', currency: 'CNY', amount: 12345 } };
     for (const language of ['zh-CN', 'en']) {
@@ -134,19 +134,41 @@ test('可购买报价只有一档时直接显示该价，双渠道按地区或�
             row.price = { textContent: row.dataset.priceMarket === 'global' ? 'US$49' : 'CNY 99' };
             row.querySelector = selector => selector === '.price-amount' ? row.price : null;
         }
-        let selected, calls = 0;
-        const refresh = init(ui.document, async () => { calls++; return { ok: true, text: () => 'loc=US' }; }, offer => { selected = offer; });
+        let selected, market, calls = 0;
+        const refresh = init(ui.document, async () => { calls++; return { ok: true, text: () => 'loc=US' }; }, (offer, displayed) => { selected = offer; market = displayed; });
         await refresh([single]);
         assert.equal(calls, 0);
-        assert.equal(picker.hidden, true);
+        assert.equal(picker.hidden, false);
         assert.equal(selected, single);
         assert.equal(ui.offers[1].price.textContent, 'US$1');
+        ui.channels[0].click();
+        assert.equal(selected, undefined);
+        assert.equal(market, 'cn');
+        assert.equal(ui.offers[0].hidden, false);
+        assert.equal(ui.offers[0].price.textContent, 'CNY 99');
+        assert.deepEqual(ui.channels.map(button => button.attributes['aria-pressed']), ['true', 'false']);
+        await refresh([single]);
+        assert.equal(market, 'cn');
+        assert.equal(selected, undefined);
+        ui.channels[1].click();
+        assert.equal(selected, single);
+        assert.equal(market, 'global');
         await refresh([local, single], 'cn');
         assert.equal(picker.hidden, false);
         assert.equal(selected, local);
         assert.equal(ui.offers[0].price.textContent, 'CNY 123.45');
+        await refresh([single], 'cn');
+        assert.equal(ui.offers[0].price.textContent, 'CNY 99');
+        assert.equal(selected, undefined);
         ui.channels[1].click();
         assert.equal(selected, single);
+        await refresh([local]);
+        assert.equal(market, 'global');
+        assert.equal(ui.offers[1].price.textContent, 'US$49');
+        assert.equal(selected, undefined);
+        ui.channels[0].click();
+        assert.equal(selected, local);
+        ui.channels[1].click();
         await refresh([]);
         assert.equal(selected, undefined);
         assert.equal(picker.hidden, true);

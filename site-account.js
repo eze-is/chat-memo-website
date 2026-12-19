@@ -73,7 +73,7 @@
     const form = byId('account-form'), email = byId('account-email'), otp = byId('account-otp');
     const submit = form.querySelector('[type=submit]'), resend = byId('account-resend'), error = byId('account-error');
     const buy = byId('pro-buy'), google = byId('account-google');
-    let account, selected, loginIntent, retryIntent, busy = false, navigating = false, revision = 0;
+    let account, selected, displayedMarket, loginIntent, retryIntent, busy = false, navigating = false, revision = 0;
     let toastTimer, cooldownTimer, resendAt = 0;
 
     function notice(message) {
@@ -97,22 +97,26 @@
     function updatePurchase() {
         if (!buy) return;
         const active = account?.user?.canPurchase === false;
-        byId('pro-purchase').hidden = !account || !selected;
-        byId('pro-renew').hidden = active || selected?.paymentChannel !== 'creem';
-        byId('pro-once').hidden = active || selected?.paymentChannel !== 'alipay';
-        buy.firstElementChild.hidden = active;
+        byId('pro-purchase').hidden = !account || !displayedMarket;
+        byId('pro-renew').hidden = active || displayedMarket !== 'global';
+        byId('pro-once').hidden = active || displayedMarket !== 'cn';
+        buy.firstElementChild.hidden = active || !selected;
+        byId('pro-unavailable').hidden = active || !!selected;
         buy.lastElementChild.hidden = !active;
-        buy.disabled = busy || active;
+        buy.disabled = busy || active || !selected;
     }
-    const pricing = window.ChatMemoPricing?.init(document, window.fetch.bind(window), offer => {
+    const pricing = window.ChatMemoPricing?.init(document, window.fetch.bind(window), (offer, market) => {
         selected = offer;
+        displayedMarket = market;
         updatePurchase();
     });
 
     function render() {
         const user = account?.user;
         trigger.firstElementChild.hidden = !!user;
-        trigger.lastElementChild.hidden = !user;
+        const avatar = byId('account-avatar');
+        avatar.hidden = !user;
+        avatar.textContent = user ? Array.from(user.email)[0].toUpperCase() : '';
         byId('account-address').textContent = user?.email || '';
         const until = user?.currentContinuousEnd && user.plan === 'pro'
             ? copy.until + ' ' + new Date(user.currentContinuousEnd * 1000).toLocaleDateString(language) : '';
@@ -157,19 +161,38 @@
             busy = false;
             email.readOnly = otp.readOnly = false;
             for (const el of controls) el.disabled = false;
+            updateSubmit();
             updatePurchase();
             cooldown();
         }
     }
 
+    // 六个格子只负责显示，粘贴、自动填充、校验仍由一个原生输入框承担。
+    function updateSubmit() {
+        submit.disabled = busy || !(otp.disabled ? email : otp).validity.valid;
+        const digits = byId('account-digits').children;
+        for (let i = 0; i < digits.length; i++) {
+            digits[i].textContent = otp.value[i] || '';
+            digits[i].classList.toggle('is-active', i === otp.value.length);
+        }
+    }
+    email.oninput = otp.oninput = () => {
+        error.textContent = '';
+        // 粘贴验证码时先去掉分隔符，避免浏览器提前截掉最后一位。
+        if (!otp.disabled) otp.value = otp.value.replace(/\D/g, '').slice(0, 6);
+        updateSubmit();
+    };
     function stage(verify) {
         error.textContent = otp.value = '';
-        byId('account-email-label').hidden = email.disabled = verify;
-        byId('account-options').hidden = byId('account-verify').hidden = otp.disabled = !verify;
+        byId('account-title').firstElementChild.hidden = verify;
+        byId('account-title').lastElementChild.hidden = !verify;
+        byId('account-legal').hidden = byId('account-email-label').hidden = email.disabled = verify;
+        byId('account-back').hidden = byId('account-options').hidden = byId('account-verify').hidden = otp.disabled = !verify;
         submit.firstElementChild.hidden = verify;
         submit.lastElementChild.hidden = !verify;
         byId('account-social').hidden = verify || !account?.google;
-        if (verify) byId('account-sent').textContent = copy.sent + ' ' + email.value;
+        byId('account-sent').textContent = verify ? copy.sent + ' ' + email.value : '';
+        updateSubmit();
         (verify ? otp : email).focus();
     }
     function login(intent) {
@@ -182,6 +205,7 @@
         loginIntent = null;
         clearTimeout(cooldownTimer);
         form.reset();
+        updateSubmit();
         byId('account-sent').textContent = '';
         dialog.close();
     }
@@ -276,6 +300,7 @@
             } catch (reason) {
                 if (![400, 401, 403].includes(reason.status)) throw reason;
                 otp.value = '';
+                updateSubmit();
                 otp.focus();
                 error.textContent = copy.invalid;
                 return;

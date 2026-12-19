@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es" class="scroll-smooth" data-lang="es" data-catalog-version="3f202e5d5d85"><head>
+<!DOCTYPE html><html lang="es" class="scroll-smooth" data-lang="es" data-catalog-version="36b9df0bac5a"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Novedades de Chat Memo: funciones, mejoras y correcciones</title>
@@ -344,7 +344,7 @@
     // site-i18n.js 使用 defer 非阻塞加载时，待其执行完毕后再按规范路径初始化统计。
     if (window.SiteI18n) init();
     else document.addEventListener?.('DOMContentLoaded', init, { once: true });
-})();</script><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/site-account.css?v=2c6fdd98e424"><script src="/site-account.js?v=697f2c893772" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/updates"><meta property="og:locale:alternate" content="en_US"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/updates"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/updates"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/updates"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/updates"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/es/updates.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
+})();</script><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/site-account.css?v=3d62f581589b"><script src="/site-account.js?v=55b6f4937752" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/updates"><meta property="og:locale:alternate" content="en_US"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/updates"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/updates"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/updates"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/updates"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/es/updates.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
 <body class="bg-white text-gray-800 antialiased" data-page="updates">
 
     <!-- Header -->
@@ -407,12 +407,12 @@
             </div>
             <div class="cm-account" id="site-account" hidden="" data-messages="{&quot;free&quot;:&quot;Gratis&quot;,&quot;until&quot;:&quot;Válido hasta el&quot;,&quot;sent&quot;:&quot;Código enviado a&quot;,&quot;retry&quot;:&quot;No se pudo conectar. Inténtalo de nuevo.&quot;,&quot;invalid&quot;:&quot;Código incorrecto o caducado. Inténtalo de nuevo.&quot;,&quot;limit&quot;:&quot;Demasiados intentos. Vuelve a intentarlo más tarde.&quot;,&quot;failed&quot;:&quot;No se pudo iniciar sesión. Inténtalo de nuevo.&quot;,&quot;cancelled&quot;:&quot;Inicio de sesión cancelado.&quot;,&quot;changed&quot;:&quot;La cuenta o el precio ha cambiado. Revisa los datos antes de comprar.&quot;,&quot;expired&quot;:&quot;La solicitud de compra ha caducado. Elige el plan de nuevo.&quot;,&quot;checkoutFailed&quot;:&quot;No se pudo abrir la página de pago. Inténtalo de nuevo.&quot;}">
                 <button type="button" id="account-trigger" aria-expanded="false" aria-controls="account-panel">
-                    <span data-key="account-sign-in">Iniciar sesión</span><span data-key="account-menu" hidden="">Mi cuenta</span>
+                    <span data-key="account-sign-in">Iniciar sesión</span>
+                    <span id="account-avatar" role="img" data-aria-label-key="account-menu" hidden="" aria-label="Menú de cuenta"></span>
                 </button>
                 <div id="account-panel" class="cm-lang-menu" hidden="">
                     <strong id="account-address"></strong>
                     <p id="account-plan"></p>
-                    <a href="/es/pricing" data-key="nav-pricing">Precios</a>
                     <button type="button" id="account-out" data-key="account-sign-out">Cerrar sesión</button>
                 </div>
             </div>
@@ -1834,35 +1834,36 @@
     <p class="download-dialog-error" data-download-error="" role="alert" hidden="" data-key="download-retry-error">No se pudo obtener el instalador. Inténtalo de nuevo más tarde.</p>
 </dialog><dialog id="account-dialog" aria-labelledby="account-title">
     <button type="button" id="account-close" data-aria-label-key="account-close" aria-label="Cerrar">×</button>
-    <div class="account-brand"><img src="/resource/icons/logo.png" width="28" height="28" alt="">Chat Memo</div>
-    <h2 id="account-title" data-key="account-sign-in">Iniciar sesión</h2>
+    <div class="account-brand"><img src="/resource/icons/logo.png" width="40" height="40" alt="">Chat Memo</div>
+    <h2 id="account-title">
+        <span data-key="account-enter-email">Introduce tu correo</span><span data-key="account-enter-code" hidden="">Revisa tu correo</span>
+    </h2>
     <form id="account-form">
-        <label id="account-email-label"><span data-key="account-email">Correo electrónico</span>
-            <input id="account-email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="254" autofocus="" required="">
-        </label>
+        <div id="account-email-label">
+            <p class="account-subtitle" data-key="account-subtitle">Un paso más para reunir tus conversaciones con la IA</p>
+            <input id="account-email" type="email" data-aria-label-key="account-email" autocomplete="email" aria-describedby="account-error" placeholder="name@example.com" pattern=".+@.+[.].+" maxlength="254" autofocus="" required="" aria-label="Correo electrónico">
+        </div>
         <div id="account-verify" hidden="">
-            <p id="account-sent"></p>
-            <label><span data-key="account-code">Código del correo</span>
-                <input id="account-otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required="" disabled="">
-            </label>
+            <p class="account-subtitle" id="account-sent"></p>
+            <div class="account-otp-field">
+                <input id="account-otp" data-aria-label-key="account-code" aria-describedby="account-sent account-error" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required="" disabled="" aria-label="Código de seis dígitos del correo">
+                <div id="account-digits" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
         </div>
         <p id="account-error" role="alert"></p>
-        <button type="submit" class="account-primary">
-            <span data-key="account-send">Enviar código</span><span data-key="account-sign-in" hidden="">Iniciar sesión</span>
-        </button>
         <div id="account-options" hidden="">
-            <button type="button" id="account-back" data-key="account-back">Cambiar correo</button>
+            <span data-key="account-validity">Válido durante 5 minutos</span><span aria-hidden="true">·</span>
             <button type="button" id="account-resend"><span data-key="account-resend">Reenviar código</span><span></span></button>
         </div>
+        <button type="submit" class="account-primary" disabled="">
+            <span data-key="account-send">Enviar código</span><span data-key="account-enter" hidden="">Continuar</span>
+        </button>
+        <button type="button" id="account-back" data-key="account-back" hidden="">Volver</button>
         <div id="account-social" hidden="">
             <p data-key="account-or">o</p>
             <button type="button" id="account-google"><img src="/resource/icons/platforms/google.svg" width="18" height="18" alt=""><span data-key="account-google">Iniciar sesión con Google</span></button>
         </div>
     </form>
-    <div class="account-legal">
-        <a href="/en/desktop/terms" target="_blank" rel="noopener noreferrer" data-key="footer-terms">Términos del servicio</a>
-        <span aria-hidden="true">·</span>
-        <a href="/en/desktop/privacy" target="_blank" rel="noopener noreferrer" data-key="footer-desktop-privacy">Política de privacidad</a>
-    </div>
+    <p id="account-legal"><span data-key="account-legal-prefix">Antes de iniciar sesión, lee los </span><a href="/en/desktop/terms" target="_blank" rel="noopener noreferrer" data-key="footer-terms">Términos del servicio</a><span data-key="account-legal-join"> y la </span><a href="/en/desktop/privacy" target="_blank" rel="noopener noreferrer" data-key="footer-desktop-privacy">Política de privacidad</a><span data-key="account-legal-suffix">.</span></p>
 </dialog>
 <p id="account-notice" role="status"></p></body></html>
