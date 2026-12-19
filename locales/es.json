@@ -2,8 +2,8 @@
   "locale": "es",
   "meta": {
     "home": {
-      "title": "Chat Memo - Copias en tiempo real. Contexto entre IAs.",
-      "description": "Guarda 18+ IAs web y locales (ChatGPT, Claude, DeepSeek, Codex) e importa datos oficiales. 100% local, 98% menos espacio, funciones base gratis, contexto entre IAs."
+      "title": "Chat Memo - Guarda tus chats y cambia de IA sin perder el hilo",
+      "description": "Chat Memo guarda tus chats con ChatGPT, Claude, DeepSeek y Codex automáticamente en tu equipo. Retoma la conversación con otra IA sin repetir lo que ya explicaste."
     },
     "welcome": {
       "title": "Bienvenido a Chat Memo: guía de inicio rápido",

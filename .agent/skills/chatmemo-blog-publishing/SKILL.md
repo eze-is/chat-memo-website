@@ -25,8 +25,9 @@ Chat Memo 官网博客同时服务两类读者：**人类访客**（顺畅沉浸
 
 | 资产类型 | 规范路径 | 说明 |
 | --- | --- | --- |
-| 文章源稿 | `content/blog/<slug>/<locale>.md` | `<slug>` 使用永久英文语义短语（如 `auto-save-ai-chats-shared-memory`）；默认提供 `zh-CN.md` 与 `en.md`，重点发布文可同步补齐 `ja.md`、`es.md` |
-| 缺译回退 | 自动回退 `en.md` | 未提供独立译文的语言路径自动渲染 `en.md` 内容，同时保留对应语言的页面导航、页脚与 `hreflang` 互链 |
+| 文章源稿 | `content/blog/<slug>/<locale>.md` | `<slug>` 使用永久英文语义短语（如 `auto-save-ai-chats-shared-memory`）；遵循官网 `doc/I18N.md` 规范，提供 `zh-CN.md`、`en.md`、`ja.md`、`es.md` 四语地道正文译文 |
+| 多媒体分语策略 | 中文 / 英文两套素材 | `zh-CN.md` 使用中文图片与中文视频；`en.md`、`ja.md`、`es.md` 的文字按目标语言本地化，多媒体素材（封面、配图、视频）统一复用英文版，控制维护成本 |
+| 缺译兜底 | 自动回退 `en.md` | 若临时缺少某一语言译文，构建器自动回退 `en.md` 正文，同时保持页面导航、页脚与 `hreflang` 互链完整 |
 | 文章配图与动图 | `resource/blog/<slug>/` | 使用英文语义化文件名（如 `mcp-cross-ai-connect.webp`），便于图片搜索与长期维护 |
 
 ### 2. Frontmatter 字段规范

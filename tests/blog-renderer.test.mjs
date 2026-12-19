@@ -53,7 +53,7 @@ test('纯 Markdown 博客管线：列表与详情直连页脚、官方封面、O
         assert.match(html, /<h2 id="[^"]+">/);
         assert.match(html, /<video controls="" preload="metadata" playsinline=""/);
 
-        const expectedContentLang = lang === 'zh-CN' ? 'zh-CN' : 'en';
+        const expectedContentLang = lang;
         assert.match(html, new RegExp(`"@type":"BlogPosting"[^<]*"inLanguage":"${expectedContentLang}"`));
 
         const figures = [...html.matchAll(/<figure class="cm-blog-figure">\s*<img src="([^"]+)" alt="([^"]+)" width="(\d+)" height="(\d+)" loading="lazy" decoding="async"/g)];

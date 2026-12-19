@@ -1,211 +1,211 @@
-# Chat Memo: Auto-Save Every AI Chat, Let Every AI Share Your Memory
+# Chat Memo：AI会話を自動保存し、すべてのAIで記憶を共有
 
-> Connect 18+ web AIs and local coding agents into one 100% local memory hub. Preserve full original conversations—not lossy summaries—so every AI shares your context via MCP.
+> 18以上の主要なWeb AIとローカルAgentの会話をワンクリックで自動保存。要約で情報を削ぎ落とさず原文のままローカルに蓄積し、MCP経由ですべてのAIで文脈を共有できます。
 
 - Canonical: https://chatmemo.ai/ja/blog/auto-save-ai-chats-shared-memory
 - Published: 2026-12-17
 - Updated: 2026-12-19
 - Author: Eze
 
-Over the past year, you have probably run into at least one of these frustrations:
+この1年、こんな悩みを感じたことはありませんか？
 
-- Discussing the same project across multiple AIs and re-explaining all the background every time you switch;
-- Losing months of Claude or web AI conversations overnight to a sudden account ban or limit;
-- Wanting to upgrade to a stronger new model, yet feeling locked into an old platform because all your history lives there.
+- 同じテーマを複数のAIに相談するたび、毎回ゼロから背景を説明し直している；
+- Claude などのアカウントが突然制限・停止され、半年分の会話履歴が一瞬で消えてしまった；
+- より賢い新モデルが出ても、古いAIに蓄積された記憶が惜しくて乗り換えられない。
 
-The all-new Chat Memo connects memory across **18+ mainstream web AIs and local Agent clients** in one click.
+新しい Chat Memo は、**18以上の主要なWeb AIとローカルAgentクライアント**の記憶をワンクリックでつなぎます。
 
-![Chat Memo auto-saving and connecting 18+ web AIs and local agents in real time](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/01-cross-ai-sync-demo.webp)
+![Chat Memo が18以上のWeb AIとローカルAgentの会話をリアルタイムに自動保存するデモ](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/01-cross-ai-sync-demo.webp)
 
-Whether you are working in local coding agents or web AI apps, every conversation is synced locally in real time. Each connected AI can see what you were discussing elsewhere:
+ローカルのコーディングAgentでも、ブラウザのWeb AIでも、すべての会話がローカル環境にリアルタイム同期されます。接続したどのAIも、別の場所で話していた内容をすぐに把握できます。
 
-![Connected AIs immediately understand context from your other AI platforms](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/02-cross-ai-awareness.webp)
+![Chat Memo に接続されたAIが他プラットフォームでの会話文脈を即座に把握する様子](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/02-cross-ai-awareness.webp)
 
-Switch models or open a new window and pick up right where you left off—no copy-pasting background required:
+別のAIや新しいウィンドウに切り替えても、背景をコピペし直す必要はありません。直前の進捗からそのまま会話を続けられます。
 
-![Switching to another AI and continuing seamlessly without repeating context](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/03-switch-ai-keep-going.webp)
+![別のAIへ切り替えても前提説明なしで続きから会話できる様子](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/03-switch-ai-keep-going.webp)
 
-Even a plan you brainstormed in a web AI can flow straight into local `Codex`, `Claude Code`, `DeepSeek Harness`, or `WorkBuddy`:
+Web AIで練った企画や設計を、そのまま手元の `Codex`、`Claude Code`、`DeepSeek Harness`、`WorkBuddy` に引き継いで実装することもできます。
 
-![Handing off a web AI discussion directly to a local coding agent](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/04-web-to-local-agent-handoff.webp)
+![Web AIで議論した設計案をローカルのCoding Agentへシームレスに引き継ぐデモ](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/04-web-to-local-agent-handoff.webp)
 
-From any AI you prefer, you can review work progress, pull back scattered ideas, or reflect across your entire conversation history:
+好みのAIから過去の全会話を横断して振り返り、散らばったアイデアを掘り起こし、自分の思考の傾向を見つめ直すことができます。
 
-![Reviewing work progress and recalling insights across every AI you use](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/05-cross-ai-review-and-insight.webp)
+![すべてのAI履歴を横断して業務の振り返りやアイデア抽出を行う様子](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/05-cross-ai-review-and-insight.webp)
 
-Mainstream coding agents, web AIs, and personal assistants like Dot, Grok Bot, and Muse all work seamlessly.
+主要なコーディングAgent、Web AIはもちろん、Dot、Grok Bot、Muse などのパーソナルAIアシスタントでもそのまま使えます。
 
-> **The all-new Chat Memo** is built to be the easiest cross-AI memory hub for everyone. Visit the [Downloads page](https://chatmemo.ai/ja/downloads) to get started for free.
+> **新しい Chat Memo** は、誰でも迷わず使えるクロスAI記憶ハブを目指して作りました。[ダウンロードページ](https://chatmemo.ai/ja/downloads)から無料で始められます。
 
-![video:Introducing Chat Memo Launch Film (01:21)](https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4 "/resource/home-prism/launch-film-cover.webp")
+![video:Introducing Chat Memo 製品発表ムービー（01:21）](https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4 "/resource/home-prism/launch-film-cover.webp")
 
-Below, I want to share how the new Chat Memo works—and the product thinking behind how we approach AI memory.
+この記事では、新しい Chat Memo の機能と、AI Memory の設計に対する私たちの考え方を紹介します。
 
-## Every AI Already Has Memory—Why Do You Need Chat Memo?
+## 各AIに記憶機能があるのに、なぜ Chat Memo が必要なのか？
 
-Over the last year, every AI lab recognized how critical memory is for context. ChatGPT remembers preferences, Claude Code keeps project notes, and Personal Agents try to learn your habits. Yet two structural problems remain:
+この1年で、すべてのAI開発元が「記憶（コンテキスト）」の重要性を認識しました。ChatGPTは好みを覚え、Claude Codeはプロジェクトメモを残し、Personal Agentもユーザーを学習しようとしています。それでも、2つの根本的な課題が残っています。
 
-### 1. Your memory is fragmented across platforms and never belongs to you
+### 1. 記憶が各プラットフォームに分断され、自分のものにならない
 
-We once imagined a single super-AI would handle everything. Instead, frontier models leapfrog each other every few weeks—there is no permanently dominant model, only users migrating to whatever works best today.
+かつては「1つの最強AIがすべてを解決する」と考えられていました。しかし実際は数週間ごとに最強モデルが入れ替わり、永遠の勝者は存在しません。ユーザーはより良いモデルへ次々と移動します。
 
-![Rapid frontier model competition and user migration across AI platforms](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/06-model-migration-landscape.webp)
+![AIモデルの激しい世代交代とユーザーのクロスプラットフォーム移行トレンド](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/06-model-migration-landscape.webp)
 
-Different models and harnesses also shaped distinct daily workflows: brainstorming and researching in web Gemini, coding in Claude Code or Codex, making slides and sheets in WorkBuddy, and tracking tasks in Personal Agents.
+さらにモデルやハーネスの違いによって、WebのGeminiで調査・企画し、Claude CodeやCodexで開発し、WorkBuddyで資料を作り、Personal Agentでタスク管理する、といった使い分けが定着しました。
 
-![Multi-AI daily workflow split across web chats, coding agents, and personal assistants](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/07-multi-ai-workflow-split.webp)
+![Web AI、コーディングAgent、Personal Agentを使い分ける日常ワークフロー](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/07-multi-ai-workflow-split.webp)
 
-Even products from the same vendor rarely share memory cleanly—let alone across competing vendors. Switching tools means repeating yourself from scratch, locking people into outdated platforms.
+同じ企業の製品間ですら記憶の共有は不完全で、他社プラットフォーム間ではなおさらです。AIを変えるたびに前提を説明し直す手間が、古いプラットフォームへのロックインを生んでいます。
 
-### 2. Most AI memory systems rely too heavily on lossy summaries
+### 2. 多くのAI記憶は「要約」に頼りすぎている
 
-More builders are discovering that premature memory compression is unreliable. Most agent memory layers compress past chats into global notes or brief summaries while leaving the original conversations untouched.
+早い段階での過度な記憶圧縮（要約）が信頼できないことに、多くの人が気づき始めています。既存のAgent記憶の多くは過去の会話を短いグローバルメモやプロジェクト要約に圧縮してしまい、元の会話ログ自体はほとんど参照されません。
 
-That may suffice for pure software repositories where the codebase is the latest source of truth. In real thinking and cross-AI collaboration, however, summaries lose what matters most:
+コードベース自体が最新状態である純粋な開発ならそれでも足りる場面がありますが、日常の思考や複数AIでの協働では重要な情報が失われます。
 
-- Your raw ideas, reasoning trail, confidence, tone, and the images or files you shared live only in the original thread;
-- Human judgment evolves—re-reading the same remark days later often sparks an entirely different insight.
+- 生のアイデア、議論のプロセス、確信度や感情のニュアンス、モデルに渡した画像やファイルは元の会話にしか残らない；
+- 人の解釈は時間とともに変わるため、同じ一言でも数日後に読み返すとまったく違う気づきが得られる。
 
-![Example showing how raw historical prompts carry richer signal than lossy summaries](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/08-raw-chat-mbti-example.webp)
+![要約ではなく生の会話ログにこそ豊かな文脈が残ることを示す実例](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/08-raw-chat-mbti-example.webp)
 
-Chatting with AI has become the highest-frequency gateway to personal context.
+AIとの対話は、いまや個人のコンテキストが最も高頻度に集まる入口です。
 
-> Models keep getting smarter—future models will extract far deeper insight from your raw cross-session history than today's summary pipelines ever could. Throwing away raw conversations early means giving up the compounding upside of stronger models paired with your accumulated context.
+> モデルは進化し続けます。将来のより賢いモデルなら、複数セッションにまたがる「生の会話履歴」から、今よりはるかに深い洞察を引き出せます。生の会話を早々に捨ててしまうことは、「モデルの進化 × 個人コンテキストの蓄積」という複利の恩恵を手放すことにほかなりません。
 
-That is why Chat Memo avoids opaque, lossy pre-compression. Instead, it continuously captures your complete original conversations across every platform into one local memory hub that every AI can recall on demand.
+だからこそ Chat Memo は、ユーザー側で制御できない過度な事前圧縮を行いません。各AIプラットフォームに散らばる元の会話データをリアルタイムに統合・保存し、すべてのAIが自在に参照できるあなた専用の記憶ハブをつくります。
 
-**Connect every AI's memory, turn scattered chats into lasting personal assets, and keep your memory truly yours.**
+**すべてのAIの記憶をつなぎ、散らばった会話を長期的な資産へ。あなたの記憶は、あなただけのものに。**
 
-![Chat Memo: your AI memory belongs only to you](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/09-memory-belongs-to-you.webp)
+![Chat Memo：あなたのAI記憶はあなただけのもの](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/09-memory-belongs-to-you.webp)
 
-## From Featured Chrome Extension to Cross-AI Memory Hub
+## Chromeおすすめ拡張機能から、クロスAI記憶ハブへ
 
-Chat Memo did not start as a weekend experiment. This community observation recently resonated widely:
+Chat Memo は週末の思いつきで作ったプロジェクトではありません。最近、多くの共感を集めた言葉があります。
 
-![Community resonance on preserving full original AI conversation history](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/10-community-resonance-quote.webp)
+![AI会話の原文を丸ごと残す重要性へのコミュニティの共感](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/10-community-resonance-quote.webp)
 
-Back in June 2025, I launched Chat Memo 1.0 as a lightweight browser extension focused on one thing: automatically saving web AI chats locally so you could search and export them anytime.
+2025年6月に公開した Chat Memo 1.0 は、Web AIの会話をローカルにリアルタイム保存して検索・エクスポートできる軽量なブラウザ拡張機能でした。
 
-![Chat Memo 1.0 browser extension auto-saving web AI conversations](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/11-chatmemo-1-0-extension.webp)
+![Chat Memo 1.0 ブラウザ拡張機能によるWeb AI会話の自動保存画面](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/11-chatmemo-1-0-extension.webp)
 
-Because it solved a real daily need with zero friction, it earned organic recommendations across tech media and communities, reached 4.9 stars on the Chrome Web Store, received Google's Featured AI Extension badge, and grew organically to over 20,000 daily users.
+日々の切実なニーズをストレスなく解決できたことで、多くのユーザーやテックメディアに自然発生的に紹介され、Chrome ウェブストアで4.9評価・Google公式「おすすめ」バッジを獲得し、2万人以上の日常ツールへと成長しました。
 
-![Media, community, and user recommendations for Chat Memo](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/12-media-and-community-picks.webp)
+![テックメディアやコミュニティ・ユーザーからの推薦実績](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/12-media-and-community-picks.webp)
 
-![Chat Memo Featured Extension badge on the Chrome Web Store](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/13-chrome-web-store-featured.webp)
+![Chrome ウェブストア公式「おすすめ」拡張機能バッジ](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/13-chrome-web-store-featured.webp)
 
-Over the past year, however, AI workflows expanded far beyond browser tabs into Claude Code, Codex, WorkBuddy, and Personal Agents.
+しかしこの1年で、AIとの協働はブラウザの枠を越え、Claude Code、Codex、WorkBuddy、そして各種 Personal Agent へと大きく広がりました。
 
-### So Chat Memo evolved from the ground up
+### そこで、Chat Memo は全面的に進化しました
 
-First, we built **Chat Memo Desktop** to unify all your cross-AI context effortlessly ([Download free](https://chatmemo.ai/ja/downloads) for macOS and Windows):
+第一に、クロスAI文脈を一元管理できる **Chat Memo Desktop** を開発しました（macOS / Windows対応、[無料でダウンロード](https://chatmemo.ai/ja/downloads)）。
 
-![Chat Memo Desktop application overview](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/14-desktop-app-overview.webp)
+![新しい Chat Memo Desktop デスクトップアプリの全体画面](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/14-desktop-app-overview.webp)
 
-Flip a single switch under **Connect → Local Backup**, and Chat Memo silently syncs conversations from mainstream local agents and web AIs with zero manual steps.
+「接続 → ローカルバックアップ」のスイッチをオンにするだけで、主要なローカルAgentやWeb AIの会話を操作不要で静かに自動同期します。
 
-![One-click Local Backup toggle syncing local agents and web AI chats](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/15-one-click-local-backup.webp)
+![ワンクリックでローカルAgentとWeb AIの自動バックアップを有効化する設定画面](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/15-one-click-local-backup.webp)
 
-> Supports `Codex`, `Claude Code`, `DeepSeek Harness`, `WorkBuddy`, `Grok Bot`, and mainstream web AIs including `ChatGPT`, `Claude`, `Gemini`, and `DeepSeek`.
+> `Codex`、`Claude Code`、`DeepSeek Harness`、`WorkBuddy`、`Grok Bot` などの主要Agentクライアントと、`ChatGPT`、`Claude`、`Gemini`、`DeepSeek` をはじめとするWeb AIに対応しています。
 
-You can also import official export archives from ChatGPT, DeepSeek, and Gemini in one click (see [Updates](https://chatmemo.ai/ja/updates) for the latest supported platforms).
+ChatGPT・DeepSeek・Gemini の公式エクスポート履歴もワンクリックで取り込めます（最新の対応プラットフォームは[アップデート履歴](https://chatmemo.ai/ja/updates)をご覧ください）。
 
-![Importing official ChatGPT, DeepSeek, and Gemini chat history archives](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/16-import-official-history.webp)
+![ChatGPT・DeepSeek・Gemini の公式履歴アーカイブをワンクリックでインポートする画面](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/16-import-official-history.webp)
 
-Saved conversations preserve original formatting, code blocks, LaTeX equations, tables, and images—so even if you leave a platform, your full archive stays readable and searchable locally.
+保存された会話は、表・コードブロック・数式・画像をできる限り元のレイアウトのまま保持します。元のプラットフォームを使わなくなっても、ローカルでいつでも読み返し・検索できます。
 
-![Lossless conversation reader preserving tables, formulas, code, and images](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/17-lossless-chat-reading.webp)
+![数式・表・コード・画像を元のレイアウトのまま閲覧できるリーダー画面](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/17-lossless-chat-reading.webp)
 
-Second, the browser extension has been completely upgraded with full-format capture across major web AIs, automatic title syncing, and automatic backfill when revisiting older threads.
+第二に、ブラウザ拡張機能も全面刷新しました。主要Web AIのフルフォーマット保存、タイトル自動同期、過去スレッドの再取得補完に対応しています。
 
-![Upgraded Chat Memo browser extension with full-format capture](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/18-extension-full-format-sync.webp)
+![フルフォーマット保存に対応した新しい Chat Memo ブラウザ拡張機能](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/18-extension-full-format-sync.webp)
 
-Once your chats flow into one place, **Cross-AI Memory Sharing** connects every AI via `MCP`. Any connected AI can recall past and ongoing discussions across windows, accounts, and vendors:
+すべての会話が一箇所に集まると、Chat Memo の「クロスAI共有」機能で `MCP` 経由の記憶共有が動き出します。接続されたどのAIも、別ウィンドウ・別アカウント・別サービスの履歴を参照できます。
 
-![Cross-AI recall via MCP across windows, accounts, and platforms](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/19-cross-ai-mcp-recall.webp)
+![MCP経由で別プラットフォームの過去・進行中会話を参照する様子](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/19-cross-ai-mcp-recall.webp)
 
-Hand off an in-progress plan or project to another model seamlessly:
+途中で止まっていた企画やプロジェクトも、別のAIへスムーズに引き継げます。
 
-![Seamless project handoff between different AI platforms](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/20-seamless-project-handoff.webp)
+![進行中のプロジェクト文脈を別のAIへシームレスに引き継ぐ様子](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/20-seamless-project-handoff.webp)
 
-Local agents, cloud Personal Agents, web AIs, or agents on another machine can all connect as long as they support `MCP`.
+ローカルAgent、クラウド上のPersonal Agent、Web AI、別マシンのAgentまで、`MCP` に対応していれば幅広く接続できます。
 
-![Connecting local agents, cloud assistants, and web AIs via MCP](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/21-mcp-universal-connection.webp)
+![ローカルAgent・クラウドAI・Web AIをMCPで一元接続する構成](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/21-mcp-universal-connection.webp)
 
-> If you also run other memory skills or tools and the model doesn't recall automatically, simply add "use Chat Memo" to your prompt.
+> 他の記憶Skillやツールを併用していて自動参照されない場合は、プロンプトに「Chat Memoを使って」と一言添えるだけで機能します。
 
-Privacy is non-negotiable: **100% of your conversations stay strictly on your own local drive**—never uploaded to our servers, never used for model training.
+プライバシーは妥協しません。**すべての会話は100%あなたのローカルドライブにのみ保存されます**（クラウド送信なし、モデル学習利用なし）。
 
-![100% local private storage demonstration](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/22-local-privacy-storage-demo.webp)
+![100%ローカル保存でプライバシーを守る動作デモ](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/22-local-privacy-storage-demo.webp)
 
-Storage stays remarkably lean: tens of thousands of messages—every `1 GB` of raw chat logs—compresses down to under `20 MB` (98% disk savings).
+ストレージ効率も徹底最適化しました。数万件のメッセージ、元の会話ログ `1 GB` あたり `20 MB` 未満（98%省容量）に収まります。
 
-![Storage efficiency: under 20 MB per 1 GB of raw chat logs](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/23-storage-efficiency-98-percent.webp)
+![生ログ1GBあたり20MB未満に収まる高いストレージ効率](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/23-storage-efficiency-98-percent.webp)
 
-Memory footprint stays minimal when idle, and full-text search works instantaneously even completely offline.
+待機時のメモリ消費も極めて軽く、オフライン状態でも瞬時に全文検索できます。
 
-![Instant offline full-text search across all saved AI conversations](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/24-offline-instant-search.webp)
+![オフライン環境でも瞬時に全履歴を全文検索できる画面](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/24-offline-instant-search.webp)
 
-> Note: Avoid manually modifying files inside Chat Memo's data folder; copy them elsewhere if an external agent needs direct file edits.
+> 補足：データフォルダ内のファイルを手動編集することは推奨しません。外部Agentで直接編集したい場合は、別フォルダへコピーしてご利用ください。
 
-## What Becomes Possible When Every AI Remembers You
+## すべてのAIがあなたを覚えていると、こんな使い方ができる
 
-Once all your conversations live in Chat Memo, everyday AI workflows become dramatically smoother:
+全AIの会話が Chat Memo に集約されると、日々のワークフローが一段と軽やかになります。
 
-![Overview of cross-AI shared memory use cases](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/25-website-use-cases-overview.webp)
+![クロスAI記憶共有の代表的な活用シーン一覧](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/25-website-use-cases-overview.webp)
 
-### 1. Recover conversations instantly after an account ban
+### 1. アカウント停止や乗り換え時でも会話を即座に復旧
 
-Every turn you chat with Claude or other AIs is saved locally in real time. Even if an account is restricted or you switch providers, you can pick up your full project context immediately:
+Claude などとのやり取りは毎ターン手元に保存されるため、万が一アカウントが使えなくなっても、新しいアカウントや別モデルで作業文脈をそのまま取り戻せます。
 
-```prompt Prompt · Restore Context on a New Account or Model
-Use Chat Memo to find my past conversations from another account about [project or topic] and help me restore full working context.
-Please summarize a concise handoff brief covering:
-- Project background, core goals, and finalized decisions
-- Current progress and pending next steps
-- My stated preferences, style, and explicit constraints
-Confirm this summary with me before continuing, and never invent details absent from the logs.
+```prompt プロンプト例 · 別アカウント・別AIで文脈を復旧
+Chat Memo を使って、別アカウントで話していた【プロジェクト名・テーマ】の過去の会話を検索し、作業文脈を復元してください。
+以下の内容で簡潔な引き継ぎサマリーをまとめてください：
+- プロジェクトの背景、目的、確定済みの結論
+- 現在の進捗と次に進めるべきタスク
+- これまで伝えた好み、スタイル、明確な制約事項
+まとめ終わったらまず私に確認し、問題なければ作業を続けてください。履歴にない事実を推測で補わないでください。
 ```
 
-![Restoring full project context immediately on a new account or model](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/26-recover-banned-account-chats.webp)
+![別アカウントや別モデルへ切り替えても即座にプロジェクト文脈を復元する画面](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/26-recover-banned-account-chats.webp)
 
-### 2. The ideal companion for your Personal Agent
+### 2. Personal Agent の最高のパートナー
 
-Because Chat Memo aggregates what you discussed across every AI, your Personal Agent gains continuous awareness of your ongoing projects—giving you portable memory that is never locked into a single assistant.
+他のAIで話している進行中の内容もすべて Personal Agent が把握できるため、特定のツールに縛られない「持ち運べる記憶」を実現します。
 
-![Giving Personal Agents full cross-platform memory awareness](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/27-personal-agent-companion.webp)
+![Personal Agentに全プラットフォーム横断の記憶コンテキストを提供する様子](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/27-personal-agent-companion.webp)
 
-### 3. Cross-harness coding handoffs
+### 3. 複数ハーネスをまたぐリレー開発
 
-Plan architecture in Claude Code, hand off strict codebase auditing to Codex, and run cross-model code reviews—all sharing the exact same conversation history through Chat Memo.
+Claude Code で設計を練り、Codex で厳密にコードベースを検証し、別モデルでクロスレビューする——そんな複数ツール連携が Chat Memo を介して自然につながります。
 
-![Cross-harness coding handoff between Claude Code and Codex](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/28-cross-harness-coding-handoff.webp)
+![Claude CodeとCodexなど複数開発ツール間で文脈をリレーする様子](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/28-cross-harness-coding-handoff.webp)
 
-### 4. Recall scattered ideas for long-form writing
+### 4. 長文執筆のアイデアを一瞬で掘り起こす
 
-If you brainstorm ideas or journal with AI, Chat Memo lets you pull every past thought on a topic across all platforms in one prompt.
+日々のメモやAIとの壁打ちから、特定テーマに関する過去の思考をプラットフォーム横断でひと声で呼び出せます。
 
-![Recalling scattered writing inspiration across multiple AI platforms](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/29-recall-writing-inspiration.webp)
+![複数AIに散らばった執筆アイデアやメモを一括検索する様子](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/29-recall-writing-inspiration.webp)
 
-### 5. Reflect on patterns and uncover blind spots
+### 5. 思考の癖や盲点を映し出す深い振り返り
 
-Across months of multi-turn chats, recurring patterns, emotional shifts, and evolving ideas form a unique mirror. Try this reflection prompt once your agent is connected to Chat Memo:
+数ヶ月分の多ターン対話に刻まれた思考の連続性や感情の変化は、自分自身を映す鏡になります。Chat Memo を接続したAgentでぜひ次のプロンプトを試してみてください。
 
-```prompt Prompt · Cross-Platform Self-Reflection
-Act as a cognitive and psychodynamic counselor. Use Chat Memo to sample representative conversations across different periods and topics (no need to read every message). Pay attention to recurring patterns, phrasing habits, topic shifts, and timing.
-Write a candid, warm, and incisive letter highlighting my underlying thinking patterns, blind spots, and worthwhile themes to explore further.
+```prompt プロンプト例 · クロスプラットフォーム自己振り返り
+あなたは認知心理学および精神力動アプローチの専門カウンセラーです。Chat Memo を使って、異なる時期・テーマから代表的な過去の会話をサンプリングして読み込み（全件読む必要はありません）、繰り返し現れる思考パターン、言葉遣い、話題の移り変わり、時間帯の傾向などに注目してください。
+率直でありながら温かい旧友からの手紙のようなトーンで、私の思考特性・無意識の盲点・これから向き合う価値のあるテーマを鋭く整理してください。
 ```
 
-![Deep self-reflection across multi-turn historical AI conversations](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/30-self-reflection-insight.webp)
+![複数ターンの対話履歴から思考パターンと気づきを深く振り返る画面](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/30-self-reflection-insight.webp)
 
-> **Your next idea grows out of all your past ideas.** Connecting memory across every AI makes collaboration effortless—and helps the AI that knows your full journey guide you toward better answers.
+> **次のアイデアは、これまでのすべてのアイデアから生まれる。** すべてのAIの記憶がつながれば、協働が楽になるだけでなく、あなたの歩みを知るAIがより良い答えへ導いてくれます。
 
-## Get Started with Chat Memo
+## はじめに：Chat Memo の入手方法
 
-Visit the [Downloads page](https://chatmemo.ai/ja/downloads) to install Chat Memo Desktop (macOS & Windows) and the browser extension, or review plans on the [Pricing page](https://chatmemo.ai/ja/pricing).
+[ダウンロードページ](https://chatmemo.ai/ja/downloads)からデスクトップアプリ（macOS / Windows）とブラウザ拡張機能を入手できます。プラン詳細は[料金ページ](https://chatmemo.ai/ja/pricing)をご覧ください。
 
-![Chat Memo website, Desktop app, and browser extension download overview](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/31-website-download-overview.webp)
+![Chat Memo 公式サイト・デスクトップアプリ・拡張機能のダウンロード案内](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/31-website-download-overview.webp)
 
-Core local backup, full-format saving, instant offline search, official history import, and free export remain **permanently free**. Cross-AI memory sharing is offered as a Pro capability so we can keep building and maintaining Chat Memo sustainably for the long run.
+全プラットフォームのローカルバックアップ、フルフォーマット保存、オフライン高速検索、公式履歴インポート、自由なエクスポートは**永久無料**です。クロスAI記憶共有は、長期的に安定した開発・保守を続けるための Pro 機能として提供しています。
 
-Models will keep changing—your memory should never be trapped on yesterday's platform.
+モデルはこれからも移り変わりますが、あなたの記憶が古いプラットフォームに取り残されるべきではありません。ぜひ新しい Chat Memo で、あなた自身のクロスAI記憶ハブをつくってみてください。

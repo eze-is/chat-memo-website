@@ -6,4 +6,4 @@
 
 ## Articles
 
-- [Chat Memo: Auto-Save Every AI Chat, Let Every AI Share Your Memory](https://chatmemo.ai/ja/blog/auto-save-ai-chats-shared-memory) (2026-12-17 · [Markdown](https://chatmemo.ai/ja/blog/auto-save-ai-chats-shared-memory.md)): Connect 18+ web AIs and local coding agents into one 100% local memory hub. Preserve full original conversations—not lossy summaries—so every AI shares your context via MCP.
+- [Chat Memo：AI会話を自動保存し、すべてのAIで記憶を共有](https://chatmemo.ai/ja/blog/auto-save-ai-chats-shared-memory) (2026-12-17 · [Markdown](https://chatmemo.ai/ja/blog/auto-save-ai-chats-shared-memory.md)): 18以上の主要なWeb AIとローカルAgentの会話をワンクリックで自動保存。要約で情報を削ぎ落とさず原文のままローカルに蓄積し、MCP経由ですべてのAIで文脈を共有できます。

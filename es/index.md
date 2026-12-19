@@ -1,6 +1,6 @@
-# Chat Memo - Copias en tiempo real. Contexto entre IAs.
+# Chat Memo - Guarda tus chats y cambia de IA sin perder el hilo
 
-> Guarda 18+ IAs web y locales (ChatGPT, Claude, DeepSeek, Codex) e importa datos oficiales. 100% local, 98% menos espacio, funciones base gratis, contexto entre IAs.
+> Chat Memo guarda tus chats con ChatGPT, Claude, DeepSeek y Codex automáticamente en tu equipo. Retoma la conversación con otra IA sin repetir lo que ya explicaste.
 
 - Canonical: https://chatmemo.ai/es/
 - Downloads: https://chatmemo.ai/es/downloads

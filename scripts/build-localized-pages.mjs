@@ -219,14 +219,16 @@ function escapeAttr(value) {
 function updateHead(document, page, locale, dictionary, customMeta = null, blogPost = null) {
     const metadata = customMeta || { ...catalogs.en.meta[page], ...catalogs[locale].meta[page] };
     const canonical = `${origin}${pathFor(locale, page)}`;
-    // 根地址跟随英文静态页；中文使用中文卡片，其他语言暂复用英文图。
-    const imageLocale = locale === 'zh-CN' ? 'zh-CN' : 'en';
-    const twitterImage = `${origin}/resource/social/chatmemo-context-20261105${imageLocale === 'zh-CN' ? '-v3' : '-v2'}-${imageLocale}.png`;
-    const twitterImageAlt = imageLocale === 'zh-CN'
-        ? 'Chat Memo：实时备份，跨 AI 互通上下文。Claude Code 对话与换个 AI 继续聊入口。'
-        : 'Chat Memo: real-time backup and context across AIs. A Claude Code conversation with Continue in another AI.';
+    // 根地址使用英文静态页，规范地址的分享图跟随页面语言。
+    const twitterImage = `${origin}/resource/social/chatmemo-context-20261219-v2-${locale}.png`;
+    const twitterImageAlt = {
+        'zh-CN': 'Chat Memo：自动保存 AI 对话，让所有 AI 共享上下文。标题下方是八个平台的图标，右侧是多平台对话列表，可在 Claude、ChatGPT 或 WorkBuddy 接着聊。',
+        en: 'Chat Memo: Auto-save AI chats. Share context across AIs. Eight platform logos and a list of saved chats with options to continue in Claude, ChatGPT or Gemini.',
+        ja: 'Chat Memo は AI との会話を自動保存し、AI をまたいで文脈を共有します。8 つのサービスのロゴと会話履歴が並び、Claude、ChatGPT、Gemini で続きを話せます。',
+        es: 'Chat Memo guarda tus chats automáticamente. Cambia de IA sin perder el hilo. Se muestran los logotipos de ocho plataformas y una lista de chats que puedes retomar con Claude, ChatGPT o Gemini.'
+    }[locale];
     // 通用缩略图单独设计为方形，避免横版产品图在小卡片中被裁切。
-    const squareImage = `${origin}/resource/social/chatmemo-brand-square-20261106-v2.png`;
+    const squareImage = `${origin}/resource/social/chatmemo-brand-square-20261219-v2.png`;
     let title = null;
     let canonicalLink = null;
     const head = byIdHead(document);
