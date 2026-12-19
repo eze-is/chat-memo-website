@@ -5,7 +5,7 @@
 - Canonical: https://chatmemo.ai/ja/blog/auto-save-ai-chats-shared-memory
 - Published: 2026-12-17
 - Updated: 2026-12-19
-- Author: Eze, Creator of Chat Memo
+- Author: Eze
 
 Over the past year, you have probably run into at least one of these frustrations:
 

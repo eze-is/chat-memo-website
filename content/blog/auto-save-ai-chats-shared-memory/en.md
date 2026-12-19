@@ -6,7 +6,9 @@ publishedAt: "2026-12-17"
 updatedAt: "2026-12-19"
 category: "Product Launch"
 tags: ["auto-save AI chats", "cross-AI memory", "shared AI memory", "MCP"]
-author: "Eze, Creator of Chat Memo"
+author: "Eze"
+authorRole: "Creator of Chat Memo"
+authorAvatar: "/resource/images/avatar.jpg"
 cover: "/resource/home-prism/launch-film-cover.webp"
 ---
 

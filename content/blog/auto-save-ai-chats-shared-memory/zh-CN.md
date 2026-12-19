@@ -6,7 +6,9 @@ publishedAt: "2026-12-17"
 updatedAt: "2026-12-19"
 category: "产品发布"
 tags: ["自动保存AI对话", "跨AI共享记忆", "AI记忆中枢", "MCP"]
-author: "Chat Memo 开发者：一泽Eze"
+author: "一泽Eze"
+authorRole: "Chat Memo 开发者"
+authorAvatar: "/resource/images/avatar.jpg"
 cover: "/resource/home-prism/launch-film-cover.webp"
 ---
 

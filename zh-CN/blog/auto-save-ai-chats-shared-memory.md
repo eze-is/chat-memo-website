@@ -5,7 +5,7 @@
 - Canonical: https://chatmemo.ai/zh-CN/blog/auto-save-ai-chats-shared-memory
 - Published: 2026-12-17
 - Updated: 2026-12-19
-- Author: Chat Memo 开发者：一泽Eze
+- Author: 一泽Eze
 
 过去一年里，不知道你有没有被这些事困扰过？
 

@@ -203,6 +203,8 @@ export function loadBlogPosts(root = defaultRoot) {
                 category: data.category || '',
                 tags: Array.isArray(data.tags) ? data.tags : [],
                 author: data.author || 'Chat Memo',
+                authorRole: data.authorRole || '',
+                authorAvatar: data.authorAvatar || '',
                 cover: data.cover || '',
                 body
             };
@@ -497,6 +499,19 @@ export function renderBlogPostHtml(post, locale, dictionary, root = defaultRoot)
     const backLabel = dictionary['nav-blog'] || (locale === 'zh-CN' ? '博客' : 'Blog');
     const bodyHtml = renderMarkdownToHtml(entry.body, { locale, root, strictAssets: true });
 
+    const avatarPath = entry.authorAvatar && resolveSafeAssetPath(entry.authorAvatar, root) ? entry.authorAvatar : '';
+    const signoffHtml = entry.author ? `
+    <footer class="cm-blog-signoff">
+        <span class="cm-blog-signoff-mark" aria-hidden="true"></span>
+        <div class="cm-blog-signoff-row">${avatarPath ? `
+            <img src="${avatarPath}" alt="${escapeHtml(entry.author)}" width="40" height="40" class="cm-blog-signoff-avatar" loading="lazy" decoding="async">` : ''}
+            <div class="cm-blog-signoff-text">
+                <span class="cm-blog-signoff-name">${escapeHtml(entry.author)}</span>${entry.authorRole ? `
+                <span class="cm-blog-signoff-role">${escapeHtml(entry.authorRole)}</span>` : ''}
+            </div>
+        </div>
+    </footer>` : '';
+
     return `<div class="cm-blog-glow cm-blog-glow--article" data-prism-bg="" data-prism-mode="balanced" data-prism-intensity="1.45" data-prism-particles="false" data-prism-sleep="1" aria-hidden="true"></div>
 <article class="cm-blog-article">
     <header class="cm-blog-article-head">
@@ -511,8 +526,7 @@ export function renderBlogPostHtml(post, locale, dictionary, root = defaultRoot)
     <div class="cm-blog-prose">${entry.lead ? `
         <p>${renderInline(entry.lead)}</p>` : ''}
         ${bodyHtml}
-    </div>${entry.author ? `
-    <footer class="cm-blog-article-signoff">${escapeHtml(entry.author)}</footer>` : ''}
+    </div>${signoffHtml}
 </article>`;
 }
 
