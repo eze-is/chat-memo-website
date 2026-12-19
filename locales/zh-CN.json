@@ -415,6 +415,8 @@
     "failed": "登录未完成，请重试。",
     "cancelled": "已取消登录。",
     "changed": "账号或报价已变更，请核对后重新购买。",
+    "paidRemaining": "本账号已开通 Pro，请勿重复付款。",
+    "orderInProgress": "上一笔订单仍在确认，请稍候。",
     "checkoutFailed": "暂时无法打开收银台，请重试。",
     "buyAnnual": "购买 Pro",
     "activePlan": "已生效",

@@ -55,7 +55,7 @@ test('四语仅定价页装配账号通栏、登录框及版本化脚本，导�
         const copy = messages(language);
         assert.deepEqual(Object.keys(copy).sort(), keys);
         for (const key of ['validity', 'until', 'noPro', 'unknownPlan', 'unknownPeriod', 'invalidEmail', 'buyAnnual',
-            'annualPurchased', 'activePlan', 'eligibilityUnknown', 'purchaseClosed', 'channelUnavailable'])
+            'annualPurchased', 'activePlan', 'eligibilityUnknown', 'purchaseClosed', 'channelUnavailable', 'paidRemaining', 'orderInProgress'])
             assert.ok(copy[key]?.trim(), language + ' ' + key);
         for (const page of ['index', 'pricing', 'downloads', 'welcome', 'updates', 'blog']) {
             const html = read(language + '/' + page + '.html');
@@ -127,9 +127,10 @@ async function page(options = {}) {
         calls.push({ url, endpoint, options: init, body });
         const result = data => ({ ok: true, json: async () => data });
         const offers = options.offers ?? [offer];
+        const currentUser = jar.user;
         if (options.hold?.[endpoint]) await options.hold[endpoint];
-        if (options.status?.[endpoint]) return { ok: false, status: options.status[endpoint] };
-        if (endpoint === '/web/account') return result({ user: jar.user, google: options.google ?? true, offers });
+        if (options.status?.[endpoint]) return { ok: false, status: options.status[endpoint], json: async () => ({ error: options.error }) };
+        if (endpoint === '/web/account') return result({ user: currentUser, google: options.google ?? true, offers });
         if (endpoint === '/web/google') return result({ url: 'https://accounts.google.com/signin' });
         if (endpoint === '/web/email/sign-in') jar.user = 'returnedUser' in options ? options.returnedUser : user;
         if (endpoint === '/web/sign-out') jar.user = null;
@@ -144,6 +145,7 @@ async function page(options = {}) {
         crypto: { randomUUID() { const id = randomUUID(); ids.push(id); return id; } },
         history: { replaceState(_state, _title, path) { location.href = new URL(path, location).href; } },
         document: {
+            hidden: false, hasFocus: () => true, addEventListener(key, fn) { listeners[key] = fn; },
             documentElement: { lang: language }, getElementById: el, createElement: () => '', querySelector: el,
             querySelectorAll: selector => selector === '[data-payment-channel]' ? channels : []
         },
@@ -171,7 +173,9 @@ async function page(options = {}) {
     return {
         el, input, click, submit, signIn, calls, ids, visits, storage, listeners, scrolls, copy, location,
         active: () => focus, market: () => price.dataset.market, advance: ms => { now += ms; },
-        orders: () => calls.filter(row => row.endpoint === '/web/checkout')
+        orders: () => calls.filter(row => row.endpoint === '/web/checkout'),
+        reads: () => calls.filter(row => row.endpoint === '/web/account').length,
+        hide(hidden) { context.document.hidden = hidden; listeners.visibilitychange(); }
     };
 }
 
@@ -549,6 +553,135 @@ test('后退恢复页面时不沿用上次失败的购买请求，重新点击�
     assert.notEqual(first.body.requestId, next.body.requestId);
 });
 
+test('回前台合并可见和聚焦事件，保留所选渠道，已购禁用、赠送可买，不滚动或自动下单', async () => {
+    const jar = { user };
+    const h = await page({ jar, offers: [offer, local] });
+    h.click('cn');
+    h.listeners.blur();
+    h.hide(true);
+    jar.user = { ...user, plan: 'pro', currentContinuousEnd: 1900000000, canPurchase: false };
+    h.listeners.focus();
+    assert.equal(h.reads(), 1);
+    h.hide(false);
+    await flush();
+    h.listeners.focus();
+    assert.equal(h.reads(), 2);
+    assert.equal(h.market(), 'cn');
+    assert.equal(h.el('pro-buy').textContent, h.copy.activePlan);
+    assert.equal(h.el('pro-buy').disabled, true);
+    assert.ok(h.el('until').textContent);
+    h.listeners.blur();
+    jar.user = { ...jar.user, canPurchase: true };
+    h.listeners.focus();
+    await flush();
+    assert.equal(h.reads(), 3);
+    assert.equal(h.el('pro-buy').disabled, false);
+    assert.deepEqual(h.ids, []);
+    assert.deepEqual(h.scrolls, []);
+});
+
+test('回前台查权时不沿用旧身份购买，跨标签换号后迟到的读取不覆盖新账号', async () => {
+    const { promise, resolve } = Promise.withResolvers();
+    const hold = {};
+    let tab;
+    class BroadcastChannel { constructor() { tab = this; } }
+    const jar = { user };
+    const h = await page({ jar, hold, BroadcastChannel });
+    hold['/web/account'] = promise;
+    h.hide(true);
+    h.hide(false);
+    assert.equal(h.el('pro-buy').disabled, true);
+    h.click('pro-buy');
+    h.click('lookup-login');
+    assert.deepEqual(h.ids, []);
+    assert.ok(!h.el('account-dialog').open);
+    jar.user = { ...user, id: 'other-user', email: 'other@example.test' };
+    delete hold['/web/account'];
+    tab.onmessage();
+    await flush();
+    resolve();
+    await flush();
+    assert.equal(h.el('member-email').textContent, jar.user.email);
+    await h.click('pro-buy');
+    assert.equal(h.orders()[0].body.expectedUserId, jar.user.id);
+    assert.equal(h.visits.length, 1);
+});
+
+test('收验证码、等待收银台和后退恢复时重获焦点，不打断原动作或重复查询', async () => {
+    const { promise, resolve } = Promise.withResolvers();
+    const h = await page({ hold: { '/web/checkout': promise } });
+    h.click('lookup-login');
+    h.input('account-email', user.email);
+    await h.submit();
+    h.listeners.blur();
+    h.listeners.focus();
+    assert.equal(h.reads(), 1);
+    assert.equal(h.active(), 'account-otp');
+    h.input('account-otp', '123456');
+    await h.submit();
+    const buying = h.click('pro-buy');
+    h.hide(true);
+    h.hide(false);
+    h.listeners.focus();
+    resolve();
+    await buying;
+    assert.equal(h.reads(), 2);
+    assert.equal(h.visits.length, 1);
+    h.hide(true);
+    h.listeners.pageshow({ persisted: true });
+    h.hide(false);
+    h.listeners.focus();
+    await flush();
+    assert.equal(h.reads(), 3);
+    assert.equal(h.orders().length, 1);
+});
+
+test('浏览器缓存恢复时即使先可见再 pageshow，也不重复查询或继续旧跳转', async () => {
+    const { promise, resolve } = Promise.withResolvers();
+    const h = await page({ session: user, hold: { '/web/checkout': promise } });
+    const buying = h.click('pro-buy');
+    h.listeners.pagehide({ persisted: true });
+    h.hide(true);
+    resolve();
+    await buying;
+    h.hide(false);
+    h.listeners.pageshow({ persisted: true });
+    h.listeners.focus();
+    await flush();
+    assert.deepEqual(h.visits, []);
+    assert.equal(h.reads(), 2);
+    assert.equal(h.el('pro-buy').disabled, false);
+});
+
+test('四语分别提示已购、订单确认、账号或报价变化和付款方式不可用，重新读取资格后留在原页', async () => {
+    for (const language of locales) for (const [error, message] of [
+        ['paid_remaining', 'paidRemaining'], ['order_in_progress', 'orderInProgress'],
+        ['account_changed', 'changed'], ['quote_changed', 'changed'], ['payment_unavailable', 'channelUnavailable']
+    ]) {
+        const jar = { user };
+        const h = await page({ jar, language, error, status: { '/web/checkout': error === 'payment_unavailable' ? 403 : 409 } });
+        if (error === 'paid_remaining') jar.user = { ...user, plan: 'pro', currentContinuousEnd: 1900000000, canPurchase: false };
+        await h.click('pro-buy');
+        assert.equal(h.el('account-notice').textContent, h.copy[message]);
+        assert.equal(h.reads(), 2);
+        assert.equal(h.el('pro-buy').disabled, error === 'paid_remaining');
+        assert.equal(h.el('pro-buy').textContent, error === 'paid_remaining' ? h.copy.activePlan : h.copy.buyAnnual);
+        assert.deepEqual(h.visits, []);
+    }
+});
+
+test('已购响应不套到新账号，服务异常也不能冒充已购', async () => {
+    const jar = { user };
+    const h = await page({ jar, error: 'paid_remaining', status: { '/web/checkout': 409 } });
+    jar.user = { ...user, id: 'other-user', email: 'other@example.test' };
+    await h.click('pro-buy');
+    assert.equal(h.el('account-notice').textContent, h.copy.changed);
+    assert.equal(h.el('member-email').textContent, jar.user.email);
+    const failed = await page({ session: user, error: 'paid_remaining', status: { '/web/checkout': 503 } });
+    await failed.click('pro-buy');
+    assert.equal(failed.el('account-notice').textContent, failed.copy.checkoutFailed);
+});
+
 test('双击只发一次，冲突刷新后留原页，网络失败重试复用请求 ID', async () => {
     for (const status of [401, 403, 409, 429, 503]) {
         const h = await page({ session: user, status: { '/web/checkout': status } });
@@ -592,4 +725,22 @@ test('收银台价格与所选报价不一致或目的地址非法时不跳转',
         assert.deepEqual(h.visits, []);
         assert.equal(h.el('account-notice').textContent, options.quote ? h.copy.changed : h.copy.checkoutFailed);
     }
+});
+
+test('回到前台查权失败时提示重试，恢复后可再次查看，不自动下单', async () => {
+    const status = {};
+    const h = await page({ session: user, status });
+    status['/web/account'] = 503;
+    h.hide(true);
+    h.hide(false);
+    await flush();
+    assert.equal(h.el('account-notice').textContent, h.copy.retry);
+    assert.equal(h.el('pro-buy').disabled, true);
+    delete status['/web/account'];
+    h.hide(true);
+    h.hide(false);
+    await flush();
+    assert.equal(h.el('account-notice').textContent, '');
+    assert.equal(h.el('pro-buy').disabled, false);
+    assert.deepEqual(h.ids, []);
 });

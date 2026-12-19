@@ -88,7 +88,7 @@
     function notice(message) {
         clearTimeout(toastTimer);
         byId('account-notice').textContent = message;
-        toastTimer = setTimeout(() => { byId('account-notice').textContent = ''; }, 6500);
+        if (message) toastTimer = setTimeout(() => { byId('account-notice').textContent = ''; }, 6500);
     }
     async function request(path, body) {
         const timeout = AbortSignal.timeout(path === 'email/send' ? 25000 : 15000);
@@ -99,7 +99,12 @@
             ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         });
         cancel?.throwIfAborted();
-        if (!response.ok) throw Object.assign(new Error(), { status: response.status });
+        if (!response.ok) {
+            const problem = path === 'checkout' && [403, 409].includes(response.status)
+                ? await response.json().catch(() => null) : null;
+            cancel?.throwIfAborted();
+            throw Object.assign(new Error(), { status: response.status, code: problem?.error });
+        }
         const result = await response.json();
         cancel?.throwIfAborted();
         return result;
@@ -152,6 +157,7 @@
         try { latest = readAccount(await request('account')); }
         catch { latest = null; }
         if (id !== revision) return;
+        if (account?.user?.id !== latest?.user?.id) notice('');
         account = latest;
         if (account && retry && retry.expectedUserId !== account.user?.id) retry = null;
         pricing?.(account?.offers ?? null, preferred);
@@ -295,12 +301,17 @@
     function clearAccount() {
         account = undefined;
         retry = null;
+        notice('');
         if (dialog.open) closeLogin(false);
         render();
     }
-    if (changes) changes.onmessage = () => {
+    function discardSession() {
+        ++revision;
         cancelPending();
         clearAccount();
+    }
+    if (changes) changes.onmessage = () => {
+        discardSession();
         refresh();
     };
     logout.onclick = async () => {
@@ -328,7 +339,7 @@
             const result = await request('checkout', { expectedUserId, requestId: order.requestId, uiLanguage: language, ...offer });
             if (started !== revision) return;
             if (Object.entries(offer.expected).some(([key, value]) => result.quote?.[key] !== value))
-                throw Object.assign(new Error(), { status: 409 });
+                throw Object.assign(new Error(), { status: 409, code: 'quote_changed' });
             const url = safeDestination(result.url, origin, 'checkout');
             retry = order;
             location.assign(url);
@@ -337,8 +348,16 @@
             // 网络中断后重试仍使用原请求 ID。明确的身份或报价冲突须由用户重新选择。
             const stale = [401, 403, 409].includes(reason.status);
             retry = stale ? null : order;
-            if (await refresh() !== undefined)
-                notice(stale ? copy.changed : reason.status === 429 ? copy.limit : copy.checkoutFailed);
+            const latest = await refresh();
+            if (latest === undefined) return;
+            if (reason.status === 401 || (latest && latest.user?.id !== expectedUserId)) return notice(copy.changed);
+            if (reason.status === 409) {
+                if (reason.code === 'paid_remaining') return notice(copy.paidRemaining);
+                if (reason.code === 'order_in_progress') return notice(copy.orderInProgress);
+                if (reason.code === 'quote_changed' || reason.code === 'account_changed') return notice(copy.changed);
+            }
+            if (reason.code === 'payment_unavailable') return notice(copy.channelUnavailable);
+            notice(reason.status === 429 ? copy.limit : copy.checkoutFailed);
         }
     }
     buy.onclick = () => {
@@ -430,10 +449,27 @@
             revealAccount();
         }
     }
+    let away = document.hidden || !document.hasFocus();
+    function foreground() {
+        if (!away || document.hidden) return;
+        away = false;
+        if (account !== undefined && !dialog.open) perform(async () => {
+            if (await refresh() === null) notice(copy.retry);
+        });
+    }
+    window.addEventListener('blur', () => { away = true; });
+    window.addEventListener('focus', foreground);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) away = true;
+        else foreground();
+    });
+    window.addEventListener('pagehide', event => {
+        if (event.persisted) discardSession();
+    });
     window.addEventListener('pageshow', event => {
         if (event.persisted) {
-            cancelPending();
-            clearAccount();
+            away = false;
+            if (account !== undefined) discardSession();
             start();
         }
     });

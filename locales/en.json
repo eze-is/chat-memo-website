@@ -415,6 +415,8 @@
     "failed": "Could not log in. Try again.",
     "cancelled": "Login canceled.",
     "changed": "The account or price changed. Review the details before buying.",
+    "paidRemaining": "Pro is already active on this account. Please don’t pay again.",
+    "orderInProgress": "We’re still confirming your previous order. Please wait.",
     "checkoutFailed": "Could not open checkout. Please try again.",
     "buyAnnual": "Get Pro",
     "activePlan": "Active",

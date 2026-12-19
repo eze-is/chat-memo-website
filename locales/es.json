@@ -415,6 +415,8 @@
     "failed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
     "cancelled": "Inicio de sesión cancelado.",
     "changed": "La cuenta o el precio ha cambiado. Revisa los datos antes de comprar.",
+    "paidRemaining": "Pro ya está activo en esta cuenta. No hace falta volver a pagar.",
+    "orderInProgress": "Estamos confirmando tu pedido anterior. Espera un momento.",
     "checkoutFailed": "No se pudo abrir la página de pago. Inténtalo de nuevo.",
     "buyAnnual": "Comprar Pro",
     "activePlan": "Activo",
