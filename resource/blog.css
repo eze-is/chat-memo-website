@@ -46,6 +46,11 @@ body[data-page^="blog"] #footer-container {
   mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
 }
 
+.cm-blog-glow--article {
+  height: 240px;
+  bottom: auto;
+}
+
 .cm-blog-hero-in {
   position: relative;
   z-index: 1;
@@ -256,15 +261,26 @@ body[data-page^="blog/"] .cm-blog-stage {
 
 /* 文章阅读页：680px 居中沉浸栏 */
 .cm-blog-article {
+  position: relative;
+  z-index: 1;
   max-width: 680px;
   margin: 0 auto;
 }
 
-.cm-blog-crumb {
+.cm-blog-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   margin-bottom: 24px;
 }
 
-.cm-blog-crumb a {
+.cm-blog-topbar .cm-blog-meta {
+  margin-bottom: 0;
+}
+
+.cm-blog-back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -275,12 +291,22 @@ body[data-page^="blog/"] .cm-blog-stage {
   transition: color 150ms ease;
 }
 
-.cm-blog-crumb a:hover {
+.cm-blog-back:hover {
   color: var(--cm-blog-ink);
 }
 
 .cm-blog-article-head {
-  margin-bottom: 32px;
+  margin-bottom: 28px;
+}
+
+.cm-blog-article-signoff {
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 1px solid var(--cm-blog-line);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--cm-blog-ink2);
+  text-align: right;
 }
 
 .cm-blog-article-title,

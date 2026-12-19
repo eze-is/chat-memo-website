@@ -497,25 +497,25 @@ export function renderBlogPostHtml(post, locale, dictionary, root = defaultRoot)
     const backLabel = dictionary['nav-blog'] || (locale === 'zh-CN' ? '博客' : 'Blog');
     const bodyHtml = renderMarkdownToHtml(entry.body, { locale, root, strictAssets: true });
 
-    return `<article class="cm-blog-article">
-    <div class="cm-blog-crumb">
-        <a href="/${escapeHtml(locale)}/blog">← ${escapeHtml(backLabel)}</a>
-    </div>
-    <header class="cm-blog-article-head">
+    return `<div class="cm-blog-glow cm-blog-glow--article" data-prism-bg="" data-prism-mode="balanced" data-prism-intensity="1.45" data-prism-particles="false" data-prism-sleep="1" aria-hidden="true"></div>
+<article class="cm-blog-article">
+    <div class="cm-blog-topbar">
+        <a href="/${escapeHtml(locale)}/blog" class="cm-blog-back">← ${escapeHtml(backLabel)}</a>
         <div class="cm-blog-meta">
             <span>${escapeHtml(entry.category)}</span>
             <span class="cm-blog-dot" aria-hidden="true">·</span>
-            <time datetime="${escapeHtml(post.publishedAt)}">${escapeHtml(dateLabel)}</time>${entry.author ? `
-            <span class="cm-blog-dot" aria-hidden="true">·</span>
-            <span>${escapeHtml(entry.author)}</span>` : ''}
+            <time datetime="${escapeHtml(post.publishedAt)}">${escapeHtml(dateLabel)}</time>
         </div>
+    </div>
+    <header class="cm-blog-article-head">
         <h1 class="cm-blog-article-title">${escapeHtml(entry.title)}</h1>
         ${entry.lead ? `<p class="cm-blog-article-lead">${renderInline(entry.lead)}</p>` : ''}
     </header>
     <figure class="cm-blog-cover">${renderPosterVisual(post, locale, 'article', root)}</figure>
     <div class="cm-blog-prose">
         ${bodyHtml}
-    </div>
+    </div>${entry.author ? `
+    <footer class="cm-blog-article-signoff">${escapeHtml(entry.author)}</footer>` : ''}
 </article>`;
 }
 
