@@ -3,6 +3,7 @@
     'use strict';
     const marketKey = 'cm.loginMarket';
     const lifetime = 10 * 60 * 1000;
+    const foregroundInterval = 3000;
     function apiOrigin(location) {
         if (['https://chatmemo.ai', 'https://www.chatmemo.ai'].includes(location.origin)) return 'https://api.chatmemo.ai';
         if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return location.origin;
@@ -84,6 +85,7 @@
     const buy = byId('pro-buy'), google = byId('account-google'), back = byId('account-back');
     let account, displayedMarket, chosenMarket, loginOrigin, retry, pending, revision = 0;
     let toastTimer, cooldownTimer, resendAt = 0;
+    let foregroundRead, foregroundTimer, nextCheckAt = 0;
 
     function notice(message) {
         clearTimeout(toastTimer);
@@ -152,11 +154,13 @@
         updatePurchase();
     }
     async function refresh(preferred) {
+        clearTimeout(foregroundTimer);
         const id = ++revision;
         let latest;
         try { latest = readAccount(await request('account')); }
         catch { latest = null; }
         if (id !== revision) return;
+        if (latest && !preferred && JSON.stringify(latest) === JSON.stringify(account)) return account;
         if (account?.user?.id !== latest?.user?.id) notice('');
         account = latest;
         if (account && retry && retry.expectedUserId !== account.user?.id) retry = null;
@@ -213,8 +217,15 @@
         const inDialog = dialog.open;
         setPending(operation);
         setError('');
-        try { return await action(); }
-        catch (reason) {
+        try {
+            if (foregroundRead) {
+                const userId = account?.user?.id;
+                const latest = await foregroundRead;
+                if (pending !== operation || !latest) return;
+                if (latest.user?.id !== userId) return notice(copy.changed);
+            }
+            return await action();
+        } catch (reason) {
             if (pending !== operation) return;
             const message = reason.status === 429 ? copy.limit : copy.retry;
             if (dialog.open) setError(message);
@@ -269,8 +280,12 @@
         (verify ? otp : email).focus({ preventScroll: true });
     }
     function login(source) {
-        loginOrigin = source;
-        stage(false);
+        function open() {
+            if (source === buy && eligibility(account, displayedMarket).action !== 'login') return;
+            loginOrigin = source;
+            stage(false);
+        }
+        return foregroundRead ? perform(open) : open();
     }
     function closeLogin(restore = true) {
         if (restore) cancelPending();
@@ -307,6 +322,9 @@
     }
     function discardSession() {
         ++revision;
+        clearTimeout(foregroundTimer);
+        foregroundRead = null;
+        nextCheckAt = 0;
         cancelPending();
         clearAccount();
     }
@@ -329,11 +347,15 @@
         }
     };
 
+    function sameOffer(left, right) {
+        return JSON.stringify(left) === JSON.stringify(right);
+    }
     async function checkout(offer) {
+        if (!sameOffer(offer, eligibility(account, displayedMarket).offer)) return notice(copy.changed);
         const started = revision;
         const expectedUserId = account.user.id;
         const reuse = retry && retry.expectedUserId === expectedUserId && retry.expires > Date.now()
-            && JSON.stringify(retry.offer) === JSON.stringify(offer);
+            && sameOffer(retry.offer, offer);
         const order = reuse ? retry : { offer, expectedUserId, requestId: crypto.randomUUID(), expires: Date.now() + lifetime };
         try {
             const result = await request('checkout', { expectedUserId, requestId: order.requestId, uiLanguage: language, ...offer });
@@ -450,17 +472,33 @@
         }
     }
     let away = document.hidden || !document.hasFocus();
+    async function recheck() {
+        if (away || account === undefined || pending || dialog.open || foregroundRead) return;
+        const wait = nextCheckAt - Date.now();
+        if (wait > 0) {
+            foregroundTimer = setTimeout(recheck, wait);
+            return;
+        }
+        const read = foregroundRead = refresh();
+        const latest = await read;
+        if (foregroundRead !== read) return;
+        foregroundRead = null;
+        nextCheckAt = latest ? Date.now() + foregroundInterval : 0;
+        if (latest === null) notice(copy.retry);
+    }
+    function leave() {
+        away = true;
+        clearTimeout(foregroundTimer);
+    }
     function foreground() {
         if (!away || document.hidden) return;
         away = false;
-        if (account !== undefined && !dialog.open) perform(async () => {
-            if (await refresh() === null) notice(copy.retry);
-        });
+        recheck();
     }
-    window.addEventListener('blur', () => { away = true; });
+    window.addEventListener('blur', leave);
     window.addEventListener('focus', foreground);
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) away = true;
+        if (document.hidden) leave();
         else foreground();
     });
     window.addEventListener('pagehide', event => {

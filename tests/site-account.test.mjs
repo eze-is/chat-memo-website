@@ -84,7 +84,7 @@ async function page(options = {}) {
     const { session = null, jar = { user: session }, BroadcastChannel, storage = new Map(), hash = '', language = 'en' } = options;
     const calls = [], visits = [], ids = [], scrolls = [], listeners = {};
     const copy = messages(language);
-    const controls = {};
+    const controls = {}, timers = new Map();
     let focus, now = Date.now();
     const el = id => controls[id] ??= {
         dataset: {}, firstElementChild: {}, lastElementChild: {}, value: '', disabled: false, attributes: {}, textContent: '',
@@ -149,7 +149,8 @@ async function page(options = {}) {
             documentElement: { lang: language }, getElementById: el, createElement: () => '', querySelector: el,
             querySelectorAll: selector => selector === '[data-payment-channel]' ? channels : []
         },
-        SiteI18n: { isCanonicalPath: page => page === 'pricing' }, setTimeout() {}, clearTimeout() {},
+        SiteI18n: { isCanonicalPath: page => page === 'pricing' }, setTimeout(fn, ms) { timers.set(fn, now + ms); return fn; },
+        clearTimeout(fn) { timers.delete(fn); },
         sessionStorage: {
             getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k)
         },
@@ -172,7 +173,10 @@ async function page(options = {}) {
     };
     return {
         el, input, click, submit, signIn, calls, ids, visits, storage, listeners, scrolls, copy, location,
-        active: () => focus, market: () => price.dataset.market, advance: ms => { now += ms; },
+        active: () => focus, market: () => price.dataset.market, advance(ms) {
+            now += ms;
+            for (const [fn, due] of timers) if (due <= now) { timers.delete(fn); fn(); }
+        },
         orders: () => calls.filter(row => row.endpoint === '/web/checkout'),
         reads: () => calls.filter(row => row.endpoint === '/web/account').length,
         hide(hidden) { context.document.hidden = hidden; listeners.visibilitychange(); }
@@ -570,6 +574,7 @@ test('回前台合并可见和聚焦事件，保留所选渠道，已购禁用�
     assert.equal(h.el('pro-buy').textContent, h.copy.activePlan);
     assert.equal(h.el('pro-buy').disabled, true);
     assert.ok(h.el('until').textContent);
+    h.advance(3500);
     h.listeners.blur();
     jar.user = { ...jar.user, canPurchase: true };
     h.listeners.focus();
@@ -578,6 +583,119 @@ test('回前台合并可见和聚焦事件，保留所选渠道，已购禁用�
     assert.equal(h.el('pro-buy').disabled, false);
     assert.deepEqual(h.ids, []);
     assert.deepEqual(h.scrolls, []);
+});
+
+test('账号和报价相同时不重绘账号，主动退出已核对身份后不重复补查', async () => {
+    const h = await page({ session: user });
+    const email = h.el('member-email');
+    const previous = email.replaceChildren;
+    let renders = 0;
+    email.replaceChildren = (...values) => { renders++; previous.apply(email, values); };
+    h.hide(true); h.hide(false);
+    await flush();
+    assert.equal(renders, 0);
+    h.hide(true); h.hide(false);
+    await h.click('logout');
+    assert.equal(h.reads(), 3);
+    h.advance(4000);
+    await flush();
+    assert.equal(h.reads(), 3);
+    assert.equal(h.el('lookup-login').hidden, false);
+});
+
+test('切回期间仅其他渠道的价格变化，当前报价仍可正常购买', async () => {
+    const { promise, resolve } = Promise.withResolvers();
+    const hold = {}, offers = [offer, local];
+    const h = await page({ session: user, hold, offers });
+    h.click('global');
+    offers[1] = { ...local, expected: { ...local.expected, amount: 9900 } };
+    hold['/web/account'] = promise;
+    h.hide(true); h.hide(false);
+    const action = h.click('pro-buy');
+    resolve();
+    await action;
+    assert.equal(h.orders().length, 1);
+    assert.equal(h.orders()[0].body.paymentChannel, 'creem');
+});
+
+test('反复切回首轮立即查，短时间内合并到最后一次，静置和后台都不轮询', async () => {
+    const jar = { user };
+    const h = await page({ jar });
+    for (let i = 0; i < 6; i++) {
+        h.listeners.blur();
+        h.advance(200);
+        h.listeners.focus();
+        await flush();
+        assert.equal(h.el('pro-buy').disabled, false);
+    }
+    assert.equal(h.reads(), 2);
+    jar.user = { ...user, plan: 'pro', canPurchase: false, currentContinuousEnd: 1900000000 };
+    h.advance(3000);
+    await flush();
+    assert.equal(h.reads(), 3);
+    assert.equal(h.el('pro-buy').textContent, h.copy.activePlan);
+    h.hide(true); h.hide(false); h.hide(true);
+    h.advance(60000);
+    assert.equal(h.reads(), 3);
+    h.hide(false);
+    await flush();
+    h.advance(60000);
+    assert.equal(h.reads(), 4);
+});
+
+test('切回查询中仍可切渠道，点击购买复用在途查询，资格未变只下单一次', async () => {
+    const { promise, resolve } = Promise.withResolvers();
+    const hold = {};
+    const h = await page({ session: user, hold, offers: [offer, local] });
+    hold['/web/account'] = promise;
+    h.listeners.blur(); h.listeners.focus();
+    h.hide(true); h.hide(false);
+    for (const id of ['cn', 'global', 'logout', 'pro-buy']) assert.equal(h.el(id).disabled, false);
+    h.click('cn');
+    const action = h.click('pro-buy');
+    h.click('pro-buy');
+    assert.equal(h.orders().length, 0);
+    resolve();
+    await action;
+    assert.equal(h.reads(), 2);
+    assert.equal(h.orders().length, 1);
+    assert.equal(h.orders()[0].body.paymentChannel, 'alipay');
+});
+
+test('未登录点击购买时若查到该渠道已停售，不再打开登录框，仍可单独登录', async () => {
+    const { promise, resolve } = Promise.withResolvers();
+    const hold = {}, offers = [offer];
+    const h = await page({ hold, offers });
+    hold['/web/account'] = promise;
+    offers.length = 0;
+    h.listeners.blur(); h.listeners.focus();
+    const action = h.click('pro-buy');
+    resolve();
+    await action;
+    assert.ok(!h.el('account-dialog').open);
+    assert.equal(h.el('pro-buy').disabled, true);
+    await h.click('lookup-login');
+    assert.ok(h.el('account-dialog').open);
+});
+
+test('在途核对发现换号、已购、报价变化或失去登录时，不执行先前点击', async () => {
+    for (const change of ['switched', 'paid', 'price', 'logout']) {
+        const { promise, resolve } = Promise.withResolvers();
+        const hold = {}, jar = { user }, offers = [offer];
+        const h = await page({ jar, hold, offers });
+        if (change === 'switched') jar.user = { ...user, id: 'other', email: 'other@example.test' };
+        if (change === 'paid') jar.user = { ...user, plan: 'pro', currentContinuousEnd: 1900000000, canPurchase: false };
+        if (change === 'price') offers[0] = { ...offer, expected: { ...offer.expected, amount: 200 } };
+        if (change === 'logout') jar.user = null;
+        hold['/web/account'] = promise;
+        h.hide(true); h.hide(false);
+        const action = h.click('pro-buy');
+        resolve();
+        await action;
+        assert.equal(h.orders().length, 0, change);
+        assert.equal(h.visits.length, 0);
+        assert.equal(h.el('account-notice').textContent, h.copy.changed);
+    }
 });
 
 test('回前台查权时不沿用旧身份购买，跨标签换号后迟到的读取不覆盖新账号', async () => {
@@ -590,7 +708,7 @@ test('回前台查权时不沿用旧身份购买，跨标签换号后迟到的�
     hold['/web/account'] = promise;
     h.hide(true);
     h.hide(false);
-    assert.equal(h.el('pro-buy').disabled, true);
+    assert.equal(h.el('pro-buy').disabled, false);
     h.click('pro-buy');
     h.click('lookup-login');
     assert.deepEqual(h.ids, []);
