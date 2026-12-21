@@ -1,213 +1,5 @@
 <!DOCTYPE html><html lang="en" class="scroll-smooth" data-lang="en" data-catalog-version="0837cb2ca754"><head>
-    <meta charset="UTF-8"><script data-early-language-route="">// 官网语言规则只在这里解释；页面词条和版本记录各由自己的数据文件拥有。
-(function () {
-    'use strict';
-
-    const supportedLocales = ['zh-CN', 'en', 'ja', 'es'];
-    const catalogCache = new Map();
-    let page = null;
-    let locale = 'en';
-
-    function localesFor(pageName) {
-        return pageName?.startsWith('desktop/') ? ['zh-CN', 'en'] : supportedLocales;
-    }
-
-    function routeInfo(pathname) {
-        const legal = pathname.match(/^\/(?:(zh-CN|en)\/)?(desktop\/(?:privacy|terms))(?:\.html)?\/?$/);
-        if (legal) return { locale: legal[1] || null, page: legal[2] };
-        const blogPost = pathname.match(/^\/(?:(zh-CN|en|ja|es)\/)?(blog\/[a-z0-9-]+)(?:\.html)?\/?$/);
-        if (blogPost) return { locale: blogPost[1] || null, page: blogPost[2] };
-        const localized = pathname.match(/^\/(zh-CN|en|ja|es)(?:\/(welcome|updates|pricing|downloads|blog)(?:\.html)?)?\/?$/);
-        if (localized) return { locale: localized[1], page: localized[2] || 'home' };
-        const base = pathname.match(/^\/(welcome|updates|pricing|downloads|get|blog)(?:\.html)?\/?$/);
-        if (base) return { locale: null, page: base[1] === 'get' ? 'downloads' : base[1] };
-        if (pathname === '/') return { locale: null, page: 'home' };
-        return null;
-    }
-
-    function pathFor(targetLocale, targetPage) {
-        const availableLocale = localesFor(targetPage).includes(targetLocale) ? targetLocale : 'en';
-        const prefix = `/${availableLocale}`;
-        return targetPage === 'home' ? `${prefix}/` : `${prefix}/${targetPage}`;
-    }
-
-    function normalize(candidate) {
-        if (typeof candidate !== 'string') return null;
-        const value = candidate.trim().replaceAll('_', '-').toLowerCase();
-        if (value === 'zh' || value.startsWith('zh-')) return 'zh-CN';
-        if (value === 'en' || value.startsWith('en-')) return 'en';
-        if (value === 'ja' || value.startsWith('ja-')) return 'ja';
-        if (value === 'es' || value.startsWith('es-')) return 'es';
-        return null;
-    }
-
-    function detectInitialLocale() {
-        const url = new URL(window.location.href);
-        const route = routeInfo(url.pathname);
-        const available = candidate => localesFor(page || route?.page).includes(candidate) ? candidate : 'en';
-        if (route?.locale) return available(route.locale);
-        const linkedLocale = normalize(url.searchParams.get('lang'));
-        if (linkedLocale) return available(linkedLocale);
-
-        let savedLocale = null;
-        try {
-            savedLocale = normalize(window.localStorage.getItem('chat-memo-lang'));
-        } catch (error) {
-            console.warn('官网语言偏好不可读取，使用浏览器语言:', error);
-        }
-        if (savedLocale) return available(savedLocale);
-
-        const browserLocales = navigator.languages?.length
-            ? navigator.languages
-            : [navigator.language || navigator.userLanguage];
-        return available(browserLocales.map(normalize).find(Boolean) || 'en');
-    }
-
-    function isCanonicalPath(pageName) {
-        return new URL(window.location.href).pathname === pathFor(detectInitialLocale(), pageName);
-    }
-
-    async function loadCatalog(targetLocale) {
-        if (!catalogCache.has(targetLocale)) {
-            const version = document.documentElement.dataset.catalogVersion;
-            const suffix = version ? `?v=${encodeURIComponent(version)}` : '';
-            const response = await fetch(`/locales/${targetLocale}.json${suffix}`);
-            if (!response.ok) throw new Error(`Cannot load website locale ${targetLocale}: ${response.status}`);
-            const catalog = await response.json();
-            if (catalog.locale !== targetLocale) throw new Error(`Website locale mismatch: ${targetLocale}`);
-            catalogCache.set(targetLocale, catalog);
-        }
-        return catalogCache.get(targetLocale);
-    }
-
-    function messages() {
-        const english = catalogCache.get('en');
-        const active = catalogCache.get(locale);
-        return {
-            ...english?.common,
-            ...english?.[page],
-            ...active?.common,
-            ...active?.[page]
-        };
-    }
-
-    function translate(key) {
-        return messages()[key] || '';
-    }
-
-    function updateInternalLinks() {
-        document.querySelectorAll('a[href]').forEach((link) => {
-            const href = link.getAttribute('href');
-            if (!href || href.startsWith('#') || href.startsWith('//')) return;
-            const target = new URL(href, window.location.origin);
-            if (target.origin !== window.location.origin) return;
-            const route = routeInfo(target.pathname);
-            if (!route) return;
-            target.pathname = pathFor(locale, route.page);
-            target.searchParams.delete('lang');
-            link.setAttribute('href', `${target.pathname}${target.search}${target.hash}`);
-        });
-    }
-
-    function updateLocaleSelection() {
-        document.querySelectorAll('[data-site-locale-option]').forEach((option) => {
-            if (option.dataset.siteLocaleOption === locale) option.setAttribute('aria-current', 'true');
-            else option.removeAttribute('aria-current');
-        });
-    }
-
-    function apply() {
-        if (!page || !catalogCache.has('en') || !catalogCache.has(locale)) return;
-        document.documentElement.lang = locale;
-        document.documentElement.dataset.lang = locale;
-        const dictionary = messages();
-        document.querySelectorAll('[data-key]').forEach((element) => {
-            const key = element.dataset.key;
-            if (Object.hasOwn(dictionary, key)) element.innerHTML = dictionary[key];
-        });
-        document.querySelectorAll('[data-alt-key]').forEach((element) => {
-            const key = element.dataset.altKey;
-            if (Object.hasOwn(dictionary, key)) element.alt = dictionary[key];
-        });
-        document.querySelectorAll('[data-aria-label-key]').forEach((element) => {
-            const key = element.dataset.ariaLabelKey;
-            if (Object.hasOwn(dictionary, key)) element.setAttribute('aria-label', dictionary[key]);
-        });
-        updateInternalLinks();
-        updateLocaleSelection();
-    }
-
-    function choose(candidate) {
-        const nextLocale = normalize(candidate);
-        if (!nextLocale || !localesFor(page).includes(nextLocale)) throw new Error(`Unsupported locale: ${candidate}`);
-        try {
-            window.localStorage.setItem('chat-memo-lang', nextLocale);
-        } catch (error) {
-            // 受限浏览器仍可通过语言地址切换；仅不跨访问保存选择。
-            console.warn('官网语言偏好不可保存:', error);
-        }
-        const url = new URL(window.location.href);
-        url.pathname = pathFor(nextLocale, page);
-        url.searchParams.delete('lang');
-        // 营销页换语言从顶部阅读；法律文档保留当前条款位置。
-        if (!page.startsWith('desktop/')) url.hash = '';
-        window.location.assign(`${url.pathname}${url.search}${url.hash}`);
-    }
-
-    // 中立入口在 head 执行同一个路由规则；运行时继续覆盖非规范直达地址。
-    function redirectToCanonical(pageName) {
-        const url = new URL(window.location.href);
-        const canonicalPath = pathFor(detectInitialLocale(), pageName);
-        if (url.pathname === canonicalPath) return false;
-        url.pathname = canonicalPath;
-        url.searchParams.delete('lang');
-        window.location.replace(`${url.pathname}${url.search}${url.hash}`);
-        return true;
-    }
-
-    async function init(pageName) {
-        const isSupported = ['home', 'welcome', 'updates', 'pricing', 'downloads', 'blog', 'desktop/privacy', 'desktop/terms'].includes(pageName) || /^blog\/[a-z0-9-]+$/.test(pageName);
-        if (!isSupported) throw new Error(`Unsupported page: ${pageName}`);
-        page = pageName;
-        if (redirectToCanonical(pageName)) return detectInitialLocale();
-        const requestedLocale = detectInitialLocale();
-        const url = new URL(window.location.href);
-        if (url.searchParams.has('lang')) {
-            url.searchParams.delete('lang');
-            window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-        }
-        if (page.startsWith('desktop/') || page.startsWith('blog/')) {
-            // 法律与博客文章正文由静态页拥有，不加载营销词包或覆盖正文。
-            locale = requestedLocale;
-            updateLocaleSelection();
-            return locale;
-        }
-        locale = requestedLocale;
-        const english = loadCatalog('en');
-        // 两份词包同时请求。即使当前语言先失败，也要等英文兜底可用再完成初始化。
-        const active = locale === 'en' ? null : loadCatalog(locale).then(
-            () => ({ ok: true }),
-            error => ({ ok: false, error })
-        );
-        try {
-            await english;
-            if (active) {
-                const result = await active;
-                if (!result.ok) throw result.error;
-            }
-        } catch (error) {
-            // 明确的静态语言 URL 自带完整译文；词包故障时不覆盖已有正文。
-            console.error('官网语言加载失败，保留静态页面:', error);
-            updateLocaleSelection();
-            return locale;
-        }
-        apply();
-        return locale;
-    }
-
-    window.SiteI18n = { init, apply, choose, redirectToCanonical, isCanonicalPath, getLocale: () => locale, t: translate, messages, normalize, pathFor, routeInfo };
-})();
-SiteI18n.redirectToCanonical("home");</script>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat Memo - Auto-save AI Chats &amp; Share Memory Across AIs</title>
     <meta name="description" content="Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex &amp; agent chats so every AI shares context locally. Featured on Chrome.">
@@ -259,7 +51,7 @@ SiteI18n.redirectToCanonical("home");</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Chat Memo","url":"https://chatmemo.ai/en/","description":"Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex & agent chats so every AI shares context locally. Featured on Chrome.","inLanguage":["en","zh-CN","ja","es"],"publisher":{"@id":"https://chatmemo.ai/#organization"}}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does Chat Memo compare with the built-in memory in ChatGPT or Claude?","acceptedAnswer":{"@type":"Answer","text":"Built-in AI memory only keeps brief preference summaries locked to one platform and one account. Chat Memo connects 18+ leading AI tools and stores your complete conversations, code, equations, and images locally on your computer. Search them offline in seconds, or pick up with a different model or account."}},{"@type":"Question","name":"Do I need to remind AI to use Chat Memo when switching tools?","acceptedAnswer":{"@type":"Answer","text":"No. Connect in one click and chat as usual. Whenever your question touches past chats or personal context, your AI can look them up on its own. If it doesn’t trigger automatically, simply start with “Use Chat Memo to recall this.”"}},{"@type":"Question","name":"Where are my conversations stored? Are they private?","acceptedAnswer":{"@type":"Answer","text":"Every saved chat, code block, and image stays 100% locally on your own computer. Chat Memo never uploads them to servers, collects them, or uses them to train models, and you can read and search them offline anytime."}},{"@type":"Question","name":"What is free, and what does Pro unlock?","acceptedAnswer":{"@type":"Answer","text":"Auto-saving across supported platforms, local reading, instant search, official export import, and full export are free with no chat limit. Pro unlocks proactive recall so your AI remembers context across windows and long time gaps, and lets you pick up seamlessly across different AI tools. See Pricing."}},{"@type":"Question","name":"Do I need both the desktop app and the browser extension?","acceptedAnswer":{"@type":"Answer","text":"We strongly recommend using both together. The browser extension saves web AI chats in real time, while the desktop app automatically gathers local agent sessions and unifies everything for instant search and cross-AI continuation."}},{"@type":"Question","name":"How do I move my history to a new computer?","acceptedAnswer":{"@type":"Answer","text":"Your data lives 100% locally on your computer with no lock-in. Back up the entire database or copy standard export files to a new device anytime. Your saved chats stay accessible even if an AI account is suspended or a service shuts down. (Cross-device backup is also planned.)"}},{"@type":"Question","name":"What if sign-in is slow or times out on certain networks?","acceptedAnswer":{"@type":"Answer","text":"Chat Memo’s cloud services run on Cloudflare. On restricted networks or split-tunnel proxies, add chatmemo.ai to your proxy rules or switch to global TUN mode to restore the connection. Once signed in, all core features work offline."}}]}</script>
 
-    <script src="/site-nav.js?v=f12d8386ead5" defer=""></script>
+    <script src="/site-i18n.js?v=8716ed931da0" defer=""></script><script src="/site-nav.js?v=f12d8386ead5" defer=""></script>
     <script>
         async function loadNavbar() {
             const container = document.getElementById('navbar-container');
@@ -279,7 +71,112 @@ SiteI18n.redirectToCanonical("home");</script>
             await i18nReady;
         });
     </script>
-<meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="twitter:image:alt" content="Chat Memo: Auto-save AI chats. Share context across AIs. Eight platform logos and a list of saved chats with options to continue in Claude, ChatGPT or Gemini."><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://chatmemo.ai/#organization","name":"Chat Memo","url":"https://chatmemo.ai","description":"Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex & agent chats so every AI shares context locally. Featured on Chrome.","sameAs":["https://github.com/eze-is/Chat-Memo","https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici","https://microsoftedge.microsoft.com/addons/detail/cfmmkmfimmmfikomegalpmgookideojo","https://discord.gg/hWU7DpvyUw","https://x.com/eze_is_1"],"logo":{"@type":"ImageObject","url":"https://chatmemo.ai/resource/icons/logo.png"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Chat Memo launch film","description":"Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex & agent chats so every AI shares context locally. Featured on Chrome.","thumbnailUrl":"https://chatmemo.ai/resource/home-prism/launch-film-cover.webp","uploadDate":"2026-12-07T12:16:20Z","duration":"PT1M21S","contentUrl":"https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4","embedUrl":"https://chatmemo.ai/en/","inLanguage":"en","publisher":{"@id":"https://chatmemo.ai/#organization"}}</script><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/en/index.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
+<meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="twitter:image:alt" content="Chat Memo: Auto-save AI chats. Share context across AIs. Eight platform logos and a list of saved chats with options to continue in Claude, ChatGPT or Gemini."><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://chatmemo.ai/#organization","name":"Chat Memo","url":"https://chatmemo.ai","description":"Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex & agent chats so every AI shares context locally. Featured on Chrome.","sameAs":["https://github.com/eze-is/Chat-Memo","https://chromewebstore.google.com/detail/chat-memo-auto-save-ai-ch/memnnheiikbfdcobfkghhfihnegkfici","https://microsoftedge.microsoft.com/addons/detail/cfmmkmfimmmfikomegalpmgookideojo","https://discord.gg/hWU7DpvyUw","https://x.com/eze_is_1"],"logo":{"@type":"ImageObject","url":"https://chatmemo.ai/resource/icons/logo.png"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Chat Memo launch film","description":"Chat Memo is your cross-AI memory hub. Auto-save ChatGPT, Claude, DeepSeek, Codex & agent chats so every AI shares context locally. Featured on Chrome.","thumbnailUrl":"https://chatmemo.ai/resource/home-prism/launch-film-cover.webp","uploadDate":"2026-12-07T12:16:20Z","duration":"PT1M21S","contentUrl":"https://assets.chatmemo.ai/website/videos/launch-film-en-v2-1080p.mp4","embedUrl":"https://chatmemo.ai/en/","inLanguage":"en","publisher":{"@id":"https://chatmemo.ai/#organization"}}</script><script data-site-analytics="home">// 统计只消费已发生的事件；SDK 下载与失败不参与页面初始化或交互。
+(function () {
+    'use strict';
+
+    const page = document.currentScript.dataset.siteAnalytics;
+    const gaId = 'G-C4C06BSVNL';
+
+    function init() {
+        if (!window.SiteI18n?.isFinalPath(page) || window.SiteAnalytics) return;
+        const queue = [];
+        let started = false;
+        let gaReady = false;
+        let flushScheduled = false;
+        const gtag = function () { window.dataLayer.push(arguments); };
+
+        function flush() {
+            flushScheduled = false;
+            for (const [name, params] of queue.splice(0)) {
+                if (!gaReady && window.dataLayer.length >= 64) break;
+                try {
+                    gtag('event', name, params);
+                } catch (error) {
+                    console.warn('官网统计事件提交失败', error);
+                    break;
+                }
+            }
+        }
+
+        window.SiteAnalytics = {
+            track(name, params) {
+                if (queue.length >= 32) return;
+                queue.push([name, params]);
+                // 第三方可能接管 dataLayer.push；官网点击处理只写本地队列。
+                if (started && !flushScheduled) {
+                    flushScheduled = true;
+                    setTimeout(flush, 0);
+                }
+            }
+        };
+
+        // 统一出口转化追踪：只记稳定语义动作（插件商店、桌面安装包、反馈），不依赖翻译文案，不干扰导航或下载弹窗。
+        const DESKTOP_OS = { mac: true, 'mac-intel': true, win: true };
+        const GATEWAY_HOSTS = ['chatmemo.ai', 'www.chatmemo.ai', 'localhost', '127.0.0.1', '[::1]'];
+        function resolveDownloadOs(anchor, target) {
+            const attrOs = anchor.getAttribute?.('data-download-os');
+            if (attrOs && DESKTOP_OS[attrOs]) return attrOs;
+            if (GATEWAY_HOSTS.includes(target.hostname) && target.search === '?link=website') {
+                const match = /^\/desktop\/download\/(mac|mac-intel|win)\/?$/.exec(target.pathname);
+                if (match) return match[1];
+            }
+            return null;
+        }
+
+        document.addEventListener?.('click', event => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const anchor = event.target?.closest?.('a[href]');
+            if (!anchor) return;
+            const href = anchor.getAttribute?.('href');
+            if (!href || href.startsWith('#')) return;
+            let target;
+            try { target = new URL(href, window.location.href); } catch { return; }
+            const uiLanguage = document.documentElement?.lang || window.SiteI18n?.getLocale?.() || 'en';
+            const os = resolveDownloadOs(anchor, target);
+            if (os) {
+                window.SiteAnalytics.track('desktop_download_click', { event_category: 'conversion', os, page, ui_language: uiLanguage });
+            } else if (target.hostname === 'chromewebstore.google.com' && target.pathname.startsWith('/detail/')) {
+                window.SiteAnalytics.track('add_to_chrome', { event_category: 'conversion', store: 'chrome', page, ui_language: uiLanguage });
+            } else if (target.hostname === 'microsoftedge.microsoft.com' && target.pathname.startsWith('/addons/detail/')) {
+                window.SiteAnalytics.track('add_to_edge', { event_category: 'conversion', store: 'edge', page, ui_language: uiLanguage });
+            } else if (target.origin === window.location.origin && target.pathname === '/feedback') {
+                window.SiteAnalytics.track('feedback_click', { event_category: 'engagement', page, ui_language: uiLanguage });
+            }
+        });
+
+        function start() {
+            window.dataLayer ||= [];
+            window.gtag = gtag;
+            gtag('js', new Date());
+            if (page === 'pricing') {
+                // 定价页只记一次规范地址，保留原有的查询参数、片段及 referrer 排除规则。
+                const location = window.location.origin + window.location.pathname;
+                const context = { page_location: location, page_referrer: '' };
+                gtag('config', gaId, { ...context, send_page_view: false });
+                gtag('event', 'page_view', context);
+            } else {
+                gtag('config', gaId);
+            }
+            started = true;
+            flush();
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+            script.addEventListener('load', () => { gaReady = true; }, { once: true });
+            script.addEventListener('error', () => console.warn('官网 GA4 脚本加载失败'), { once: true });
+            document.head.append(script);
+        }
+
+        // 另起任务，保证 load 已完成；欢迎页等现有 load 回调也无需等统计网络。
+        const afterLoad = () => setTimeout(start, 0);
+        if (document.readyState === 'complete') afterLoad();
+        else window.addEventListener('load', afterLoad, { once: true });
+    }
+
+    if (window.SiteI18n) init();
+    else document.addEventListener?.('DOMContentLoaded', init, { once: true });
+})();</script><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/en/index.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
 <body data-page="home">
     <div id="navbar-container"><!-- Navigation Component (Prism Shared Chrome) -->
 <header class="cm-site-nav fixed top-0 left-0 right-0 z-50">

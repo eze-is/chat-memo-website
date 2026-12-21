@@ -12,13 +12,16 @@ const origin = 'https://chatmemo.ai';
 const locales = ['en', 'zh-CN', 'ja', 'es'];
 const pages = ['index', 'welcome', 'updates', 'pricing', 'downloads'];
 
-function createStaticContext(urlPath, { method = 'GET', accept = '' } = {}) {
+function createStaticContext(urlPath, { method = 'GET', accept = '', language, cookie } = {}) {
     const requestUrl = `${origin}${urlPath}`;
     const headers = new Headers();
     if (accept) headers.set('accept', accept);
+    if (language) headers.set('accept-language', language);
+    if (cookie) headers.set('cookie', cookie);
     const request = new Request(requestUrl, { method, headers });
 
     const serveAsset = async (req) => {
+        assert.equal(req.method, method);
         const pathname = new URL(req.url).pathname;
         let filePath;
         if (pathname === '/') filePath = path.join(root, 'index.html');
@@ -74,6 +77,64 @@ test('路由映射覆盖所有公开营销页及显式 .md，忽略未知路径'
     assert.deepEqual(resolveMarkdownTarget('/en/index.md'), { kind: 'explicit', markdownPath: '/en/index.md', canonical: `${origin}/en/` });
     assert.equal(resolveMarkdownTarget('/does-not-exist'), null);
     assert.equal(resolveMarkdownTarget('/does-not-exist.md'), null);
+});
+
+test('根首页按本次请求原址返回完整静态页，语言选择互不影响', async () => {
+    const cases = [
+        { path: '/?lang=ja-JP&utm_source=mail', cookie: 'chat-memo-lang=es', language: 'zh', locale: 'ja' },
+        { path: '/?lang=fr', cookie: 'a=1; chat-memo-lang=zh-CN; b=2', language: 'es', locale: 'zh-CN' },
+        { cookie: 'xchat-memo-lang=en; chat-memo-lang=ja-invalid', language: 'fr, ja;q=0, es-MX;q=0.9, en;q=0.2', locale: 'es' },
+        { language: 'es;q=.2, ja-JP;q=.7, zh-TW;q=.7', locale: 'ja' },
+        { language: 'fr, zh-Hant-TW', locale: 'zh-CN' },
+        { language: 'en-GB, es;q=.9', locale: 'en' },
+        { language: 'es;q=0, ja;q=2, zh;q=bad', locale: 'en' },
+        { language: 'fr, *', locale: 'en' },
+        { locale: 'en' }
+    ];
+    await Promise.all(cases.map(async (item) => {
+        const context = createStaticContext(item.path || '/', item);
+        const serve = context.env.ASSETS.fetch;
+        context.env.ASSETS.fetch = request => {
+            assert.equal(request.url, `${origin}/${item.locale}/`);
+            return serve(request);
+        };
+        const response = await onRequest(context);
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get('location'), null);
+        assert.equal(response.headers.get('set-cookie'), null);
+        assert.equal(response.headers.get('content-language'), item.locale);
+        assert.match(response.headers.get('cache-control'), /no-store/);
+        assert.deepEqual(response.headers.get('vary').toLowerCase().split(/,\s*/).sort(),
+            ['accept', 'accept-encoding', 'accept-language', 'cookie']);
+        assert.equal(await response.text(), fs.readFileSync(path.join(root, item.locale, 'index.html'), 'utf8'));
+    }));
+});
+
+test('根页 HEAD 与 GET 响应头一致，语言偏好不影响 Markdown、固定地址和其他入口', async () => {
+    const options = { cookie: 'chat-memo-lang=ja', language: 'zh-CN' };
+    for (const accept of ['text/html', 'text/markdown']) {
+        const get = await onRequest(createStaticContext('/', { ...options, accept }));
+        const head = await onRequest(createStaticContext('/', { ...options, accept, method: 'HEAD' }));
+        assert.equal(head.status, 200);
+        assert.deepEqual([...head.headers], [...get.headers]);
+        assert.equal(head.body, null);
+        if (accept === 'text/html') {
+            assert.equal(get.headers.get('content-language'), 'ja');
+        } else {
+            assert.equal(await get.text(), fs.readFileSync(path.join(root, 'index.md'), 'utf8'));
+            assert.equal(get.headers.get('content-language'), null);
+            assert.doesNotMatch(get.headers.get('vary'), /Cookie|Accept-Language/i);
+        }
+    }
+    for (const [url, file] of [['/es/?lang=en', 'es/index.html'], ['/welcome', 'welcome.html'], ['/index.html', 'index.html']]) {
+        const response = await onRequest(createStaticContext(url, options));
+        assert.equal(response.headers.get('content-language'), null);
+        assert.doesNotMatch(response.headers.get('vary'), /Cookie|Accept-Language/i);
+        assert.equal(await response.text(), fs.readFileSync(path.join(root, file), 'utf8'));
+    }
+    const post = createStaticContext('/', { ...options, method: 'POST' });
+    post.next = () => new Response(null, { status: 405 });
+    assert.equal((await onRequest(post)).status, 405);
 });
 
 test('中间件满足最低验证矩阵：HTML、Accept 协商、权重反例、HEAD、显式 .md 与真实 404', async () => {

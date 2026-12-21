@@ -5,7 +5,7 @@ const read = name => {
     if (/<\/script/i.test(source)) throw new Error(`不能内联脚本 ${name}`);
     return source;
 };
-export const i18nSource = read('site-i18n.js');
+const i18nSource = read('site-i18n.js');
 const analyticsSource = read('site-analytics.js');
 
 // 中立入口优先跳转，正文保留为无脚本时的英文兜底。

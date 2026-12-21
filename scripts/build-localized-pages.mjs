@@ -3,14 +3,14 @@
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parse, parseFragment, serialize } from 'parse5';
 import { loadCatalog, pricingMarkup, publicOffers } from './pro-pricing.mjs';
 import { markdownPath, renderLlmsTxt, renderPageMarkdown } from './agent-markdown.mjs';
 import { loadBlogPosts, pickPostLocale, readImageSize, renderBlogIndexHtml, renderBlogPostHtml } from './blog-renderer.mjs';
-import { i18nSource, earlyLanguageScript, analyticsScript } from './site-entry.mjs';
+import siteI18n from '../site-i18n.js';
+import { earlyLanguageScript, analyticsScript } from './site-entry.mjs';
 import { marketingStyles } from './marketing-styles.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -124,9 +124,7 @@ const launchFilmSources = {
 function launchFilmFor(locale) {
     return locale === 'zh-CN' ? launchFilmSources['zh-CN'] : launchFilmSources.en;
 }
-const routeContext = { window: {} };
-vm.runInNewContext(i18nSource, routeContext);
-const { pathFor, routeInfo } = routeContext.window.SiteI18n;
+const { pathFor, routeInfo } = siteI18n;
 const expected = new Map();
 // 生成前读取并校验线上销售事实；失败时不写出半套页面。
 const proCatalog = await loadCatalog();
@@ -822,7 +820,7 @@ for (const page of Object.keys(pages)) {
         htmlOutputs.push(html);
         expected.set(path.join(root, markdownPath(locale, page).slice(1)), markdown);
         if (locale === 'en') {
-            const { html: neutralHtml } = render(page, locale, true);
+            const neutralHtml = page === 'home' ? html : render(page, locale, true).html;
             expected.set(path.join(root, pages[page]), neutralHtml);
             htmlOutputs.push(neutralHtml);
             if (page === 'downloads') expected.set(path.join(root, 'get.html'), neutralHtml);

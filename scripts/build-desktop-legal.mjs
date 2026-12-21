@@ -4,15 +4,13 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import vm from 'node:vm';
-import { i18nSource, earlyLanguageScript } from './site-entry.mjs';
+import siteI18n from '../site-i18n.js';
+import { earlyLanguageScript } from './site-entry.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const origin = 'https://chatmemo.ai';
 const check = process.argv.includes('--check');
-const routeContext = { window: {} };
-vm.runInNewContext(i18nSource, routeContext);
-const { pathFor } = routeContext.window.SiteI18n;
+const { pathFor } = siteI18n;
 const locales = {
     'zh-CN': {
         name: '简体中文', versionLabel: '版本：', languageLabel: '语言',
