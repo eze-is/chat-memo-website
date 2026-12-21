@@ -9,7 +9,7 @@ Chat Memo 产品家族的公开官网，生产地址 `https://chatmemo.ai`。
 ## 生产事实
 
 - Git 仓库：`eze-is/chat-memo-website`
-- 部署：Cloudflare Pages，从 `main` 分支根目录发布
+- Cloudflare Pages 在推送远端 `main` 时自动上线。推送前先提醒用户须合入主干，说明合入状态和自动上线影响，核对当前生产版本与待发内容。禁止从独立发布分支上线。
 - 页面 HTML、`updates-data.json` 与 `resource/` 是线上部署资产
 - `chatmemo.ai` 与 `www.chatmemo.ai` 由 Cloudflare Pages 项目的自定义域名配置拥有；GitHub Pages 已退役
 
