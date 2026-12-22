@@ -41,6 +41,12 @@ GA4 是官网营销页浏览量的唯一统计源。原有首页、欢迎页、�
 
 ## 页面运行内容发布回执
 
+### [342f527] — 2026-12-22 14:54:12 UTC+8 · 浏览器插件 2.2.1 四语更新日志
+
+- Cloudflare Pages production `14d0f10a-4f49-44a3-b6ea-b86862afa418`，远端 `main` 源码 `342f52724583fd384c8c54524a5f30cce8d94074`。
+- [插件 2.2.1](https://github.com/eze-org/chat-memo-browser-extension/releases/tag/v2.2.1) 于 14:46:59 公开后同步官网。仅发布插件版本说明与生成的更新页，保留 Desktop 1.0.19 及历史条目。Chrome、Edge 已分别送审，商店上线时间另计。
+- 135 项测试与四语生成检查通过。正式域名的更新数据及默认入口、四语 HTML 和 Markdown 共 11 个文件返回 200，逐字节匹配本次提交。Ego Lite 打开[中文插件更新页](https://chatmemo.ai/zh-CN/updates#updates-extension)，确认 2.2.1 正文与两家商店入口。
+
 ### [d7dd9eb] — 2026-12-22 10:48:39 UTC+8 · Desktop 1.0.19 四语更新日志
 
 - Cloudflare Pages production `2e17ae88-5c90-4479-b305-52e579dc998a`，远端 `main` 源码 `d7dd9eb86e8bd03875b80d71c4345c14469babd1`。
