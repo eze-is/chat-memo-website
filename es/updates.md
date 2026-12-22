@@ -101,6 +101,13 @@ Ya está disponible la versión oficial de Chat Memo para escritorio.
 
 ## Browser Extension
 
+### v2.2.1 (22 de diciembre de 2026)
+
+Tras actualizar, recarga los chats abiertos. Para guardar mensajes anteriores, vuelve a abrir el chat y desplázate hacia arriba.
+
+- **Se restableció el guardado automático de chats nuevos en los sitios afectados**: Tras un cambio en la web de Gemini, algunos chats dejaron de guardarse. Ahora se guardan automáticamente los chats nuevos y los anteriores al volver a abrirlos.
+- **Menos intentos seguidos de reconexión con la aplicación de escritorio**: Si la aplicación de escritorio no está disponible, la extensión aumenta gradualmente el tiempo entre intentos de conexión.
+
 ### v2.2.0 (4 de diciembre de 2026)
 
 Chat Memo ahora sincroniza en tiempo real el formato completo, las fórmulas y las imágenes en todas las plataformas de IA compatibles, e incorpora soporte completo para el modo oscuro.

@@ -101,6 +101,13 @@ The Chat Memo desktop app is officially available.
 
 ## Browser Extension
 
+### v2.2.1 (December 22, 2026)
+
+Refresh open chat tabs after updating. To save older messages, reopen the chat and scroll up.
+
+- **Auto-save works again for new chats on affected sites**: After a change to the Gemini website, some conversations stopped saving. New chats and reopened conversations now save automatically.
+- **Fewer repeated attempts to reconnect to the desktop app**: When the desktop app is unavailable, the extension gradually waits longer between connection attempts.
+
 ### v2.2.0 (December 4, 2026)
 
 Chat Memo now syncs full formatting, equations, and images in real time across every supported AI platform, with full dark mode support.

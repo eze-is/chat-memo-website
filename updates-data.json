@@ -1,6 +1,53 @@
 {
   "updates": [
     {
+      "version": "v2.2.1",
+      "date": {
+        "zh-CN": "2026年12月22日",
+        "en": "December 22, 2026",
+        "ja": "2026年12月22日",
+        "es": "22 de diciembre de 2026"
+      },
+      "summary": {
+        "zh-CN": "更新后请刷新聊天页。要补存旧消息，请重新打开对话并向上滚动。",
+        "en": "Refresh open chat tabs after updating. To save older messages, reopen the chat and scroll up.",
+        "ja": "更新後はチャットを再読み込みしてください。過去のメッセージを保存するには、会話を開き直して上にスクロールしてください。",
+        "es": "Tras actualizar, recarga los chats abiertos. Para guardar mensajes anteriores, vuelve a abrir el chat y desplázate hacia arriba."
+      },
+      "features": [
+        {
+          "type": "fix",
+          "title": {
+            "zh-CN": "恢复个别平台新对话的自动保存功能",
+            "en": "Auto-save works again for new chats on affected sites",
+            "ja": "一部のサービスで新しい会話の自動保存を修正",
+            "es": "Se restableció el guardado automático de chats nuevos en los sitios afectados"
+          },
+          "description": {
+            "zh-CN": "修复了 Gemini 网页改版后无法自动保存对话的问题，新对话和重新打开的历史对话都能保存。",
+            "en": "After a change to the Gemini website, some conversations stopped saving. New chats and reopened conversations now save automatically.",
+            "ja": "Gemini のサイト変更後に会話が保存されない問題を修正しました。新しい会話も、開き直した過去の会話も自動で保存されます。",
+            "es": "Tras un cambio en la web de Gemini, algunos chats dejaron de guardarse. Ahora se guardan automáticamente los chats nuevos y los anteriores al volver a abrirlos."
+          }
+        },
+        {
+          "type": "fix",
+          "title": {
+            "zh-CN": "减少与桌面端断开后的频繁重连",
+            "en": "Fewer repeated attempts to reconnect to the desktop app",
+            "ja": "デスクトップアプリとの接続が切れた直後の再試行を削減",
+            "es": "Menos intentos seguidos de reconexión con la aplicación de escritorio"
+          },
+          "description": {
+            "zh-CN": "桌面端暂时不可用时，插件会逐步拉长重试间隔，避免短时间内反复尝试连接。",
+            "en": "When the desktop app is unavailable, the extension gradually waits longer between connection attempts.",
+            "ja": "デスクトップアプリに接続できない間は、再試行の間隔を段階的に延ばします。",
+            "es": "Si la aplicación de escritorio no está disponible, la extensión aumenta gradualmente el tiempo entre intentos de conexión."
+          }
+        }
+      ]
+    },
+    {
       "version": "v2.2.0",
       "date": {
         "zh-CN": "2026年12月4日",
