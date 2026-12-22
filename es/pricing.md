@@ -24,8 +24,8 @@ Conecta tus aplicaciones de IA y comparte contexto
 
 ## Facturación y vigencia
 
-Alipay es un pago único por un año de acceso, sin renovación automática. Los pagos internacionales se renuevan automáticamente cada año y se pueden cancelar en cualquier momento. Puedes consultar las fechas exactas en tu cuenta.
+Alipay es un pago único por un año de acceso, sin renovación automática. Los pagos internacionales se renuevan automáticamente cada año y se pueden cancelar en cualquier momento. Inicia sesión para ver las fechas exactas de inicio y fin en esta página.
 
-Consulta los planes y realiza la compra en la aplicación de escritorio de Chat Memo.
+Inicia sesión en la aplicación de escritorio con la misma cuenta para usar Pro. Al comprar, aceptas los [Términos del servicio](https://chatmemo.ai/en/desktop/terms).
 
 - Downloads: https://chatmemo.ai/es/downloads

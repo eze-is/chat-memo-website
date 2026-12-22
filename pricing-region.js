@@ -10,7 +10,7 @@
         if (!/^[A-Z]{2}$/.test(country) || ['XX', 'ZZ'].includes(country)) throw new Error('Country unavailable');
         return country === 'CN' ? 'cn' : 'global';
     }
-    function init(document = window.document, request = window.fetch.bind(window)) {
+    function init(document = window.document, request = window.fetch.bind(window), onMarket) {
         const root = document.querySelector('[data-region-price]');
         if (!root || root.dataset.bound) return;
         root.dataset.bound = 'true';
@@ -20,8 +20,13 @@
         const channels = typeof document.querySelectorAll === 'function'
             ? Array.from(document.querySelectorAll('[data-payment-channel]'))
             : [];
-        let selectedMarket = null;
+        let explicitMarket = null;
+        let regionMarket = null;
         let pending = false;
+        // null 表示仅有公开目录。服务端明确返回 [] 时不显示过期或不适用的报价。
+        let liveOffers = null;
+        const available = market => liveOffers?.find(offer => offer.expected.market === market);
+        const usesRegion = () => !explicitMarket && (!liveOffers || liveOffers.length > 1);
         function applyMarket(market) {
             offers.forEach(offer => { offer.hidden = !market || offer.dataset.priceMarket !== market; });
             channels.forEach(button => {
@@ -29,22 +34,22 @@
             });
             if (market) root.dataset.market = market;
             else delete root.dataset.market;
+            onMarket?.(available(market), market, explicitMarket);
         }
-        function selectChannel(market) {
-            if (market !== 'cn' && market !== 'global') return;
-            selectedMarket = market;
+        function showChannel(market) {
             loading.hidden = true;
             error.hidden = true;
             root.setAttribute('aria-busy', 'false');
             applyMarket(market);
         }
         async function load() {
-            if (pending) return;
-            pending = true;
+            if (!usesRegion()) return;
             loading.hidden = false;
             error.hidden = true;
             applyMarket(null);
             root.setAttribute('aria-busy', 'true');
+            if (pending) return;
+            pending = true;
             try {
                 const language = document.documentElement.lang;
                 let trace = '';
@@ -56,10 +61,10 @@
                     if (!response.ok) throw new Error('Country request failed');
                     trace = await response.text();
                 }
-                if (selectedMarket) return;
-                applyMarket(marketFromTrace(trace, language));
+                regionMarket = marketFromTrace(trace, language);
+                if (usesRegion()) showChannel(regionMarket);
             } catch {
-                if (selectedMarket) return;
+                if (!usesRegion()) return;
                 applyMarket(null);
                 error.hidden = false;
             } finally {
@@ -69,13 +74,43 @@
             }
         }
         channels.forEach(button => {
-            button.addEventListener('click', () => selectChannel(button.dataset.paymentChannel));
+            button.addEventListener('click', () => {
+                const market = button.dataset.paymentChannel;
+                if (liveOffers?.length === 0 || (market !== 'cn' && market !== 'global')) return;
+                explicitMarket = market;
+                showChannel(market);
+            });
         });
-        root.querySelector('[data-price-retry]').addEventListener('click', () => {
-            selectedMarket = null;
-            return load();
+        root.querySelector('[data-price-retry]').addEventListener('click', load);
+        if (!onMarket) return load();
+        // 两个渠道的公开价格都可查看。只有服务端实际返回的报价可以发起购买。
+        const picker = document.querySelector('[data-payment-channels]');
+        const unavailable = root.querySelector('[data-price-unavailable]');
+        const catalog = Array.from(offers, element => {
+            const price = element.querySelector('.price-amount');
+            return { market: element.dataset.priceMarket, price, label: price.textContent, badge: element.querySelector('.early-bird') };
         });
-        return load();
+        picker.hidden = true;
+        applyMarket(null);
+        loading.hidden = false;
+        return function refresh(next, preferred) {
+            liveOffers = next;
+            if (preferred === 'cn' || preferred === 'global') explicitMarket = preferred;
+            picker.hidden = next?.length === 0;
+            unavailable.hidden = next?.length !== 0;
+            for (const { market, price, label, badge } of catalog) {
+                const current = available(market);
+                if (current) {
+                    const { currency, amount } = current.expected;
+                    const number = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 2 }).format(amount / 100);
+                    price.textContent = (currency === 'CNY' ? 'CNY ' : 'US$') + number;
+                } else price.textContent = label;
+                if (badge) badge.hidden = price.textContent !== label;
+            }
+            if (!unavailable.hidden) return showChannel(null);
+            if (usesRegion()) return regionMarket ? showChannel(regionMarket) : load();
+            return showChannel(explicitMarket || next[0].expected.market);
+        };
     }
     if (typeof module !== 'undefined' && module.exports) module.exports = { marketFromTrace, init };
     else window.ChatMemoPricing = { init };

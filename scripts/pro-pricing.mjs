@@ -128,8 +128,12 @@ export function pricingMarkup(catalog, copy, locale) {
                 <p class="price-status" data-price-loading${loadingHidden} data-key="price-loading">${t('price-loading')}</p>
                 <div data-price-market="cn"${cnHidden}><div class="plan-price">${price('cn')}${cn.standardAmount > cn.amount ? `<small class="early-bird">${t('early-bird')}</small>` : ''}</div></div>
                 <div data-price-market="global" hidden><div class="plan-price">${price('global')}</div></div>
+                <p class="price-status" data-price-unavailable hidden data-key="price-unavailable">${t('price-unavailable')}</p>
                 <div class="price-failure" data-price-error hidden><p data-key="price-error">${t('price-error')}</p><button type="button" data-price-retry data-key="price-retry">${t('price-retry')}</button></div>
                 ${noscript}
+            </div>
+            <div id="pro-purchase" hidden>
+                <button type="button" id="pro-buy" class="account-primary"></button>
             </div>
             <ul class="plan-features">${features(true)}</ul>
         </article>

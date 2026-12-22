@@ -173,7 +173,7 @@ function renderHomeMarkdown(locale, metadata, dictionary, canonical, proCatalog,
     return `${cleanText(lines.join('\n'))}\n`;
 }
 
-function renderPricingMarkdown(locale, metadata, dictionary, canonical, proCatalog) {
+function renderPricingMarkdown(locale, metadata, dictionary, canonical, proCatalog, pricingAvailability) {
     const ui = appPresentation.copy[locale];
     const plans = { ...proCatalog.plans, free: ui.free ?? proCatalog.plans.free, pro: ui.pro ?? proCatalog.plans.pro };
     const globalPrice = formatPublicPrice(proCatalog, 'global', locale);
@@ -215,7 +215,7 @@ function renderPricingMarkdown(locale, metadata, dictionary, canonical, proCatal
         '',
         dictionary['billing-description'],
         '',
-        dictionary['availability-description'],
+        stripMarkup(pricingAvailability, locale),
         '',
         `- Downloads: ${origin}/${locale}/downloads`,
         ''
@@ -329,9 +329,9 @@ function renderWelcomeMarkdown(locale, metadata, dictionary, canonical, welcomeF
     return `${cleanText(lines.join('\n'))}\n`;
 }
 
-export function renderPageMarkdown({ page, locale, metadata, dictionary, canonical, proCatalog, updatesData, welcomeFaqs = [], homeFacts = null, blogPosts = [], blogPost = null }) {
+export function renderPageMarkdown({ page, locale, metadata, dictionary, canonical, proCatalog, pricingAvailability, updatesData, welcomeFaqs = [], homeFacts = null, blogPosts = [], blogPost = null }) {
     if (page === 'home') return renderHomeMarkdown(locale, metadata, dictionary, canonical, proCatalog, homeFacts);
-    if (page === 'pricing') return renderPricingMarkdown(locale, metadata, dictionary, canonical, proCatalog);
+    if (page === 'pricing') return renderPricingMarkdown(locale, metadata, dictionary, canonical, proCatalog, pricingAvailability);
     if (page === 'downloads') return renderDownloadsMarkdown(locale, metadata, dictionary, canonical);
     if (page === 'updates') return renderUpdatesMarkdown(locale, metadata, dictionary, canonical, updatesData);
     if (page === 'welcome') return renderWelcomeMarkdown(locale, metadata, dictionary, canonical, welcomeFaqs);

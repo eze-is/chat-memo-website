@@ -1,0 +1,35 @@
+<dialog id="account-dialog" aria-labelledby="account-title">
+    <button type="button" id="account-close" data-aria-label-key="account-close">×</button>
+    <div class="account-brand"><img src="/resource/icons/logo.png" width="40" height="40" alt="">Chat Memo</div>
+    <h2 id="account-title">
+        <span data-key="account-enter-email">输入常用邮箱</span><span data-key="account-enter-code" hidden>查收验证码</span>
+    </h2>
+    <form id="account-form" novalidate>
+        <div id="account-email-label">
+            <p class="account-subtitle" data-key="account-subtitle">Pro 与账号绑定。登录不会上传本机对话。</p>
+            <input id="account-email" type="email" data-aria-label-key="account-email" autocomplete="email" aria-describedby="account-error" placeholder="name@example.com" pattern=".+@.+[.].+" maxlength="254" autofocus required>
+        </div>
+        <div id="account-verify" hidden>
+            <p class="account-subtitle" id="account-sent"></p>
+            <div class="account-otp-field">
+                <input id="account-otp" data-aria-label-key="account-code" aria-describedby="account-sent account-error" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required disabled>
+                <div id="account-digits" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
+        </div>
+        <p id="account-error" role="alert"></p>
+        <div id="account-options" hidden>
+            <span data-key="account-validity">5 分钟内有效</span><span aria-hidden="true">·</span>
+            <button type="button" id="account-resend"><span data-key="account-resend">重新发送</span><span></span></button>
+        </div>
+        <button type="submit" class="account-primary" disabled>
+            <span data-key="account-send">发送验证码</span><span data-key="account-enter" hidden>进入</span>
+        </button>
+        <button type="button" id="account-back" data-key="account-back" hidden>上一步</button>
+        <div id="account-social" hidden>
+            <p data-key="account-or">或</p>
+            <button type="button" id="account-google"><img src="/resource/icons/platforms/google.svg" width="18" height="18" alt=""><span data-key="account-google">使用 Google 登录</span></button>
+        </div>
+    </form>
+    <p id="account-legal"><span data-key="account-legal-prefix">注册或登录视为同意《</span><a href="/desktop/terms" target="_blank" rel="noopener noreferrer" data-key="footer-terms">用户协议</a><span data-key="account-legal-join">》和《</span><a href="/desktop/privacy" target="_blank" rel="noopener noreferrer" data-key="footer-desktop-privacy">隐私政策</a><span data-key="account-legal-suffix">》。</span></p>
+</dialog>
+<p id="account-notice" role="status"></p>
