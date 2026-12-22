@@ -6,6 +6,11 @@
 
 ## Desktop App
 
+### v1.0.19 (22 de diciembre de 2026)
+
+- Ahora puedes iniciar sesión con Google en un clic. Si antes recibías códigos en Gmail, usa la misma cuenta de Google para acceder a tu cuenta de siempre.
+- Se ha corregido un problema que impedía a Chat Memo detectar algunas conversaciones de Grok Bot en Windows.
+
 ### v1.0.18 (16 de diciembre de 2026)
 
 - **Compatibilidad automática con el proxy del sistema**: El inicio de sesión, la interoperabilidad remota con IA y la sincronización de Grok Bot ahora siguen automáticamente el proxy de tu sistema, igual que tu navegador.

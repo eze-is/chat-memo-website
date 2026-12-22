@@ -6,6 +6,11 @@
 
 ## Desktop App
 
+### v1.0.19 (December 22, 2026)
+
+- Sign in with Google in one click. If you used to get codes in Gmail, use the same Google Account to access your existing account.
+- Fixed an issue that prevented Chat Memo from detecting some Grok Bot conversations on Windows.
+
 ### v1.0.18 (December 16, 2026)
 
 - **Automatic system proxy support**: Sign-in, remote AI interop, and Grok Bot sync now follow your system proxy, just like your browser.

@@ -1567,6 +1567,35 @@
   ],
   "desktopUpdates": [
     {
+      "version": "v1.0.19",
+      "date": {
+        "zh-CN": "2026年12月22日",
+        "en": "December 22, 2026",
+        "ja": "2026年12月22日",
+        "es": "22 de diciembre de 2026"
+      },
+      "features": [
+        {
+          "type": "new",
+          "description": {
+            "zh-CN": "支持 Google 一键登录，原先使用 Gmail 验证码的用户也可以直接登录原账号。",
+            "en": "Sign in with Google in one click. If you used to get codes in Gmail, use the same Google Account to access your existing account.",
+            "ja": "Google でのワンクリックログインに対応しました。これまで Gmail で確認コードを受け取っていた方は、同じ Google アカウントで引き続き Chat Memo をご利用いただけます。",
+            "es": "Ahora puedes iniciar sesión con Google en un clic. Si antes recibías códigos en Gmail, usa la misma cuenta de Google para acceder a tu cuenta de siempre."
+          }
+        },
+        {
+          "type": "fix",
+          "description": {
+            "zh-CN": "修复了 Windows 上 Chat Memo 无法识别部分 Grok Bot 对话的问题。",
+            "en": "Fixed an issue that prevented Chat Memo from detecting some Grok Bot conversations on Windows.",
+            "ja": "Windows で Chat Memo が一部の Grok Bot の会話を認識できない問題を修正しました。",
+            "es": "Se ha corregido un problema que impedía a Chat Memo detectar algunas conversaciones de Grok Bot en Windows."
+          }
+        }
+      ]
+    },
+    {
       "version": "v1.0.18",
       "date": {
         "zh-CN": "2026年12月16日",
