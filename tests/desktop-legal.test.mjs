@@ -20,7 +20,7 @@ const text = node => {
 const visibleText = node => node.tagName === 'script' ? '' : node.nodeName === '#text' ? node.value : (node.childNodes || []).map(visibleText).join('');
 const normalized = value => value.replace(/\s+/g, ' ').trim();
 const keys = ['privacy', 'terms'];
-const versions = { privacy: '2026-11-07.1', terms: '2026-11-07.1' };
+const versions = { privacy: '2026-12-21.1', terms: '2026-11-07.1' };
 const locales = ['zh-CN', 'en'];
 
 function parsePage(path) { return parse(readFileSync(join(root, path), 'utf8')); }

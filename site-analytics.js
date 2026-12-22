@@ -6,7 +6,7 @@
     const gaId = 'G-C4C06BSVNL';
 
     function init() {
-        if (!window.SiteI18n?.isCanonicalPath(page) || window.SiteAnalytics) return;
+        if (!window.SiteI18n?.isFinalPath(page) || window.SiteAnalytics) return;
         const queue = [];
         let started = false;
         let gaReady = false;
@@ -101,7 +101,6 @@
         else window.addEventListener('load', afterLoad, { once: true });
     }
 
-    // site-i18n.js 使用 defer 非阻塞加载时，待其执行完毕后再按规范路径初始化统计。
     if (window.SiteI18n) init();
     else document.addEventListener?.('DOMContentLoaded', init, { once: true });
 })();

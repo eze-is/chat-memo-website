@@ -4,9 +4,7 @@
     'use strict';
 
     const supportedLocales = ['zh-CN', 'en', 'ja', 'es'];
-    const catalogCache = new Map();
-    let page = null;
-    let locale = 'en';
+    const cookiePrefix = 'chat-memo-lang=';
 
     function localesFor(pageName) {
         return pageName?.startsWith('desktop/') ? ['zh-CN', 'en'] : supportedLocales;
@@ -41,30 +39,50 @@
         return null;
     }
 
+    function preferredLocale(link, cookies, languages) {
+        const linked = normalize(link);
+        if (linked) return linked;
+        const saved = cookies?.split(';').map(item => item.trim())
+            .find(item => item.startsWith(cookiePrefix))?.slice(cookiePrefix.length);
+        if (supportedLocales.includes(saved)) return saved;
+        return languages.map(normalize).find(Boolean) || 'en';
+    }
+
+    if (typeof module !== 'undefined') {
+        module.exports = { preferredLocale, pathFor, routeInfo };
+        return;
+    }
+
+    const catalogCache = new Map();
+    let page = null;
+    let locale = 'en';
+
     function detectInitialLocale() {
         const url = new URL(window.location.href);
+        if (url.pathname === '/') return document.documentElement.lang;
         const route = routeInfo(url.pathname);
-        const available = candidate => localesFor(page || route?.page).includes(candidate) ? candidate : 'en';
-        if (route?.locale) return available(route.locale);
-        const linkedLocale = normalize(url.searchParams.get('lang'));
-        if (linkedLocale) return available(linkedLocale);
-
-        let savedLocale = null;
+        if (route?.locale) return route.locale;
+        let cookies;
         try {
-            savedLocale = normalize(window.localStorage.getItem('chat-memo-lang'));
+            cookies = document.cookie;
         } catch (error) {
             console.warn('官网语言偏好不可读取，使用浏览器语言:', error);
         }
-        if (savedLocale) return available(savedLocale);
-
         const browserLocales = navigator.languages?.length
             ? navigator.languages
             : [navigator.language || navigator.userLanguage];
-        return available(browserLocales.map(normalize).find(Boolean) || 'en');
+        const preferred = preferredLocale(url.searchParams.get('lang'), cookies, browserLocales);
+        return localesFor(page || route?.page).includes(preferred) ? preferred : 'en';
     }
 
     function isCanonicalPath(pageName) {
-        return new URL(window.location.href).pathname === pathFor(detectInitialLocale(), pageName);
+        const { pathname } = new URL(window.location.href);
+        const route = routeInfo(pathname);
+        return Boolean(route?.locale) && pathname === pathFor(route.locale, pageName);
+    }
+
+    function isFinalPath(pageName) {
+        return (pageName === 'home' && new URL(window.location.href).pathname === '/') || isCanonicalPath(pageName);
     }
 
     async function loadCatalog(targetLocale) {
@@ -140,13 +158,14 @@
     function choose(candidate) {
         const nextLocale = normalize(candidate);
         if (!nextLocale || !localesFor(page).includes(nextLocale)) throw new Error(`Unsupported locale: ${candidate}`);
+        const url = new URL(window.location.href);
         try {
-            window.localStorage.setItem('chat-memo-lang', nextLocale);
+            const secure = url.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = `${cookiePrefix}${nextLocale}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
         } catch (error) {
             // 受限浏览器仍可通过语言地址切换；仅不跨访问保存选择。
             console.warn('官网语言偏好不可保存:', error);
         }
-        const url = new URL(window.location.href);
         url.pathname = pathFor(nextLocale, page);
         url.searchParams.delete('lang');
         // 营销页换语言从顶部阅读；法律文档保留当前条款位置。
@@ -155,11 +174,10 @@
     }
 
     // 中立入口在 head 执行同一个路由规则；运行时继续覆盖非规范直达地址。
-    function redirectToCanonical(pageName) {
+    function redirectToCanonical(pageName, targetLocale = detectInitialLocale()) {
+        if (isFinalPath(pageName)) return false;
         const url = new URL(window.location.href);
-        const canonicalPath = pathFor(detectInitialLocale(), pageName);
-        if (url.pathname === canonicalPath) return false;
-        url.pathname = canonicalPath;
+        url.pathname = pathFor(targetLocale, pageName);
         url.searchParams.delete('lang');
         window.location.replace(`${url.pathname}${url.search}${url.hash}`);
         return true;
@@ -169,10 +187,11 @@
         const isSupported = ['home', 'welcome', 'updates', 'pricing', 'downloads', 'blog', 'desktop/privacy', 'desktop/terms'].includes(pageName) || /^blog\/[a-z0-9-]+$/.test(pageName);
         if (!isSupported) throw new Error(`Unsupported page: ${pageName}`);
         page = pageName;
-        if (redirectToCanonical(pageName)) return detectInitialLocale();
         const requestedLocale = detectInitialLocale();
+        if (redirectToCanonical(pageName, requestedLocale)) return requestedLocale;
         const url = new URL(window.location.href);
         if (url.searchParams.has('lang')) {
+            if (url.pathname === '/' && normalize(url.searchParams.get('lang'))) url.pathname = pathFor(requestedLocale, page);
             url.searchParams.delete('lang');
             window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
         }
@@ -205,7 +224,7 @@
         return locale;
     }
 
-    window.SiteI18n = { init, apply, choose, redirectToCanonical, isCanonicalPath, getLocale: () => locale, t: translate, messages, normalize, pathFor, routeInfo };
+    window.SiteI18n = { init, apply, choose, redirectToCanonical, isCanonicalPath, isFinalPath, getLocale: () => locale, t: translate, messages, normalize, pathFor, routeInfo };
 })();
 SiteI18n.redirectToCanonical("updates");</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

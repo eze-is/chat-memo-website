@@ -9,12 +9,12 @@ function run(page, pathname) {
     const html = read(page);
     const block = html.match(/<script data-site-analytics="([^"]+)">([\s\S]*?)<\/script>/);
     const location = new URL(`https://chatmemo.ai${pathname}?ticket=private-ticket&email=private@example.test#secret`);
-    const window = { location, localStorage: { getItem() { return null; } } };
+    const window = { location };
     const listeners = new Map(), docListeners = new Map(), scheduled = [], scripts = [];
     window.addEventListener = (type, handler) => listeners.set(type, handler);
     const document = {
         currentScript: { dataset: { siteAnalytics: block?.[1] } },
-        documentElement: { lang: pathname.split('/')[1] || 'en' },
+        documentElement: { lang: html.match(/<html[^>]*\blang="([^"]+)"/)[1] },
         readyState: 'loading',
         addEventListener: (type, handler) => docListeners.set(type, [...(docListeners.get(type) ?? []), handler]),
         createElement: () => ({ addEventListener() {} }),
@@ -59,8 +59,29 @@ test('四语定价在 load 后才请求统计，且只记一次脱敏的标准 p
     }
 });
 
-test('中立或非规范地址不请求统计，避免语言跳转双计', () => {
+test('根首页在 load 后只初始化一次 GA4，点击按首响应语言统计', () => {
+    for (const locale of ['en', 'zh-CN', 'ja', 'es']) {
+        const h = run(`${locale}/index.html`, '/');
+        assert.equal(h.scripts.length, 0);
+        h.fireLoad(); h.nextTask();
+        assert.equal(h.scripts.length, 1);
+        const configs = h.calls().filter(([command]) => command === 'config');
+        assert.equal(configs.length, 1);
+        assert.notEqual(configs[0][2]?.send_page_view, false);
+        assert.equal(h.calls().filter(([command, name]) => command === 'event' && name === 'page_view').length, 0);
+        h.fireDocClick({ getAttribute: name => name === 'href' ? '/feedback' : null });
+        h.nextTask();
+        const clicks = h.calls().filter(([, name]) => name === 'feedback_click');
+        assert.equal(clicks.length, 1);
+        assert.equal(clicks[0][2].ui_language, locale);
+        assert.equal(clicks[0][2].page, 'home');
+    }
+});
+
+test('仅作跳转的入口不请求统计，避免语言跳转双计', () => {
     for (const [file, pathname] of [
+        ['index.html', '/index.html'], ['en/index.html', '/en'], ['en/welcome.html', '/welcome'],
+        ['en/downloads.html', '/get'], ['en/updates.html', '/updates'], ['en/blog.html', '/blog'],
         ['pricing.html', '/pricing'], ['pricing.html', '/pricing.html'],
         ['en/pricing.html', '/en/pricing.html'], ['en/pricing.html', '/en/pricing/']
     ]) {

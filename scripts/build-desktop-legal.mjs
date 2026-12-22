@@ -4,15 +4,13 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import vm from 'node:vm';
-import { i18nSource, earlyLanguageScript } from './site-entry.mjs';
+import siteI18n from '../site-i18n.js';
+import { earlyLanguageScript } from './site-entry.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const origin = 'https://chatmemo.ai';
 const check = process.argv.includes('--check');
-const routeContext = { window: {} };
-vm.runInNewContext(i18nSource, routeContext);
-const { pathFor } = routeContext.window.SiteI18n;
+const { pathFor } = siteI18n;
 const locales = {
     'zh-CN': {
         name: '简体中文', versionLabel: '版本：', languageLabel: '语言',
@@ -25,9 +23,9 @@ const locales = {
 };
 // 发布后不修改旧原文；修订时新增版本并切换对应指针。
 const documents = [
-    { key: 'privacy', locale: 'zh-CN', version: '2026-11-07.1', sha256: '7e435c54bef026fcf4af4eb784103e618a059871cb96e7519ec21ac9f40c500d' },
+    { key: 'privacy', locale: 'zh-CN', version: '2026-12-21.1', sha256: 'a0f1fceb70bd5defc0c60f2dc272de5c227c20d35176bf8ead7cfbc72211ffc5' },
     { key: 'terms', locale: 'zh-CN', version: '2026-11-07.1', sha256: '5ebb2ab1d45fdcf8629c8eb8d77a65b1a2d79ec3b3ce1e1e6096eacffc0b7a82' },
-    { key: 'privacy', locale: 'en', version: '2026-11-07.1', sha256: 'f9903b6df90f53aef448ce1a9fe08dbb7e74a7892b152a6e61c5ae900502882b' },
+    { key: 'privacy', locale: 'en', version: '2026-12-21.1', sha256: 'e2e9292188a193dd07fc7bcf1bd167103b390c62ea165b929e0d1cda58b27d17' },
     { key: 'terms', locale: 'en', version: '2026-11-07.1', sha256: '874d1454edb489954c5036e48e1654659106268c7b28d758df646abb6e5c30ff' },
 ];
 

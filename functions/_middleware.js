@@ -1,4 +1,15 @@
 import { mergeVary, prefersMarkdown, resolveMarkdownTarget } from './lib/markdown-negotiation.js';
+import siteI18n from '../site-i18n.js';
+
+function acceptedLanguages(header) {
+    return (header || '').split(',').map(item => {
+        const [tag, weight] = item.split(';');
+        const q = weight === undefined ? 1 : Number(weight.match(/^\s*q\s*=\s*(\d+(?:\.\d*)?|\.\d+)\s*$/i)?.[1]);
+        return { tag, q };
+    }).filter(item => item.q > 0 && item.q <= 1)
+        .sort((a, b) => b.q - a.q)
+        .map(item => item.tag);
+}
 
 function withMarkdownHeaders(response, canonical, negotiated) {
     const headers = new Headers(response.headers);
@@ -66,9 +77,20 @@ export async function onRequest(context) {
         }
     }
 
-    const htmlResponse = await next();
+    const homeLocale = url.pathname === '/' ? siteI18n.preferredLocale(
+        url.searchParams.get('lang'), request.headers.get('cookie'), acceptedLanguages(request.headers.get('accept-language'))
+    ) : null;
+    const htmlResponse = homeLocale
+        ? await env.ASSETS.fetch(new Request(new URL(siteI18n.pathFor(homeLocale, 'home'), url.origin), { method: request.method }))
+        : await next();
     const headers = new Headers(htmlResponse.headers);
     headers.set('vary', mergeVary(headers.get('vary'), 'Accept'));
+    if (homeLocale) {
+        headers.set('content-language', homeLocale);
+        headers.set('cache-control', 'private, no-store');
+        headers.set('vary', mergeVary(headers.get('vary'), 'Accept-Language'));
+        headers.set('vary', mergeVary(headers.get('vary'), 'Cookie'));
+    }
     return new Response(request.method === 'HEAD' ? null : htmlResponse.body, {
         status: htmlResponse.status,
         headers

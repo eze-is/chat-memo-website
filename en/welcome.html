@@ -36,7 +36,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 
 
-    <script src="/site-i18n.js?v=8d1107e88d28" defer=""></script><script src="/site-nav.js?v=f12d8386ead5" defer=""></script>
+    <script src="/site-i18n.js?v=8716ed931da0" defer=""></script><script src="/site-nav.js?v=f12d8386ead5" defer=""></script>
 
     <style>
         body {
@@ -134,7 +134,7 @@
     const gaId = 'G-C4C06BSVNL';
 
     function init() {
-        if (!window.SiteI18n?.isCanonicalPath(page) || window.SiteAnalytics) return;
+        if (!window.SiteI18n?.isFinalPath(page) || window.SiteAnalytics) return;
         const queue = [];
         let started = false;
         let gaReady = false;
@@ -229,7 +229,6 @@
         else window.addEventListener('load', afterLoad, { once: true });
     }
 
-    // site-i18n.js 使用 defer 非阻塞加载时，待其执行完毕后再按规范路径初始化统计。
     if (window.SiteI18n) init();
     else document.addEventListener?.('DOMContentLoaded', init, { once: true });
 })();</script><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/welcome"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/welcome"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/welcome"><meta property="og:locale:alternate" content="ja_JP"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/welcome"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/welcome"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/en/welcome.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>

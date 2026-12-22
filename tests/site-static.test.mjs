@@ -395,17 +395,22 @@ test('无脚本时定价页保留计费和条款，隐藏账号与购买操作�
 
 test('中立入口指向稳定英文地址；静态正文不依赖脚本成功才可见', () => {
     for (const [page, file] of Object.entries(pages)) {
-        const document = parse(fs.readFileSync(path.join(root, file), 'utf8'));
+        const html = fs.readFileSync(path.join(root, file), 'utf8');
+        const document = parse(html);
         assertNavigationScript(document, file);
+        const canonical = find(document, (node) => node.tagName === 'link' && attribute(node, 'rel') === 'canonical');
+        assert.equal(attribute(canonical, 'href'), `${origin}${route('en', page)}`);
+        if (page === 'home') {
+            assert.equal(html, fs.readFileSync(path.join(root, 'en', file), 'utf8'), '根首页的静态文件复用英文首页');
+            assert.doesNotMatch(html, /data-early-language-route/);
+            continue;
+        }
         const head = find(document, node => node.tagName === 'head');
         const firstAfterCharset = head.childNodes.filter(node => node.tagName)[1];
         assert.equal(firstAfterCharset.tagName, 'script', file);
         assert.notEqual(attribute(firstAfterCharset, 'data-early-language-route'), undefined, file);
         assert.ok(firstAfterCharset.childNodes[0].value.includes(`SiteI18n.redirectToCanonical("${page}");`), file);
-        const canonical = find(document, (node) => node.tagName === 'link' && attribute(node, 'rel') === 'canonical');
-        assert.equal(attribute(canonical, 'href'), `${origin}${route('en', page)}`);
-        if (page === 'home' || page === 'pricing' || page === 'downloads') continue;
-        const html = fs.readFileSync(path.join(root, file), 'utf8');
+        if (page === 'pricing' || page === 'downloads') continue;
         assert.doesNotMatch(html, /\.js \.(content|updates)-section/);
         if (page === 'updates') {
             assert.doesNotMatch(html, /intro-running|startHeroAnimation|no-scroll/);

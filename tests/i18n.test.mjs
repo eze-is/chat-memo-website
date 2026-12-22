@@ -79,27 +79,20 @@ test('全部历史更新四语完整，英文是唯一缺译兜底', () => {
     }
 });
 
-async function createRuntime({ url, languages, saved, fetchCatalog, storageUnavailable = false, page = 'home', withLocaleOptions = false, catalogVersion }) {
-    const storage = new Map(saved ? [['chat-memo-lang', saved]] : []);
-    let writes = 0;
+async function createRuntime({ url, languages, saved, fetchCatalog, cookiesBlocked = false, page = 'home', withLocaleOptions = false, catalogVersion, htmlLang = 'en' }) {
+    const writes = [];
+    let cookie = saved ? `chat-memo-lang=${saved}` : '';
+    let reads = 0;
+    let legacyAccesses = 0;
+    let navigations = 0;
     const location = {
         href: url,
-        assign(next) { this.href = new URL(next, this.href).href; },
-        replace(next) { this.href = new URL(next, this.href).href; }
+        assign(next) { navigations++; this.href = new URL(next, this.href).href; },
+        replace(next) { navigations++; this.href = new URL(next, this.href).href; }
     };
     const fakeWindow = {
         location,
-        localStorage: {
-            getItem: (key) => {
-                if (storageUnavailable) throw new Error('storage blocked');
-                return storage.get(key) || null;
-            },
-            setItem: (key, value) => {
-                if (storageUnavailable) throw new Error('storage blocked');
-                writes += 1;
-                storage.set(key, value);
-            }
-        },
+        get localStorage() { legacyAccesses++; throw new Error('不应再访问旧偏好'); },
         history: { replaceState: (_, __, next) => { location.href = new URL(next, location.href).href; } }
     };
     const localeUi = withLocaleOptions ? createLocaleOptionsDocument() : null;
@@ -108,6 +101,19 @@ async function createRuntime({ url, languages, saved, fetchCatalog, storageUnava
         querySelectorAll: () => [],
         title: ''
     };
+    fakeDocument.documentElement.lang = htmlLang;
+    Object.defineProperty(fakeDocument, 'cookie', {
+        get() {
+            reads++;
+            if (cookiesBlocked) throw new Error('cookies blocked');
+            return cookie;
+        },
+        set(value) {
+            if (cookiesBlocked) throw new Error('cookies blocked');
+            writes.push(value);
+            cookie = value.split(';')[0];
+        }
+    });
     if (catalogVersion) fakeDocument.documentElement.dataset.catalogVersion = catalogVersion;
     const context = {
         window: fakeWindow,
@@ -123,36 +129,59 @@ async function createRuntime({ url, languages, saved, fetchCatalog, storageUnava
     };
     vm.runInNewContext(fs.readFileSync(path.join(root, 'site-i18n.js'), 'utf8'), context);
     await fakeWindow.SiteI18n.init(page);
-    return { runtime: fakeWindow.SiteI18n, location, storage, getWrites: () => writes, document: fakeDocument, localeUi };
+    assert.equal(legacyAccesses, 0);
+    return { runtime: fakeWindow.SiteI18n, location, writes, reads, navigations, document: fakeDocument, localeUi };
 }
 
 test('分享链接优先于保存偏好，自动检测不写入偏好，手选才持久化', async () => {
-    const legacy = await createRuntime({ url: 'https://chatmemo.ai/?lang=ja', languages: ['es-419'], saved: 'zh-CN' });
-    assert.equal(legacy.location.href, 'https://chatmemo.ai/ja/');
-    assert.equal(legacy.getWrites(), 0);
+    const legacy = await createRuntime({ url: 'https://chatmemo.ai/?lang=ja&ref=old#cta', htmlLang: 'ja', languages: ['es-419'], saved: 'zh-CN' });
+    assert.equal(legacy.location.href, 'https://chatmemo.ai/ja/?ref=old#cta');
+    assert.equal(legacy.navigations, 0);
+    assert.equal(legacy.runtime.getLocale(), 'ja');
+    assert.equal(legacy.writes.length, 0);
     const context = await createRuntime({ url: legacy.location.href, languages: ['es-419'], saved: 'zh-CN' });
     assert.equal(context.runtime.getLocale(), 'ja');
-    assert.equal(context.getWrites(), 0);
+    assert.equal(context.writes.length, 0);
     assert.equal(context.document.documentElement.lang, 'ja');
     context.runtime.choose('es');
-    assert.equal(context.location.href, 'https://chatmemo.ai/es/');
-    assert.equal(context.storage.get('chat-memo-lang'), 'es');
-    assert.equal(context.getWrites(), 1);
+    assert.equal(context.location.href, 'https://chatmemo.ai/es/?ref=old');
+    assert.deepEqual(context.writes, ['chat-memo-lang=es; Max-Age=31536000; Path=/; SameSite=Lax; Secure']);
 });
 
-test('地区语言归入基础语言，未知语言回退英文', async () => {
-    const spanish = await createRuntime({ url: 'https://chatmemo.ai/', languages: ['es-MX'] });
-    assert.equal(spanish.location.href, 'https://chatmemo.ai/es/');
-    assert.equal((await createRuntime({ url: spanish.location.href, languages: ['es-MX'] })).runtime.getLocale(), 'es');
-    assert.equal((await createRuntime({ url: 'https://chatmemo.ai/', languages: ['ja-JP'] })).location.href, 'https://chatmemo.ai/ja/');
-    assert.equal((await createRuntime({ url: 'https://chatmemo.ai/', languages: ['fr-FR'] })).location.href, 'https://chatmemo.ai/en/');
+test('根首页只沿用首响应的语言，词包故障不触发跳转或改写偏好', async () => {
+    const url = 'https://chatmemo.ai/?utm_source=mail#faq';
+    for (const htmlLang of locales) {
+        const context = await createRuntime({
+            url, htmlLang, languages: ['ja-JP'], saved: 'es', withLocaleOptions: true,
+            fetchCatalog: async () => { throw new Error('offline'); }
+        });
+        assert.equal(context.location.href, url);
+        assert.equal(context.navigations, 0);
+        assert.equal(context.reads, 0);
+        assert.equal(context.writes.length, 0);
+        assert.equal(context.runtime.getLocale(), htmlLang);
+        assert.equal(context.document.documentElement.lang, htmlLang);
+        assert.equal(context.localeUi.options[htmlLang].getAttribute('aria-current'), 'true');
+        assert.equal(context.runtime.isCanonicalPath('home'), false);
+        assert.equal(context.runtime.isCanonicalPath('pricing'), false);
+    }
+});
+
+test('其他通用入口按手选 Cookie、浏览器语言列表和英文兜底跳转', async () => {
+    for (const [saved, languages, expected] of [
+        ['zh-CN', ['es-MX'], 'zh-CN'], ['ja-invalid', ['es-MX'], 'es'], [null, ['fr-FR', 'ja-JP'], 'ja'], [null, ['fr-FR'], 'en']
+    ]) {
+        const context = await createRuntime({ url: 'https://chatmemo.ai/welcome?ref=mail#faq', languages, saved, page: 'welcome' });
+        assert.equal(context.location.href, `https://chatmemo.ai/${expected}/welcome?ref=mail#faq`);
+        assert.equal(context.writes.length, 0);
+    }
 });
 
 test('下载页中立入口避开旧服务路径并按浏览器语言选择', async () => {
     const context = await createRuntime({ url: 'https://chatmemo.ai/get?ref=footer', languages: ['zh-CN'], page: 'downloads' });
     assert.equal(context.runtime.routeInfo('/get').page, 'downloads');
     assert.equal(context.location.href, 'https://chatmemo.ai/zh-CN/downloads?ref=footer');
-    assert.equal(context.getWrites(), 0);
+    assert.equal(context.writes.length, 0);
 });
 
 test('明确的语言路径优先于旧查询参数、保存偏好和浏览器语言', async () => {
@@ -161,7 +190,7 @@ test('明确的语言路径优先于旧查询参数、保存偏好和浏览器�
     });
     assert.equal(context.runtime.getLocale(), 'ja');
     assert.equal(context.location.href, 'https://chatmemo.ai/ja/welcome');
-    assert.equal(context.getWrites(), 0);
+    assert.equal(context.writes.length, 0);
     assert.equal(context.runtime.pathFor('es', 'updates'), '/es/updates');
     assert.equal(context.runtime.pathFor('en', 'home'), '/en/');
     assert.equal(context.runtime.isCanonicalPath('welcome'), true);
@@ -180,7 +209,7 @@ test('手动切换直接导航到静态语言页，不依赖切换前的词包�
     });
     context.runtime.choose('ja');
     assert.equal(context.location.href, 'https://chatmemo.ai/ja/updates?ref=header');
-    assert.equal(context.storage.get('chat-memo-lang'), 'ja');
+    assert.equal(context.document.cookie, 'chat-memo-lang=ja');
 });
 
 test('运行时只标记当前语言选项，不接管导航菜单交互', async () => {
@@ -201,7 +230,7 @@ test('英文词包失败时语言初始化不阻断静态页面', async () => {
         fetchCatalog: async () => { throw new Error('offline'); }
     });
     assert.equal(context.runtime.getLocale(), 'en');
-    assert.equal(context.getWrites(), 0);
+    assert.equal(context.writes.length, 0);
 });
 
 test('当前语言先失败时仍等英文兜底可用，再启动依赖词包的交互', async () => {
@@ -223,11 +252,13 @@ test('当前语言先失败时仍等英文兜底可用，再启动依赖词包�
     assert.equal(context.runtime.t('prism-feat1-t'), catalogs.en.home['prism-feat1-t']);
 });
 
-test('浏览器禁用本地存储时仍可按浏览器语言显示和手动切换', async () => {
+test('浏览器禁用 Cookie 时仍可通过通用入口和语言菜单前往固定链接', async () => {
+    const neutral = await createRuntime({ url: 'https://chatmemo.ai/pricing', languages: ['ja-JP'], page: 'pricing', cookiesBlocked: true });
+    assert.equal(neutral.location.href, 'https://chatmemo.ai/ja/pricing');
     const context = await createRuntime({
-        url: 'https://chatmemo.ai/ja/',
+        url: 'https://chatmemo.ai/', htmlLang: 'ja',
         languages: ['ja-JP'],
-        storageUnavailable: true
+        cookiesBlocked: true
     });
     assert.equal(context.runtime.getLocale(), 'ja');
     context.runtime.choose('es');
@@ -256,7 +287,7 @@ test('法律页沿用官网语言优先级，仅提供中英文，其他语言�
     for (const item of cases) {
         const context = await createRuntime({ ...item, page: 'desktop/privacy', fetchCatalog: () => { throw new Error('法律正文不应加载营销词包'); } });
         assert.equal(context.location.href, `https://chatmemo.ai/${item.expected}/desktop/privacy`);
-        assert.equal(context.getWrites(), 0);
+        assert.equal(context.writes.length, 0);
     }
 });
 
@@ -266,7 +297,7 @@ test('法律页手动切换保留文档与查询片段，保存同一官网偏�
     assert.equal(context.runtime.getLocale(), 'en');
     context.runtime.choose('zh-CN');
     assert.equal(context.location.href, 'https://chatmemo.ai/zh-CN/desktop/terms?ref=app#section-4');
-    assert.equal(context.storage.get('chat-memo-lang'), 'zh-CN');
+    assert.equal(context.document.cookie, 'chat-memo-lang=zh-CN');
     assert.equal(reads, 0);
     assert.equal(context.runtime.pathFor('ja', 'desktop/terms'), '/en/desktop/terms');
     assert.throws(() => context.runtime.choose('ja'), /Unsupported locale/);
@@ -298,6 +329,6 @@ test('营销页切换语言去掉页内锚点，保留页面、查询参数与�
         const context = await createRuntime({ url: `https://chatmemo.ai/ja${suffix}?ref=preview#cta`, languages: ['ja'], page });
         context.runtime.choose('en');
         assert.equal(context.location.href, `https://chatmemo.ai/en${suffix}?ref=preview`);
-        assert.equal(context.storage.get('chat-memo-lang'), 'en');
+        assert.equal(context.document.cookie, 'chat-memo-lang=en');
     }
 });
