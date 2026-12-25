@@ -90,8 +90,6 @@ En junio de 2025 lancé Chat Memo 1.0 como una extensión ligera con un objetivo
 
 Al resolver una necesidad real sin fricción, obtuvo recomendaciones orgánicas en medios y comunidades, alcanzó 4,9 estrellas en Chrome Web Store, recibió la insignia de extensión destacada de Google y superó los 20.000 usuarios activos.
 
-![Recomendaciones de medios, comunidades y usuarios sobre Chat Memo](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/en/12-media-and-community-picks.webp)
-
 ![Insignia de extensión destacada de Google en Chrome Web Store](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/en/13-chrome-web-store-featured.webp)
 
 Sin embargo, en el último año nuestro trabajo con IA salió del navegador hacia Claude Code, Codex, WorkBuddy y los Personal Agents.

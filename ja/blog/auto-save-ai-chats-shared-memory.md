@@ -90,8 +90,6 @@ Chat Memo は週末の思いつきで作ったプロジェクトではありま�
 
 日々の切実なニーズをストレスなく解決できたことで、多くのユーザーやテックメディアに自然発生的に紹介され、Chrome ウェブストアで4.9評価・Google公式「おすすめ」バッジを獲得し、2万人以上の日常ツールへと成長しました。
 
-![テックメディアやコミュニティ・ユーザーからの推薦実績](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/en/12-media-and-community-picks.webp)
-
 ![Chrome ウェブストア公式「おすすめ」拡張機能バッジ](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/en/13-chrome-web-store-featured.webp)
 
 しかしこの1年で、AIとの協働はブラウザの枠を越え、Claude Code、Codex、WorkBuddy、そして各種 Personal Agent へと大きく広がりました。

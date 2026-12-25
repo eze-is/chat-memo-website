@@ -58,7 +58,8 @@ test('纯 Markdown 博客管线：列表与详情直连页脚、官方封面、O
         assert.match(html, new RegExp(`"@type":"VideoObject"[^<]*"contentUrl":"https://assets\\.chatmemo\\.ai/website/videos/launch-film-[^"]+\\.mp4"[^<]*"inLanguage":"${expectedContentLang}"`));
 
         const figures = [...html.matchAll(/<figure class="cm-blog-figure">\s*<img src="([^"]+)" alt="([^"]+)" width="(\d+)" height="(\d+)" loading="lazy" decoding="async"/g)];
-        assert.equal(figures.length, 32, `${detail} should have 32 figures`);
+        const expectedFigures = lang === 'zh-CN' ? 32 : 31;
+        assert.equal(figures.length, expectedFigures, `${detail} should have ${expectedFigures} figures`);
         for (const [, rawSrc, alt, w, h] of figures) {
             assert.match(rawSrc, /\?v=[a-f0-9]{12}$/, `cache-busted asset URL for ${rawSrc}`);
             const src = rawSrc.split('?')[0];
@@ -162,9 +163,13 @@ test('中英文博客关键演示素材均为多帧动画 WebP（VP8X animation 
     const animatedAssets = [
         'resource/blog/auto-save-ai-chats-shared-memory/01-cross-ai-sync-demo.webp',
         'resource/blog/auto-save-ai-chats-shared-memory/04-web-to-local-agent-handoff.webp',
+        'resource/blog/auto-save-ai-chats-shared-memory/11-chatmemo-1-0-extension.webp',
+        'resource/blog/auto-save-ai-chats-shared-memory/17-lossless-chat-reading.webp',
         'resource/blog/auto-save-ai-chats-shared-memory/22-local-privacy-storage-demo.webp',
         'resource/blog/auto-save-ai-chats-shared-memory/en/01-cross-ai-sync-demo.webp',
         'resource/blog/auto-save-ai-chats-shared-memory/en/04-web-to-local-agent-handoff.webp',
+        'resource/blog/auto-save-ai-chats-shared-memory/en/11-chatmemo-1-0-extension.webp',
+        'resource/blog/auto-save-ai-chats-shared-memory/en/17-lossless-chat-reading.webp',
         'resource/blog/auto-save-ai-chats-shared-memory/en/22-local-privacy-storage-demo.webp'
     ];
     for (const rel of animatedAssets) {

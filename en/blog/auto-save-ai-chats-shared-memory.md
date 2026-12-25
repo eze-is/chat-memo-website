@@ -88,9 +88,7 @@ Back in June 2025, I launched Chat Memo 1.0 as a lightweight browser extension f
 
 ![Chat Memo 1.0 browser extension auto-saving web AI conversations](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/en/11-chatmemo-1-0-extension.webp)
 
-Because it solved a real daily need with zero friction, it earned organic recommendations across tech media and communities, reached 4.9 stars on the Chrome Web Store, received Google's Featured AI Extension badge, and grew organically to over 20,000 daily users.
-
-![Media, community, and user recommendations for Chat Memo](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/en/12-media-and-community-picks.webp)
+Because it solved a real daily need with zero friction, it received Google's Featured Extension badge on the Chrome Web Store, peaked at 4.9 stars (currently 4.7 across 55 ratings), and passed 20,000 installs.
 
 ![Chat Memo Featured Extension badge on the Chrome Web Store](https://chatmemo.ai/resource/blog/auto-save-ai-chats-shared-memory/en/13-chrome-web-store-featured.webp)
 
