@@ -6,6 +6,13 @@
 
 ## Desktop App
 
+### v1.0.20 (December 26, 2026)
+
+- Fixed an issue that prevented some Antigravity and Grok Bot conversations and messages from being saved.
+- Fixed an issue that prevented some ChatGPT conversations from being imported.
+- Improved how images appear in Codex replies. You can now open the original image through a local file link.
+- Made cross-AI connections more reliable, improved reconnection after network interruptions and switching between computers, and reduced background network traffic.
+
 ### v1.0.19 (December 22, 2026)
 
 - Sign in with Google in one click. If you used to get codes in Gmail, use the same Google Account to access your existing account.

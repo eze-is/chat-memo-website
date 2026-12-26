@@ -1614,6 +1614,53 @@
   ],
   "desktopUpdates": [
     {
+      "version": "v1.0.20",
+      "date": {
+        "zh-CN": "2026年12月26日",
+        "en": "December 26, 2026",
+        "ja": "2026年12月26日",
+        "es": "26 de diciembre de 2026"
+      },
+      "features": [
+        {
+          "type": "fix",
+          "description": {
+            "zh-CN": "修复 Antigravity 和 Grok Bot 部分对话及消息漏存的问题。",
+            "en": "Fixed an issue that prevented some Antigravity and Grok Bot conversations and messages from being saved.",
+            "ja": "Antigravity と Grok Bot で一部の会話やメッセージが保存されない問題を修正しました。",
+            "es": "Se ha corregido un problema que impedía guardar algunas conversaciones y mensajes de Antigravity y Grok Bot."
+          }
+        },
+        {
+          "type": "fix",
+          "description": {
+            "zh-CN": "修复部分 ChatGPT 历史对话无法导入的问题。",
+            "en": "Fixed an issue that prevented some ChatGPT conversations from being imported.",
+            "ja": "ChatGPT の過去の会話を一部インポートできない問題を修正しました。",
+            "es": "Se ha corregido un problema que impedía importar algunas conversaciones del historial de ChatGPT."
+          }
+        },
+        {
+          "type": "improvement",
+          "description": {
+            "zh-CN": "优化 Codex 回复中的图片显示，支持通过本机链接查看原图。",
+            "en": "Improved how images appear in Codex replies. You can now open the original image through a local file link.",
+            "ja": "Codex の返信に含まれる画像の表示を改善しました。ローカルファイルへのリンクから元の画像を開けます。",
+            "es": "Hemos mejorado la visualización de las imágenes en las respuestas de Codex. Ahora puedes abrir la imagen original mediante un enlace al archivo local."
+          }
+        },
+        {
+          "type": "improvement",
+          "description": {
+            "zh-CN": "提升跨 AI 互通的连接稳定性，优化断网重连和多设备切换，减少后台网络消耗。",
+            "en": "Made cross-AI connections more reliable, improved reconnection after network interruptions and switching between computers, and reduced background network traffic.",
+            "ja": "AI 間の連携がより安定しました。ネットワーク切断後の再接続やパソコンの切り替えを改善し、バックグラウンドの通信量を削減しました。",
+            "es": "La conexión entre aplicaciones de IA es más estable. Hemos mejorado la reconexión tras los cortes de red y el cambio de equipo, y reducido el consumo de datos en segundo plano."
+          }
+        }
+      ]
+    },
+    {
       "version": "v1.0.19",
       "date": {
         "zh-CN": "2026年12月22日",

@@ -6,6 +6,13 @@
 
 ## Desktop App
 
+### v1.0.20 (26 de diciembre de 2026)
+
+- Se ha corregido un problema que impedía guardar algunas conversaciones y mensajes de Antigravity y Grok Bot.
+- Se ha corregido un problema que impedía importar algunas conversaciones del historial de ChatGPT.
+- Hemos mejorado la visualización de las imágenes en las respuestas de Codex. Ahora puedes abrir la imagen original mediante un enlace al archivo local.
+- La conexión entre aplicaciones de IA es más estable. Hemos mejorado la reconexión tras los cortes de red y el cambio de equipo, y reducido el consumo de datos en segundo plano.
+
 ### v1.0.19 (22 de diciembre de 2026)
 
 - Ahora puedes iniciar sesión con Google en un clic. Si antes recibías códigos en Gmail, usa la misma cuenta de Google para acceder a tu cuenta de siempre.
