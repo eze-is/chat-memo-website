@@ -96,7 +96,11 @@ No. Connect in one click and chat as usual. Whenever your question touches past 
 
 ### Where are my conversations stored? Are they private?
 
-Every saved chat, code block, and image stays 100% locally on your own computer. Chat Memo never uploads them to servers, collects them, or uses them to train models, and you can read and search them offline anytime.
+Every saved chat, code block, and image stays 100% locally on your own computer—never uploaded to the cloud or used to train models—and stays readable and searchable offline anytime. Only when you explicitly authorize a web or other remote AI to connect are relevant memory excerpts relayed on demand, without storing conversation data or chat logs in the cloud, and you can revoke access anytime. See our [Privacy Policy](https://chatmemo.ai/en/desktop/privacy).
+
+### If my data is stored locally, why do I still need to sign in?
+
+Chat Memo uses your account to pair the browser extension, ensure only remote AIs you approve can query your memory, and link your Pro plan. Sign-in is for identity and access verification—your conversations stay 100% local and are never synced to the cloud. Once signed in, everyday saving, reading, and searching work offline long-term.
 
 ### What is free, and what does Pro unlock?
 

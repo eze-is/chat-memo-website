@@ -96,7 +96,11 @@ No. Una vez activada la conexión con un clic, conversa como siempre: cuando tu 
 
 ### ¿Dónde se guardan mis conversaciones? ¿Está protegida mi privacidad?
 
-Todos tus mensajes, código e imágenes se guardan 100% en local en tu equipo: Chat Memo nunca los sube a servidores, no los recopila ni los usa para entrenar modelos, y puedes leerlos y buscarlos sin conexión.
+Todos tus mensajes, código e imágenes se guardan 100% en local en tu equipo: no se suben a la nube ni se usan para entrenar modelos, y puedes leerlos y buscarlos sin conexión en cualquier momento. Solo cuando autorizas expresamente a una IA web o remota se reenvían bajo demanda los fragmentos relevantes para tu consulta, sin almacenar datos ni registros de conversación en la nube, y puedes revocar el acceso en cualquier momento. Consulta nuestra [Política de privacidad](https://chatmemo.ai/en/desktop/privacy).
+
+### Si mis datos se guardan en local, ¿por qué necesito iniciar sesión?
+
+Chat Memo utiliza tu cuenta para vincular la extensión del navegador, garantizar que solo las IA remotas que tú apruebes puedan consultar tu memoria y asociar tu plan Pro. El inicio de sesión sirve para verificar identidad y permisos: tus conversaciones permanecen 100% en local y no se sincronizan con la nube. Una vez iniciada la sesión, el guardado, la lectura y la búsqueda diaria funcionan sin conexión a largo plazo.
 
 ### ¿Qué es gratis y qué incluye Pro?
 
