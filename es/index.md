@@ -59,7 +59,7 @@ Reúne lo que hablas en cada IA para que tu agente personal conozca siempre tu c
 Reúne 4,280 mensajes de 8 agentes para resumir logros, bloqueos y mejoras para el próximo mes
 
 - **Contrasta planes entre IA**: Esboza un plan en ChatGPT y haz que Claude revise todo el hilo para detectar puntos ciegos y mejorar el plan
-- **¿Cuenta bloqueada? Rescata tus chats**: Si bloquean tu cuenta, tu memoria sigue contigo: cambia de cuenta y continúa
+- **Respalda la memoria de varias cuentas**: Aunque dejes de usar tu cuenta anterior, conservas la memoria que has acumulado con la IA.
 - **¿Sin cuota? Cambia de IA**: Si llegas al límite o se traba el chat a medias, abre otra IA y retoma sin repetir nada
 - **Continúa el código entre agentes**: Planifica en Claude Code, desarrolla en Codex y revisa código y arquitectura entre ambos
 - **Recupera ideas para escribir**: Reúne tres meses de ideas y metáforas de ChatGPT, Claude y Manus en un esquema con tu propia voz

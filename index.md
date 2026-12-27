@@ -59,7 +59,7 @@ Bring together what you’ve discussed across every AI so your personal agent al
 Summarize 4,280 messages across 8 agents over 30 days into key wins, blockers, and practical next-month collaboration tips
 
 - **Get another AI’s take on a plan**: Draft a plan in ChatGPT, then have Claude review the full thread to spot blind spots and explore better options
-- **Account banned? Recover chats**: Old account suddenly banned? Your memory stays yours—switch accounts and keep going
+- **Back up AI memory across accounts**: Even if you stop using your old account, you still have the AI memories you’ve built up.
 - **Hit a limit? Switch AI**: Hit a rate limit or stuck mid-chat? Open another AI window and pick up right where you left off
 - **Hand off coding between agents**: Plan in Claude Code, build in Codex, and cross-review code and architecture
 - **Find ideas for your next article**: Gather three months of ideas, metaphors, and examples from ChatGPT, Claude, and Manus into one clear outline
