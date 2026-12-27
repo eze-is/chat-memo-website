@@ -108,6 +108,10 @@ Ya está disponible la versión oficial de Chat Memo para escritorio.
 
 ## Browser Extension
 
+### v2.2.2 (27 de diciembre de 2026)
+
+- Se corrigió un problema que impedía guardar automáticamente las conversaciones en el modo Codex de ChatGPT.
+
 ### v2.2.1 (22 de diciembre de 2026)
 
 Tras actualizar, recarga los chats abiertos. Para guardar mensajes anteriores, vuelve a abrir el chat y desplázate hacia arriba.

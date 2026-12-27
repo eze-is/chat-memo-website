@@ -108,6 +108,10 @@ The Chat Memo desktop app is officially available.
 
 ## Browser Extension
 
+### v2.2.2 (December 27, 2026)
+
+- Fixed an issue that prevented conversations in ChatGPT’s Codex mode from saving automatically.
+
 ### v2.2.1 (December 22, 2026)
 
 Refresh open chat tabs after updating. To save older messages, reopen the chat and scroll up.

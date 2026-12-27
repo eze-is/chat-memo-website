@@ -1,6 +1,26 @@
 {
   "updates": [
     {
+      "version": "v2.2.2",
+      "date": {
+        "zh-CN": "2026年12月27日",
+        "en": "December 27, 2026",
+        "ja": "2026年12月27日",
+        "es": "27 de diciembre de 2026"
+      },
+      "features": [
+        {
+          "type": "fix",
+          "title": {
+            "zh-CN": "修复 ChatGPT Codex 模式下对话无法自动保存的问题。",
+            "en": "Fixed an issue that prevented conversations in ChatGPT’s Codex mode from saving automatically.",
+            "ja": "ChatGPT の Codex モードで会話が自動保存されない問題を修正しました。",
+            "es": "Se corrigió un problema que impedía guardar automáticamente las conversaciones en el modo Codex de ChatGPT."
+          }
+        }
+      ]
+    },
+    {
       "version": "v2.2.1",
       "date": {
         "zh-CN": "2026年12月22日",
