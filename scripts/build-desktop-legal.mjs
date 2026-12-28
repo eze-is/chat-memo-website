@@ -23,9 +23,9 @@ const locales = {
 };
 // 发布后不修改旧原文；修订时新增版本并切换对应指针。
 const documents = [
-    { key: 'privacy', locale: 'zh-CN', version: '2026-12-26.1', sha256: '465518e4afaf9f18c5b9cda3e440b314ebc784e6dddfae991d39573d03c8e6d6' },
+    { key: 'privacy', locale: 'zh-CN', version: '2026-12-28.1', sha256: '1f6ead368a2be7b762509972827d75385a31ebaea9485c8ffd53a481875dd457' },
     { key: 'terms', locale: 'zh-CN', version: '2026-11-07.1', sha256: '5ebb2ab1d45fdcf8629c8eb8d77a65b1a2d79ec3b3ce1e1e6096eacffc0b7a82' },
-    { key: 'privacy', locale: 'en', version: '2026-12-26.1', sha256: '6fc52a1dc6ccba269e1e6e3fe2f5b88f5cb2daa993575a528e194850ee75dc3d' },
+    { key: 'privacy', locale: 'en', version: '2026-12-28.1', sha256: 'bd8636f90d556b085c32e37d6ceaecb3bafb20d5262d1e4b827b6c3ba2e09c9c' },
     { key: 'terms', locale: 'en', version: '2026-11-07.1', sha256: '874d1454edb489954c5036e48e1654659106268c7b28d758df646abb6e5c30ff' },
 ];
 
