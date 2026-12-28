@@ -34,6 +34,7 @@ Chat Memo 产品家族的公开官网，生产地址 `https://chatmemo.ai`。
 | 更新海报与宣传 Markdown（仅显式要求宣传时） | `.agent/skills/chatmemo-release-marketing/SKILL.md` |
 | 官网博客发布、Markdown 原稿与 SEO/GEO 规范 | `.agent/skills/chatmemo-blog-publishing/SKILL.md` |
 | 官网 SEO / GEO 策略、关键词矩阵、站外分发与周期巡检 SOP | `.agent/skills/chatmemo-seo-growth/SKILL.md` |
+| 网络、静态交付与首屏并行参考经验（非强制规则） | `../agent/services/api/docs/NETWORK-AND-DELIVERY-NOTES.md`（新建站点/高感知交互页按适用场景参考） |
 | 产品家族结构与宣传资产 | `../INDEX.md`、`../assets/brand-and-marketing/INDEX.md` |
 
 ## 开发资产
