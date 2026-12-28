@@ -1,5 +1,56 @@
 <!DOCTYPE html><html lang="ja" data-lang="ja" data-catalog-version="06a227e37cb3"><head>
-    <meta charset="utf-8">
+    <meta charset="utf-8"><script data-early-pricing="">
+(function () {
+    if (location.pathname !== "/ja/pricing") return;
+    function apiOrigin(location) {
+        if (['https://chatmemo.ai', 'https://www.chatmemo.ai'].includes(location.origin)) return 'https://api.chatmemo.ai';
+        if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && /^https?:$/.test(location.protocol)) return location.origin;
+        return null;
+    }
+    const origin = apiOrigin(location);
+    if (!origin) return;
+    const link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = origin;
+    link.crossOrigin = 'use-credentials';
+    document.head.appendChild(link);
+    async function fetchAccount(origin, signal = AbortSignal.timeout(15000)) {
+        const response = await fetch(origin + '/web/account', {
+            method: 'GET', credentials: 'include', redirect: 'error', cache: 'no-store', signal
+        });
+        if (!response.ok) throw new Error();
+        return response.json();
+    }
+    const early = window.ChatMemoPricingStart = {};
+    // 脚本下载期间也可能换号或离开页面，旧读取不能交给恢复后的页面。
+    early.invalidate = () => { delete early.account; };
+    window.addEventListener('pagehide', early.invalidate);
+    if (window.BroadcastChannel) {
+        early.changes = new window.BroadcastChannel('chatmemo-account');
+        early.changes.onmessage = early.invalidate;
+    }
+    early.account = fetchAccount(origin).catch(() => null);
+    function isChinese(language) { return typeof language === 'string' && /^zh(?:-|$)/i.test(language); }
+    function marketFromTrace(trace, language) {
+        if (isChinese(language)) return 'cn';
+        const countries = trace.split(/\r?\n/).filter(line => line.startsWith('loc='));
+        if (countries.length !== 1) throw new Error('Country unavailable');
+        const country = countries[0].slice(4).trim();
+        if (!/^[A-Z]{2}$/.test(country) || ['XX', 'ZZ'].includes(country)) throw new Error('Country unavailable');
+        return country === 'CN' ? 'cn' : 'global';
+    }
+    async function detectRegion(request) {
+        try {
+            const response = await request('/cdn-cgi/trace', {
+                cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(6000)
+            });
+            if (!response.ok) return null;
+            return marketFromTrace(await response.text());
+        } catch { return null; }
+    }
+    early.trace = detectRegion(window.fetch.bind(window));
+})();
+</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>料金 · Chat Memo</title>
     <meta name="description" content="AI との会話の保存・閲覧・キーワード検索は無料。Pro なら、別の AI でも会話の続きを始められます。">
@@ -10,7 +61,7 @@
     <link rel="stylesheet" href="/pricing.css?v=b0f5e601f339">
 
     <script src="/site-i18n.js?v=8716ed931da0" defer=""></script><script src="/site-nav.js?v=f12d8386ead5" defer=""></script>
-<meta name="language" content="ja"><meta property="og:url" content="https://chatmemo.ai/ja/pricing"><meta property="og:title" content="料金 · Chat Memo"><meta property="og:description" content="AI との会話の保存・閲覧・キーワード検索は無料。Pro なら、別の AI でも会話の続きを始められます。"><meta property="og:locale" content="ja_JP"><meta property="twitter:url" content="https://chatmemo.ai/ja/pricing"><meta property="twitter:title" content="料金 · Chat Memo"><meta property="twitter:description" content="AI との会話の保存・閲覧・キーワード検索は無料。Pro なら、別の AI でも会話の続きを始められます。"><script src="/pricing-region.js?v=c19aa333da69"></script><meta property="og:image" content="https://chatmemo.ai/resource/social/chatmemo-brand-square-20261219-v2.png"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="twitter:card" content="summary_large_image"><meta property="twitter:image" content="https://chatmemo.ai/resource/social/chatmemo-context-20261219-v2-ja.png"><meta property="twitter:image:alt" content="Chat Memo は AI との会話を自動保存し、AI をまたいで文脈を共有します。8 つのサービスのロゴと会話履歴が並び、Claude、ChatGPT、Gemini で続きを話せます。"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chat Memo","description":"AI との会話の保存・閲覧・キーワード検索は無料。Pro なら、別の AI でも会話の続きを始められます。","url":"https://chatmemo.ai/ja/pricing","downloadUrl":"https://chatmemo.ai/ja/downloads","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, macOS","browserRequirements":"Chromium browsers (Chrome, Microsoft Edge, Arc, Brave, and more)","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/ja/pricing"},{"@type":"Offer","name":"Pro (Annual)","price":"49","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/ja/pricing"},{"@type":"Offer","name":"Pro (Annual · Early bird)","price":"99","priceCurrency":"CNY","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/ja/pricing"}],"publisher":{"@id":"https://chatmemo.ai/#organization"},"softwareVersion":"1.0.20","screenshot":"https://chatmemo.ai/resource/home-prism/hero-desktop-poster-en.webp"}</script><meta property="og:type" content="website"><script data-site-analytics="pricing">// 统计只消费已发生的事件；SDK 下载与失败不参与页面初始化或交互。
+<meta name="language" content="ja"><meta property="og:url" content="https://chatmemo.ai/ja/pricing"><meta property="og:title" content="料金 · Chat Memo"><meta property="og:description" content="AI との会話の保存・閲覧・キーワード検索は無料。Pro なら、別の AI でも会話の続きを始められます。"><meta property="og:locale" content="ja_JP"><meta property="twitter:url" content="https://chatmemo.ai/ja/pricing"><meta property="twitter:title" content="料金 · Chat Memo"><meta property="twitter:description" content="AI との会話の保存・閲覧・キーワード検索は無料。Pro なら、別の AI でも会話の続きを始められます。"><script src="/pricing-region.js?v=3c2bf2920903"></script><meta property="og:image" content="https://chatmemo.ai/resource/social/chatmemo-brand-square-20261219-v2.png"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Chat Memo"><meta property="twitter:card" content="summary_large_image"><meta property="twitter:image" content="https://chatmemo.ai/resource/social/chatmemo-context-20261219-v2-ja.png"><meta property="twitter:image:alt" content="Chat Memo は AI との会話を自動保存し、AI をまたいで文脈を共有します。8 つのサービスのロゴと会話履歴が並び、Claude、ChatGPT、Gemini で続きを話せます。"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chat Memo","description":"AI との会話の保存・閲覧・キーワード検索は無料。Pro なら、別の AI でも会話の続きを始められます。","url":"https://chatmemo.ai/ja/pricing","downloadUrl":"https://chatmemo.ai/ja/downloads","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, macOS","browserRequirements":"Chromium browsers (Chrome, Microsoft Edge, Arc, Brave, and more)","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/ja/pricing"},{"@type":"Offer","name":"Pro (Annual)","price":"49","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/ja/pricing"},{"@type":"Offer","name":"Pro (Annual · Early bird)","price":"99","priceCurrency":"CNY","availability":"https://schema.org/InStock","url":"https://chatmemo.ai/ja/pricing"}],"publisher":{"@id":"https://chatmemo.ai/#organization"},"softwareVersion":"1.0.20","screenshot":"https://chatmemo.ai/resource/home-prism/hero-desktop-poster-en.webp"}</script><meta property="og:type" content="website"><script data-site-analytics="pricing">// 统计只消费已发生的事件；SDK 下载与失败不参与页面初始化或交互。
 (function () {
     'use strict';
 
@@ -115,7 +166,7 @@
 
     if (window.SiteI18n) init();
     else document.addEventListener?.('DOMContentLoaded', init, { once: true });
-})();</script><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/site-account.css?v=4ec402e70981"><script src="/site-account.js?v=e958c8bddc71" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/pricing"><meta property="og:locale:alternate" content="en_US"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/pricing"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/pricing"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/pricing"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/pricing"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/ja/pricing.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
+})();</script><link rel="stylesheet" href="/resource/site-chrome.css?v=ca5ceebe1d79"><link rel="stylesheet" href="/resource/download-page/dialog.css?v=2f180e637598"><script src="/site-download.js?v=fdc0f1dc2f91" defer=""></script><link rel="stylesheet" href="/site-account.css?v=4ec402e70981"><script src="/site-account.js?v=6d09c60bb489" defer=""></script><link rel="stylesheet" href="/resource/marketing-utilities.css?v=9293c59dd3b8"><link rel="alternate" hreflang="en" href="https://chatmemo.ai/en/pricing"><meta property="og:locale:alternate" content="en_US"><link rel="alternate" hreflang="zh-CN" href="https://chatmemo.ai/zh-CN/pricing"><meta property="og:locale:alternate" content="zh_CN"><link rel="alternate" hreflang="ja" href="https://chatmemo.ai/ja/pricing"><link rel="alternate" hreflang="es" href="https://chatmemo.ai/es/pricing"><meta property="og:locale:alternate" content="es_ES"><link rel="alternate" hreflang="x-default" href="https://chatmemo.ai/pricing"><link rel="alternate" type="text/markdown" href="https://chatmemo.ai/ja/pricing.md"><link rel="describedby" href="https://chatmemo.ai/llms.txt"></head>
 <body data-page="pricing">
     <a href="#main" class="skip-link" data-key="skip-content">本文へスキップ</a>
     <div id="navbar-container"><!-- Navigation Component (Prism Shared Chrome) -->

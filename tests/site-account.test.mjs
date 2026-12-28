@@ -63,9 +63,12 @@ test('四语仅定价页装配账号通栏、登录框及版本化脚本，导�
             assert.match(html, /data-nav-page="pricing"/);
             assert.doesNotMatch(html, /id="(?:site-account|account-trigger|account-panel|account-avatar)"/);
             if (page !== 'pricing') {
-                assert.doesNotMatch(html, /id="(?:account-dialog|account-strip|pro-buy)"|\/site-account\.(?:js|css)/);
+                assert.doesNotMatch(html, /id="(?:account-dialog|account-strip|pro-buy)"|\/site-account\.(?:js|css)|data-early-pricing/);
                 continue;
             }
+            assert.match(html, /<meta charset="utf-8"><script data-early-pricing=/);
+            assert.equal(html.match(/data-early-pricing/g).length, 1);
+            assert.doesNotMatch(html, /<link[^>]+rel="preconnect"[^>]+api\.chatmemo\.ai/);
             assert.match(html, /class="plan-card plan-pro"[\s\S]*data-price-market="global"[\s\S]*id="pro-buy"[\s\S]*id="account-strip"[^>]*data-messages=/);
             assert.match(html, /id="lookup-login"[^>]*aria-controls="account-dialog"/);
             assert.match(html, /id="member-email"[\s\S]*id="entitlement"[\s\S]*id="start"><time[\s\S]*id="until"[\s\S]*id="logout"/);
@@ -118,11 +121,16 @@ async function page(options = {}) {
     });
     const price = el('[data-region-price]');
     price.querySelectorAll = () => prices;
-    const location = new URL('http://localhost:5100/' + language + '/pricing' + hash);
+    const links = [], traces = [];
+    const path = '/' + language + '/pricing';
+    const location = new URL((options.origin ?? 'http://localhost:5100') + (options.path ?? path) + hash);
     location.assign = url => visits.push(url);
     const fetch = async (url, init) => {
-        if (url === '/cdn-cgi/trace') return { ok: true, text: async () => 'loc=US' };
-        const endpoint = url.slice(location.origin.length);
+        if (url === '/cdn-cgi/trace') {
+            traces.push(init);
+            return { ok: true, text: async () => 'loc=US' };
+        }
+        const endpoint = new URL(url).pathname;
         const body = init.body && JSON.parse(init.body);
         calls.push({ url, endpoint, options: init, body });
         const result = data => ({ ok: true, json: async () => data });
@@ -146,20 +154,31 @@ async function page(options = {}) {
         history: { replaceState(_state, _title, path) { location.href = new URL(path, location).href; } },
         document: {
             hidden: false, hasFocus: () => true, addEventListener(key, fn) { listeners[key] = fn; },
-            documentElement: { lang: language }, getElementById: el, createElement: () => '', querySelector: el,
+            documentElement: { lang: language }, getElementById: el, createElement: tag => tag === 'link' ? {} : '', querySelector: el,
+            head: { appendChild(link) { links.push(link); } },
             querySelectorAll: selector => selector === '[data-payment-channel]' ? channels : []
         },
-        SiteI18n: { isCanonicalPath: page => page === 'pricing' }, setTimeout(fn, ms) { timers.set(fn, now + ms); return fn; },
+        SiteI18n: { isCanonicalPath: page => page === 'pricing' && location.pathname === path }, setTimeout(fn, ms) { timers.set(fn, now + ms); return fn; },
         clearTimeout(fn) { timers.delete(fn); },
         sessionStorage: {
             getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k)
         },
         window: {
             fetch, BroadcastChannel, addEventListener(key, fn) { listeners[key] = fn; }, ChatMemoPricing: pricing,
+            removeEventListener(key, fn) { if (listeners[key] === fn) delete listeners[key]; },
             innerHeight: 700, innerWidth: 1024, requestAnimationFrame: queueMicrotask, scrollBy: (_x, y) => scrolls.push(y)
         }
     };
+    if (!options.skipHead) {
+        const html = read(language + '/pricing.html');
+        const script = html.match(/<script data-early-pricing="">([\s\S]*?)<\/script>/)[1];
+        vm.runInNewContext(script, context);
+        if (options.beforeInit) await options.beforeInit({ calls, links, traces, listeners });
+    }
+    const early = context.window.ChatMemoPricingStart;
     vm.runInNewContext(read('site-account.js'), context);
+    assert.equal(context.window.ChatMemoPricingStart, undefined);
+    assert.equal(early?.account, undefined);
     await flush();
     const submit = async () => { await el('account-form').onsubmit({ preventDefault() {} }); await flush(); };
     const input = (id, value) => { el(id).value = value; el(id).oninput(); };
@@ -172,7 +191,7 @@ async function page(options = {}) {
         await submit();
     };
     return {
-        el, input, click, submit, signIn, calls, ids, visits, storage, listeners, scrolls, copy, location,
+        el, input, click, submit, signIn, calls, links, traces, ids, visits, storage, listeners, scrolls, copy, location,
         active: () => focus, market: () => price.dataset.market, advance(ms) {
             now += ms;
             for (const [fn, due] of timers) if (due <= now) { timers.delete(fn); fn(); }
@@ -182,6 +201,113 @@ async function page(options = {}) {
         hide(hidden) { context.document.hidden = hidden; listeners.visibilitychange(); }
     };
 }
+
+test('规范四语定价页在 head 同时启动账号和所需的地区读取，延迟脚本只消费一次', async () => {
+    assert.doesNotMatch(read('pricing.html'), /data-early-pricing|\/web\/account/);
+    for (const language of locales) {
+        const gate = Promise.withResolvers();
+        const h = await page({ language, session: user, offers: [local, offer], hold: { '/web/account': gate.promise },
+            beforeInit({ calls, traces }) {
+                assert.equal(calls.length, 1);
+                assert.equal(traces.length, Number(language !== 'zh-CN'));
+                if (traces.length) {
+                    assert.equal(traces[0].credentials, 'omit');
+                    assert.equal(traces[0].cache, 'no-store');
+                }
+            } });
+        assert.equal(h.reads(), 1);
+        assert.equal(h.el('pro-buy').disabled, true);
+        assert.equal(h.market(), undefined);
+        gate.resolve();
+        await flush();
+        assert.equal(h.el('member-email').textContent, user.email);
+        assert.equal(h.market(), language === 'zh-CN' ? 'cn' : 'global');
+        assert.equal(h.reads(), 1);
+        assert.equal(h.traces.length, Number(language !== 'zh-CN'));
+    }
+});
+
+test('建连与首屏 GET 严格使用相同来源，预览域、未知来源和非规范路径均跳过', async () => {
+    for (const origin of ['https://chatmemo.ai', 'https://www.chatmemo.ai', 'http://localhost:5100',
+        'http://127.0.0.1:6100', 'https://[::1]:7443']) {
+        const target = origin.endsWith('chatmemo.ai') ? api : origin;
+        const h = await page({ origin, beforeInit: flush });
+        assert.deepEqual(h.links, [{ rel: 'preconnect', href: target, crossOrigin: 'use-credentials' }]);
+        assert.equal(h.calls.length, 1);
+        const [{ url, options }] = h.calls;
+        assert.equal(url, target + '/web/account');
+        assert.equal(options.method, 'GET');
+        assert.equal(options.credentials, 'include');
+        assert.equal(options.redirect, 'error');
+        assert.equal(options.cache, 'no-store');
+        assert.ok(options.signal instanceof AbortSignal);
+    }
+    for (const origin of ['http://chatmemo.ai', 'https://chatmemo.ai:8443', 'https://chatmemo.ai.example.test',
+        'https://example.pages.dev', 'https://localhost.example.test', 'ftp://localhost']) {
+        const h = await page({ origin });
+        assert.deepEqual([h.links, h.calls, h.traces], [[], [], []]);
+    }
+    for (const path of ['/pricing', '/en/pricing.html', '/en/pricing/', '/en/downloads']) {
+        const h = await page({ path });
+        assert.deepEqual([h.links, h.calls, h.traces], [[], [], []]);
+    }
+});
+
+test('提前请求已失败也不自动重发，手动重试可恢复，缺少提前脚本时仍只读一次', async () => {
+    const hold = { '/web/account': Promise.reject(new Error('offline')) };
+    const h = await page({ hold, session: user, beforeInit: flush });
+    assert.equal(h.reads(), 1);
+    assert.equal(h.el('account-notice').textContent, h.copy.retry);
+    delete hold['/web/account'];
+    await h.click('lookup-login');
+    assert.equal(h.reads(), 2);
+    assert.equal(h.el('member-email').textContent, user.email);
+    assert.equal((await page({ skipHead: true })).reads(), 1);
+});
+
+test('延迟脚本执行前的换号通知或 pagehide 使提前请求失效', async () => {
+    for (const event of ['message', 'pagehide']) {
+        let channel;
+        class BroadcastChannel { constructor() { channel = this; } }
+        const jar = { user };
+        const h = await page({ jar, BroadcastChannel, async beforeInit({ listeners }) {
+            await flush();
+            jar.user = null;
+            if (event === 'message') channel.onmessage();
+            else listeners.pagehide({ persisted: true });
+        } });
+        assert.equal(h.reads(), 2);
+        assert.equal(h.el('member-email').textContent, '');
+        assert.equal(h.el('lookup-login').disabled, false);
+    }
+});
+
+test('首屏请求未完成时进入往返缓存或跨标签换号，旧响应晚到不能覆盖新身份', async () => {
+    for (const event of ['message', 'bfcache']) {
+        const gate = Promise.withResolvers();
+        const hold = { '/web/account': gate.promise }, jar = { user };
+        let channel;
+        class BroadcastChannel { constructor() { channel = this; } }
+        const h = await page({ hold, jar, BroadcastChannel });
+        assert.equal(h.reads(), 1);
+        delete hold['/web/account'];
+        jar.user = { ...user, id: 'new', email: 'new@example.test' };
+        if (event === 'message') channel.onmessage();
+        else {
+            h.listeners.pagehide({ persisted: true });
+            h.hide(true);
+            h.hide(false);
+            h.listeners.pageshow({ persisted: true });
+            h.listeners.focus();
+        }
+        await flush();
+        assert.equal(h.el('member-email').textContent, jar.user.email);
+        gate.resolve();
+        await flush();
+        assert.equal(h.reads(), 2);
+        assert.equal(h.el('member-email').textContent, jar.user.email);
+    }
+});
 
 test('无效邮箱不发送，验证码只保留六位数字，上一步保留邮箱并清除验证码和错误', async () => {
     const h = await page();

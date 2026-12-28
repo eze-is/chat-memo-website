@@ -6,8 +6,16 @@
     const foregroundInterval = 3000;
     function apiOrigin(location) {
         if (['https://chatmemo.ai', 'https://www.chatmemo.ai'].includes(location.origin)) return 'https://api.chatmemo.ai';
-        if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return location.origin;
+        if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && /^https?:$/.test(location.protocol)) return location.origin;
         return null;
+    }
+
+    async function fetchAccount(origin, signal = AbortSignal.timeout(15000)) {
+        const response = await fetch(origin + '/web/account', {
+            method: 'GET', credentials: 'include', redirect: 'error', cache: 'no-store', signal
+        });
+        if (!response.ok) throw new Error();
+        return response.json();
     }
 
     function safeDestination(value, origin, kind) {
@@ -69,14 +77,20 @@
     }
 
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { apiOrigin, safeDestination, readAccount };
+        module.exports = { apiOrigin, fetchAccount, safeDestination, readAccount };
         return;
     }
 
+    const early = window.ChatMemoPricingStart;
+    delete window.ChatMemoPricingStart;
+    if (early) window.removeEventListener('pagehide', early.invalidate);
     const origin = apiOrigin(location);
     const byId = id => document.getElementById(id);
     const entry = byId('account-strip');
-    if (!origin || !entry || !SiteI18n.isCanonicalPath('pricing')) return;
+    if (!origin || !entry || !SiteI18n.isCanonicalPath('pricing')) {
+        early?.changes?.close();
+        return;
+    }
     const language = document.documentElement.lang;
     const copy = JSON.parse(entry.dataset.messages);
     const lookup = byId('lookup-login'), logout = byId('logout'), dialog = byId('account-dialog');
@@ -92,13 +106,17 @@
         byId('account-notice').textContent = message;
         if (message) toastTimer = setTimeout(() => { byId('account-notice').textContent = ''; }, 6500);
     }
-    async function request(path, body) {
-        const timeout = AbortSignal.timeout(path === 'email/send' ? 25000 : 15000);
+    function requestSignal(timeoutMs) {
+        const timeout = AbortSignal.timeout(timeoutMs);
         const cancel = pending?.signal;
-        const signal = cancel && AbortSignal.any ? AbortSignal.any([cancel, timeout]) : timeout;
+        return cancel && AbortSignal.any ? AbortSignal.any([cancel, timeout]) : timeout;
+    }
+    async function request(path, body) {
+        const cancel = pending?.signal;
+        const signal = requestSignal(path === 'email/send' ? 25000 : 15000);
         const response = await fetch(origin + '/web/' + path, {
-            method: body ? 'POST' : 'GET', credentials: 'include', redirect: 'error', cache: 'no-store', signal,
-            ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+            method: 'POST', credentials: 'include', redirect: 'error', cache: 'no-store', signal,
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
         });
         cancel?.throwIfAborted();
         if (!response.ok) {
@@ -120,7 +138,8 @@
         displayedMarket = market;
         chosenMarket = choice;
         updatePurchase();
-    });
+    }, early?.trace);
+    if (early) delete early.trace;
 
     function showDate(time, date) {
         if (!date) {
@@ -153,12 +172,16 @@
         byId('account-social').hidden = !account?.google || !otp.disabled;
         updatePurchase();
     }
-    async function refresh(preferred) {
+    async function refresh(preferred, initial) {
         clearTimeout(foregroundTimer);
         const id = ++revision;
+        const cancel = pending?.signal;
         let latest;
-        try { latest = readAccount(await request('account')); }
-        catch { latest = null; }
+        try {
+            const data = await (initial ?? fetchAccount(origin, requestSignal(15000)));
+            cancel?.throwIfAborted();
+            latest = data == null ? null : readAccount(data);
+        } catch { latest = null; }
         if (id !== revision) return;
         if (latest && !preferred && JSON.stringify(latest) === JSON.stringify(account)) return account;
         if (account?.user?.id !== latest?.user?.id) notice('');
@@ -312,7 +335,7 @@
     };
 
     // 同站标签页只通知状态变化，身份始终由各页向服务器重新核对。
-    const changes = window.BroadcastChannel ? new window.BroadcastChannel('chatmemo-account') : null;
+    const changes = early?.changes ?? (window.BroadcastChannel ? new window.BroadcastChannel('chatmemo-account') : null);
     function clearAccount() {
         account = undefined;
         retry = null;
@@ -461,7 +484,9 @@
             sessionStorage.removeItem(marketKey);
             if (returned && (market === 'cn' || market === 'global')) preferred = market;
         } catch { /* 不可用时沿用页面默认渠道。 */ }
-        const latest = await refresh(preferred);
+        const initial = early?.account;
+        if (early) delete early.account;
+        const latest = await refresh(preferred, initial);
         if (latest === undefined) return;
         if (!latest) return notice(copy.retry);
         if (hash === '#cm-cancelled') notice(copy.cancelled);

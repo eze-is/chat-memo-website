@@ -16,6 +16,8 @@ import { marketingStyles } from './marketing-styles.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const { render: renderUpdates } = require(path.join(root, 'updates-renderer.js'));
+const { apiOrigin, fetchAccount } = require('../site-account.js');
+const { isChinese, marketFromTrace, detectRegion } = require('../pricing-region.js');
 const locales = ['en', 'zh-CN', 'ja', 'es'];
 const pages = { home: 'index.html', welcome: 'welcome.html', updates: 'updates.html', pricing: 'pricing.html', downloads: 'downloads.html', blog: 'blog.html' };
 const origin = 'https://chatmemo.ai';
@@ -612,6 +614,39 @@ function localizeAttributesAndText(document, page, locale, dictionary) {
     walk(document);
 }
 
+// 直接内联运行时的来源校验与读取函数，避免首个请求等待外部脚本下载。
+function earlyPricingScript(locale) {
+    const region = !isChinese(locale) && proCatalog.offer.prices.length > 1
+        ? `${isChinese}
+    ${marketFromTrace}
+    ${detectRegion}
+    early.trace = detectRegion(window.fetch.bind(window));` : '';
+    return `<script data-early-pricing>
+(function () {
+    if (location.pathname !== ${JSON.stringify(pathFor(locale, 'pricing'))}) return;
+    ${apiOrigin}
+    const origin = apiOrigin(location);
+    if (!origin) return;
+    const link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = origin;
+    link.crossOrigin = 'use-credentials';
+    document.head.appendChild(link);
+    ${fetchAccount}
+    const early = window.ChatMemoPricingStart = {};
+    // 脚本下载期间也可能换号或离开页面，旧读取不能交给恢复后的页面。
+    early.invalidate = () => { delete early.account; };
+    window.addEventListener('pagehide', early.invalidate);
+    if (window.BroadcastChannel) {
+        early.changes = new window.BroadcastChannel('chatmemo-account');
+        early.changes.onmessage = early.invalidate;
+    }
+    early.account = fetchAccount(origin).catch(() => null);
+    ${region}
+})();
+</script>`;
+}
+
 function render(page, locale, neutral = false, blogPost = null) {
     const templateKey = blogPost ? 'blog' : page;
     const document = parse(source[templateKey]);
@@ -623,6 +658,7 @@ function render(page, locale, neutral = false, blogPost = null) {
         node.tagName === 'script' && (
             ['/site-download.js', '/site-account.js'].includes(attr(node, 'src')?.split('?')[0]) ||
             attr(node, 'data-early-language-route') !== undefined ||
+            attr(node, 'data-early-pricing') !== undefined ||
             attr(node, 'data-site-analytics') !== undefined ||
             attr(node, 'src')?.split('?')[0] === '/site-i18n.js'
         )
@@ -631,6 +667,10 @@ function render(page, locale, neutral = false, blogPost = null) {
         const charset = head.childNodes.findIndex(node => attr(node, 'charset'));
         head.childNodes.splice(charset + 1, 0, ...parseFragment(earlyLanguageScript(page)).childNodes);
     } else {
+        if (page === 'pricing') {
+            const charset = head.childNodes.findIndex(node => attr(node, 'charset'));
+            head.childNodes.splice(charset + 1, 0, ...parseFragment(earlyPricingScript(locale)).childNodes);
+        }
         const nav = head.childNodes.findIndex(node => attr(node, 'src')?.split('?')[0] === '/site-nav.js');
         head.childNodes.splice(nav, 0, ...parseFragment('<script src="/site-i18n.js" defer></script>').childNodes);
         appendMarkup(head, analyticsScript(page));

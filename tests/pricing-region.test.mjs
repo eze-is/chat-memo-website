@@ -137,6 +137,57 @@ function pricingView(language) {
     return { ...ui, picker };
 }
 
+test('公开双价在账号返回前就开始探测，地区先返回不抢先显示价格，中文和公开单价免查', async () => {
+    for (const language of ['en', 'ja', 'es', 'zh-CN']) {
+        const ui = pricingView(language);
+        let calls = 0;
+        const refresh = init(ui.document, async () => {
+            calls++;
+            return { ok: true, text: () => 'loc=JP' };
+        }, () => {});
+        assert.equal(calls, Number(language !== 'zh-CN'));
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(ui.root.dataset.market, undefined);
+        assert.equal(ui.loading.hidden, false);
+        await refresh([local, single]);
+        assert.equal(ui.root.dataset.market, language === 'zh-CN' ? 'cn' : 'global');
+        assert.equal(calls, Number(language !== 'zh-CN'));
+    }
+    const ui = pricingView('en');
+    ui.offers.shift();
+    let calls = 0;
+    const refresh = init(ui.document, () => { calls++; }, () => {});
+    await refresh(null);
+    assert.equal(ui.root.dataset.market, 'global');
+    await refresh([single]);
+    assert.equal(ui.root.dataset.market, 'global');
+    assert.equal(calls, 0);
+});
+
+test('提前探测失败不自动重发，双价显示重试入口，重试期间用户手选优先', async () => {
+    const ui = pricingView('es');
+    const retry = Promise.withResolvers();
+    let calls = 0;
+    const refresh = init(ui.document, async () => {
+        if (++calls === 1) throw new Error('offline');
+        return retry.promise;
+    }, () => {});
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(calls, 1);
+    assert.equal(ui.error.hidden, true);
+    await refresh([local, single]);
+    assert.equal(calls, 1);
+    assert.equal(ui.error.hidden, false);
+    assert.equal(ui.root.dataset.market, undefined);
+    const pending = ui.retry.click();
+    assert.equal(calls, 2);
+    ui.channels[0].click();
+    retry.resolve({ ok: true, text: () => 'loc=US' });
+    await pending;
+    assert.equal(ui.error.hidden, true);
+    assert.equal(ui.root.dataset.market, 'cn');
+});
+
 test('自动地区不锁定渠道，公开目录恢复或登录后优先唯一可购报价，恢复双渠道不重复探测', async () => {
     for (const language of ['zh-CN', 'en']) for (const initial of [null, [local, single]]) {
         const ui = pricingView(language);
@@ -212,7 +263,8 @@ test('单渠道可下单时仍可切换公开年价，显示和购买资格分�
         let selected, market, calls = 0;
         const refresh = init(ui.document, async () => { calls++; return { ok: true, text: () => 'loc=US' }; }, (offer, displayed) => { selected = offer; market = displayed; });
         await refresh([single]);
-        assert.equal(calls, 0);
+        // 双价公开目录已启动探测，账号返回唯一报价后直接选用，无需等待探测。
+        assert.equal(calls, Number(language === 'en'));
         assert.equal(picker.hidden, false);
         assert.equal(selected, single);
         assert.equal(ui.offers[1].price.textContent, 'US$1');

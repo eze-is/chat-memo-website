@@ -10,13 +10,24 @@
         if (!/^[A-Z]{2}$/.test(country) || ['XX', 'ZZ'].includes(country)) throw new Error('Country unavailable');
         return country === 'CN' ? 'cn' : 'global';
     }
-    function init(document = window.document, request = window.fetch.bind(window), onMarket) {
+    // 提前探测只保留渠道。失败也交给首次选价处理，等用户点重试再查。
+    async function detectRegion(request) {
+        try {
+            const response = await request('/cdn-cgi/trace', {
+                cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(6000)
+            });
+            if (!response.ok) return null;
+            return marketFromTrace(await response.text());
+        } catch { return null; }
+    }
+    function init(document = window.document, request = window.fetch.bind(window), onMarket, firstRegion) {
         const root = document.querySelector('[data-region-price]');
         if (!root || root.dataset.bound) return;
         root.dataset.bound = 'true';
         const loading = root.querySelector('[data-price-loading]');
         const error = root.querySelector('[data-price-error]');
         const offers = root.querySelectorAll('[data-price-market]');
+        const chinese = isChinese(document.documentElement.lang);
         const channels = typeof document.querySelectorAll === 'function'
             ? Array.from(document.querySelectorAll('[data-payment-channel]'))
             : [];
@@ -44,6 +55,7 @@
         }
         async function load() {
             if (!usesRegion()) return;
+            if (!liveOffers && offers.length === 1) return showChannel(offers[0].dataset.priceMarket);
             loading.hidden = false;
             error.hidden = true;
             applyMarket(null);
@@ -51,22 +63,12 @@
             if (pending) return;
             pending = true;
             try {
-                const language = document.documentElement.lang;
-                let trace = '';
-                // 中文界面默认优先支付宝（人民币）；其他语言仅消费 Cloudflare 的 loc，不保存 IP 或 trace。
-                if (!isChinese(language)) {
-                    const response = await request('/cdn-cgi/trace', {
-                        cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(6000)
-                    });
-                    if (!response.ok) throw new Error('Country request failed');
-                    trace = await response.text();
-                }
-                regionMarket = marketFromTrace(trace, language);
-                if (usesRegion()) showChannel(regionMarket);
-            } catch {
+                const lookup = firstRegion;
+                firstRegion = null;
+                regionMarket = chinese ? 'cn' : await (lookup ?? detectRegion(request));
                 if (!usesRegion()) return;
-                applyMarket(null);
-                error.hidden = false;
+                if (regionMarket) showChannel(regionMarket);
+                else error.hidden = false;
             } finally {
                 loading.hidden = true;
                 root.setAttribute('aria-busy', 'false');
@@ -90,6 +92,8 @@
             const price = element.querySelector('.price-amount');
             return { market: element.dataset.priceMarket, price, label: price.textContent, badge: element.querySelector('.early-bird') };
         });
+        // 未装配 head 提前请求时，也在初始化时开始探测，不等账号返回。
+        if (!chinese && catalog.length > 1) firstRegion ??= detectRegion(request);
         picker.hidden = true;
         applyMarket(null);
         loading.hidden = false;
@@ -112,6 +116,6 @@
             return showChannel(explicitMarket || next[0].expected.market);
         };
     }
-    if (typeof module !== 'undefined' && module.exports) module.exports = { marketFromTrace, init };
+    if (typeof module !== 'undefined' && module.exports) module.exports = { isChinese, marketFromTrace, detectRegion, init };
     else window.ChatMemoPricing = { init };
 })();
