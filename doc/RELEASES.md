@@ -41,6 +41,12 @@ GA4 是官网营销页浏览量的唯一统计源。原有首页、欢迎页、�
 
 ## 页面运行内容发布回执
 
+### [c953982] — 2026-12-28 09:14:25 UTC+8 · 四语定价页提前建连与并行账号/地区加载
+
+- Cloudflare Pages production `ff3140e6-0a67-4a55-8a81-cff24afc5bc4`，远端 `main` 源码 `c9539821d0efab43c2b4866f76ed5402abef549a`（上一版运行内容部署 `46065b52-1ef6-4af3-a5fa-527c38deaf12`）。
+- 规范四语定价页 `<head>` 为可信 API 域提前建立 `preconnect` 并启动单次带凭据 `GET /web/account` 请求，由 `site-account.js` 消费并清空引用；非中文多报价页并行探测 `/cdn-cgi/trace`，中文页保持零地区查询。保留跨标签换号、`bfcache` 失效、视觉文案与统计口径不变。
+- 本机 142 项测试与在线 `check:i18n` 通过。正式域名四语定价页及带版本哈希的 `site-account.js`、`pricing-region.js` 共 6 个文件与部署提交逐字节一致；Ego Lite 实测已登录中文定价页首次 `1.62s`、热打开 `0.99s`（首字节后 21ms 发起唯一一次 `/web/account`，`traceCount=0`）。
+
 ### [7829691] — 2026-12-27 19:55:53 UTC+8 · 浏览器插件 2.2.2 四语更新日志
 
 - Cloudflare Pages production `46065b52-1ef6-4af3-a5fa-527c38deaf12`，远端 `main` 源码 `782969175e1556c5360a70574eb9d1aff3ca6472`。
