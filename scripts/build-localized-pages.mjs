@@ -37,7 +37,7 @@ const organizationSameAs = [
 const pageLastModified = {
     home: '2026-12-26',
     downloads: '2026-12-19',
-    pricing: '2026-12-19',
+    pricing: '2026-12-31',
     welcome: '2026-11-26',
     blog: '2026-12-19'
 };

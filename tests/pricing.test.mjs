@@ -24,6 +24,7 @@ test('定价从公共金额和交付状态派生，计划中功能逐项标记�
     const html = pricingMarkup(input, copy, 'en');
     assert.match(html, /CNY 123\.45/);
     assert.match(html, /US\$67\.89/);
+    assert.match(html, /data-price-loading>US\$67\.89 \/ year · CNY 123\.45 \/ year<\/p>/);
     assert.match(html, /test\.1/);
     assert.match(html, /class="plan-gain"/);
     assert.equal((html.match(/Continue conversations/g) || []).length, 1);
@@ -90,7 +91,17 @@ test('定价四语稳定路由和中立入口交给既有语言路由解析', ()
             assert.match(html, /data-price-market="cn" hidden/);
             assert.match(html, /data-payment-channel="cn" aria-pressed="false"/);
             assert.match(html, /data-payment-channel="global" aria-pressed="false"/);
-            assert.match(html, /<noscript>[\s\S]*US\$[0-9][\s\S]*CNY [0-9][\s\S]*<\/noscript>/);
+            const summary = html.match(/<p class="price-status" data-price-loading="">([^<]+)<\/p>/)?.[1];
+            assert.ok(summary, locale + ' 首个 HTML 应有可见的 Pro 年价');
+            const { offers } = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+                .map(match => JSON.parse(match[1])).find(item => item['@type'] === 'SoftwareApplication');
+            assert.equal(offers.find(offer => offer.name === 'Free').price, '0');
+            for (const [currency, prefix] of [['USD', 'US$'], ['CNY', 'CNY ']]) {
+                const offer = offers.find(item => item.name.startsWith('Pro') && item.priceCurrency === currency);
+                assert.ok(Number(offer.price) > 0);
+                assert.ok(summary.includes(prefix + new Intl.NumberFormat(locale).format(Number(offer.price))));
+            }
+            assert.doesNotMatch(html, /<noscript><style>[^<]*\[data-price-loading\]/);
         }
         assert.match(html, /data-payment-channels/);
         assert.match(html, /data-price-market="global" hidden/);
@@ -103,6 +114,20 @@ test('定价四语稳定路由和中立入口交给既有语言路由解析', ()
         assert.ok(html.includes(pricing['availability-description']));
     }
     assert.equal(context.window.SiteI18n.routeInfo('/pricing.html').page, 'pricing');
+});
+
+test('启用脚本时原位恢复加载提示，不等账号和地区请求', () => {
+    for (const locale of ['en', 'ja', 'es']) {
+        const html = fs.readFileSync(path.join(root, locale, 'pricing.html'), 'utf8');
+        const pricing = JSON.parse(fs.readFileSync(path.join(root, 'locales', locale + '.json'), 'utf8')).pricing;
+        const [, textContent, loadingLabel, script] = html.match(
+            /<p class="price-status" data-price-loading="">([^<]+)<\/p><script data-loading-label="([^"]+)">([^<]+)<\/script>/
+        );
+        assert.ok(textContent.includes(pricing['per-year']));
+        const line = { textContent };
+        vm.runInNewContext(script, { document: { currentScript: { previousElementSibling: line, dataset: { loadingLabel } } } });
+        assert.equal(line.textContent, pricing['price-loading']);
+    }
 });
 
 test('功能状态沿用App：可用项显示勾选，未提供项显示横线', () => {

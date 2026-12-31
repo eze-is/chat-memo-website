@@ -104,12 +104,14 @@ export function pricingMarkup(catalog, copy, locale) {
     }).join('');
     // 中文页优先默认选中支付宝（CNY），首响应即可见；非中文页按 App 同规则识别默认渠道，且两类界面均允许手动切换。
     const cnHidden = isChinese ? '' : ' hidden';
-    const loadingHidden = isChinese ? ' hidden' : '';
     const cnPressed = isChinese ? 'true' : 'false';
     const regionAttrs = isChinese ? ' data-region-price data-market="cn" aria-live="polite" aria-busy="false"' : ' data-region-price aria-live="polite" aria-busy="true"';
-    const noscript = isChinese
-        ? '<noscript><style>[data-price-loading], [data-payment-channels] { display: none !important; }</style></noscript>'
-        : `<noscript><style>[data-price-loading], [data-payment-channels] { display: none !important; }</style><div class="plan-price">${price('global')} · ${price('cn')}</div></noscript>`;
+    // 非中文首份正文提供两档公开年价。解析到这里立即恢复加载提示，不等账号或地区请求。
+    const annual = market => formatPublicPrice(catalog, market, locale) + t('per-year');
+    const earlyBird = cn.standardAmount > cn.amount ? ` (${t('early-bird')})` : '';
+    const priceStatus = isChinese
+        ? `<p class="price-status" data-price-loading hidden data-key="price-loading">${t('price-loading')}</p>`
+        : `<p class="price-status" data-price-loading>${annual('global')} · ${annual('cn')}${earlyBird}</p><script data-loading-label="${t('price-loading')}">document.currentScript.previousElementSibling.textContent = document.currentScript.dataset.loadingLabel;</script>`;
     return `<div class="payment-channels-wrap" data-payment-channels>
         <div class="payment-channels" role="group" aria-label="${t('payment-channel-label')}" data-aria-label-key="payment-channel-label">
             <button type="button" data-payment-channel="cn" aria-pressed="${cnPressed}" data-key="payment-channel-cn">${t('payment-channel-cn')}</button>
@@ -125,12 +127,12 @@ export function pricingMarkup(catalog, copy, locale) {
         <article class="plan-card plan-pro" aria-labelledby="pro-plan-title">
             <h2 id="pro-plan-title">${escape(plans.pro.label)}</h2><p class="plan-description">${escape(plans.pro.description)}</p>
             <div class="region-price"${regionAttrs}>
-                <p class="price-status" data-price-loading${loadingHidden} data-key="price-loading">${t('price-loading')}</p>
+                ${priceStatus}
                 <div data-price-market="cn"${cnHidden}><div class="plan-price">${price('cn')}${cn.standardAmount > cn.amount ? `<small class="early-bird">${t('early-bird')}</small>` : ''}</div></div>
                 <div data-price-market="global" hidden><div class="plan-price">${price('global')}</div></div>
                 <p class="price-status" data-price-unavailable hidden data-key="price-unavailable">${t('price-unavailable')}</p>
                 <div class="price-failure" data-price-error hidden><p data-key="price-error">${t('price-error')}</p><button type="button" data-price-retry data-key="price-retry">${t('price-retry')}</button></div>
-                ${noscript}
+                <noscript><style>[data-payment-channels] { display: none !important; }</style></noscript>
             </div>
             <div id="pro-purchase" hidden>
                 <button type="button" id="pro-buy" class="account-primary"></button>
